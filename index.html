@@ -1,0 +1,2855 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CEVECO Cartera Pro — Gestión Estratégica de Cartera</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            ceveco: {
+              navy: '#001E55',
+              blue: '#004189',
+              blueHover: '#00326B',
+              red: '#E42108',
+              redHover: '#C21A05',
+              redSoft: '#FCE3E0',
+              snow: '#FAFAFC',
+              border: '#CBD1DD',
+              steel: '#7D8CA8',
+              muted: '#9CA7BD'
+            },
+            brand: {
+              50: '#EEF4FB',
+              100: '#D6E4F5',
+              500: '#004189',
+              600: '#004189',
+              700: '#00326B',
+              900: '#001E55',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- SheetJS for .xls (BIFF8 Visual FoxPro), .xlsx, and .csv parsing/export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <!-- Chart.js for interactive executive dashboards -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(125, 140, 168, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 65, 137, 0.7); }
+
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: flex !important; }
+      body { background: #ffffff !important; color: #001E55 !important; }
+      .print-full { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#FAFAFC] text-[#001E55] dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-[#E42108] selection:text-white">
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="fixed inset-0 z-[100] hidden bg-[#001E55]/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl text-center">
+      <div class="w-12 h-12 border-4 border-[#004189] border-t-[#E42108] rounded-full animate-spin mx-auto mb-4"></div>
+      <h3 id="loading-title" class="font-display font-bold text-lg text-[#001E55] dark:text-white">Procesando archivo de cartera...</h3>
+      <p id="loading-subtitle" class="text-sm text-[#7D8CA8] dark:text-slate-400 mt-1">Analizando registros Visual FoxPro / Excel y calculando edades de mora.</p>
+      <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2 mt-4 overflow-hidden">
+        <div id="loading-bar" class="bg-gradient-to-r from-[#004189] to-[#E42108] h-2 rounded-full transition-all duration-300" style="width: 35%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Corporate Accent Bar -->
+  <div class="h-1 w-full bg-gradient-to-r from-[#001E55] via-[#004189] to-[#E42108] no-print"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-[#CBD1DD] dark:border-slate-800 shadow-xs no-print">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-18 py-2.5 flex items-center justify-between gap-3">
+      <!-- Brand Identity with Official CEVECO Logo -->
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div class="bg-[#FAFAFC] border border-[#CBD1DD] px-2.5 py-1 rounded-xl shadow-xs shrink-0 flex items-center justify-center">
+          <!-- Exact Vector Replica of Official CEVECO Logo (LOGO CEVECO_2.png) -->
+          <svg class="h-9 sm:h-10 w-auto block" viewBox="0 0 880 410" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CEVECO ¡Calidad de vida siempre!">
+            <!-- Rounded Royal Blue Triangle Roof -->
+            <path d="M416 14 C431 4 449 4 464 14 L860 272 C875 282 868 302 850 302 L30 302 C12 302 5 282 20 272 Z" fill="#004189"/>
+            <!-- Thick White Outer Contour Badge Behind CEVECO Stencil Letters -->
+            <g stroke="#FFFFFF" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" fill="#FFFFFF">
+              <path d="M236 122 H186 C168 122 158 132 155 150 L150 176 H194 L196 164 C197 159 200 157 205 157 H230 Z"/>
+              <path d="M148 188 L138 242 C135 260 144 270 162 270 H212 L218 235 H190 C185 235 182 232 183 227 L190 188 Z"/>
+              <path d="M336 122 H262 L252 176 H326 Z"/>
+              <path d="M250 188 L235 270 H312 L318 235 H283 L286 214 H316 L322 182 H292 L293 176 H252 Z"/>
+              <path d="M352 122 L364 270 H416 L474 122 H430 L398 214 L394 122 Z"/>
+              <path d="M568 122 H494 L484 176 H558 Z"/>
+              <path d="M482 188 L467 270 H544 L550 235 H515 L518 214 H548 L554 182 H524 L525 176 H484 Z"/>
+              <path d="M674 122 H624 C606 122 596 132 593 150 L588 176 H632 L634 164 C635 159 638 157 643 157 H668 Z"/>
+              <path d="M586 188 L576 242 C573 260 582 270 600 270 H650 L656 235 H628 C623 235 620 232 621 227 L628 188 Z"/>
+              <path d="M776 122 H724 C706 122 696 132 693 150 L688 176 H732 L734 164 C735 159 738 157 743 157 H754 C759 157 762 160 761 165 L759 176 H803 L805 150 C808 132 798 122 776 122 Z"/>
+              <path d="M686 188 L676 242 C673 260 682 270 700 270 H752 C770 270 780 260 783 242 L793 188 H749 L742 227 C741 232 738 235 733 235 H722 C717 235 714 232 715 227 L722 188 Z"/>
+            </g>
+            <!-- Vivid Red Custom Stencil Letters C-E-V-E-C-O -->
+            <g fill="#FF2200">
+              <!-- C (Top & Bottom Split) -->
+              <path d="M236 122 H186 C168 122 158 132 155 150 L150 176 H194 L196 164 C197 159 200 157 205 157 H230 Z"/>
+              <path d="M148 188 L138 242 C135 260 144 270 162 270 H212 L218 235 H190 C185 235 182 232 183 227 L190 188 Z"/>
+              <!-- E (Top Bar & Lower E) -->
+              <path d="M336 122 H262 L255 162 H329 Z"/>
+              <path d="M251 182 L235 270 H312 L318 235 H283 L286 216 H316 L322 182 Z"/>
+              <!-- V -->
+              <path d="M352 122 L364 270 H416 L474 122 H430 L398 214 L394 122 Z"/>
+              <!-- E (Top Bar & Lower E) -->
+              <path d="M568 122 H494 L487 162 H561 Z"/>
+              <path d="M483 182 L467 270 H544 L550 235 H515 L518 216 H548 L554 182 Z"/>
+              <!-- C (Top & Bottom Split) -->
+              <path d="M674 122 H624 C606 122 596 132 593 150 L588 176 H632 L634 164 C635 159 638 157 643 157 H668 Z"/>
+              <path d="M586 188 L576 242 C573 260 582 270 600 270 H650 L656 235 H628 C623 235 620 232 621 227 L628 188 Z"/>
+              <!-- O (Top & Bottom Split) -->
+              <path d="M776 122 H724 C706 122 696 132 693 150 L688 176 H732 L734 164 C735 159 738 157 743 157 H754 C759 157 762 160 761 165 L759 176 H803 L805 150 C808 132 798 122 776 122 Z"/>
+              <path d="M686 188 L676 242 C673 260 682 270 700 270 H752 C770 270 780 260 783 242 L793 188 H749 L742 227 C741 232 738 235 733 235 H722 C717 235 714 232 715 227 L722 188 Z"/>
+            </g>
+            <!-- Official Dark Navy Slogan -->
+            <text x="440" y="382" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="800" font-size="56" letter-spacing="-0.8" fill="#001E55">¡Calidad de vida siempre!</text>
+          </svg>
+        </div>
+
+        <div class="truncate border-l border-[#CBD1DD] dark:border-slate-700 pl-3.5">
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-extrabold text-sm sm:text-base tracking-tight text-[#001E55] dark:text-white truncate">
+              CEVECO <span class="text-[#E42108]">CARTERA PRO</span>
+            </h1>
+            <span id="dataset-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF4FB] text-[#004189] dark:bg-blue-950/70 dark:text-blue-300 border border-[#CBD1DD] dark:border-blue-800">
+              Sin datos
+            </span>
+          </div>
+          <p id="dataset-meta" class="text-xs text-[#7D8CA8] dark:text-slate-400 truncate">Gestión Estratégica &amp; Control de Mora</p>
+        </div>
+      </div>
+
+      <!-- Primary Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Cloud Sync Status Pill -->
+        <button onclick="openCloudModal()" id="cloud-status-btn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] dark:bg-slate-800/80 text-[#001E55] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Configurar sincronización en línea con Firebase">
+          <span id="cloud-dot" class="w-2 h-2 rounded-full bg-[#7D8CA8]"></span>
+          <span id="cloud-label" class="hidden md:inline">Local (IndexedDB)</span>
+        </button>
+
+        <!-- Load Demo Data -->
+        <button onclick="loadDemoDataset()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#004189] dark:text-blue-300 bg-[#EEF4FB] dark:bg-slate-800 border border-[#CBD1DD] dark:border-slate-700 hover:bg-[#dce8f8] dark:hover:bg-slate-700 transition-colors">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#E42108]"></i>
+          <span>Demo CEVECO</span>
+        </button>
+
+        <!-- Upload .XLS Button (CEVECO Action Red) -->
+        <label class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#E42108] hover:bg-[#C21A05] shadow-sm shadow-[#E42108]/25 transition-all">
+          <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+          <span>Cargar .XLS</span>
+          <input type="file" id="xls-file-input" accept=".xls,.xlsx,.csv" class="hidden" onchange="handleFileUpload(event)" />
+        </label>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" class="p-2 rounded-xl border border-[#CBD1DD] dark:border-slate-700 text-[#001E55] dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="Cambiar tema">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 border-t border-[#CBD1DD]/60 dark:border-slate-800/80 flex items-center justify-between overflow-x-auto bg-[#FAFAFC]/70 dark:bg-slate-900">
+      <nav class="flex items-center gap-1.5 py-1.5" role="tablist">
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab active flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap bg-[#004189] text-white shadow-xs">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Dashboard Ejecutivo</span>
+        </button>
+        <button onclick="switchTab('items')" id="tab-items" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#001E55] dark:text-slate-400 hover:bg-[#EEF4FB] dark:hover:bg-slate-800/60 transition-all whitespace-nowrap">
+          <i data-lucide="table-2" class="w-4 h-4"></i>
+          <span>Gestión por Ítem</span>
+          <span id="nav-items-count" class="px-1.5 py-0.5 text-[11px] rounded-md bg-white dark:bg-slate-800 text-[#004189] dark:text-slate-300 border border-[#CBD1DD] dark:border-slate-700 font-bold tabular-nums">0</span>
+        </button>
+        <button onclick="switchTab('advisors')" id="tab-advisors" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#001E55] dark:text-slate-400 hover:bg-[#EEF4FB] dark:hover:bg-slate-800/60 transition-all whitespace-nowrap">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Asesores &amp; Metas</span>
+        </button>
+        <button onclick="switchTab('exports')" id="tab-exports" class="nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#001E55] dark:text-slate-400 hover:bg-[#EEF4FB] dark:hover:bg-slate-800/60 transition-all whitespace-nowrap">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          <span>Cortes &amp; Exportación</span>
+        </button>
+      </nav>
+
+      <!-- Active Global Filter Indicator -->
+      <div id="active-filter-banner" class="hidden items-center gap-2 py-1 pl-3">
+        <span class="text-xs font-semibold text-[#E42108] dark:text-red-300 bg-[#FCE3E0] dark:bg-red-950/60 border border-[#E42108]/30 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+          <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+          <span id="active-filter-text">Filtros activos</span>
+          <button onclick="resetAllFilters()" class="ml-1 underline font-bold hover:text-[#001E55] dark:hover:text-white">Limpiar</button>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Print / Executive Report Header (Visible when printing PDF) -->
+  <div class="hidden print-only items-center justify-between border-b-2 border-[#004189] pb-4 mb-6 max-w-[1600px] mx-auto px-6 pt-4">
+    <div class="flex items-center gap-4">
+      <div class="bg-[#FAFAFC] border border-[#CBD1DD] px-3 py-1.5 rounded-xl">
+        <svg class="h-14 w-auto block" viewBox="0 0 880 410" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M416 14 C431 4 449 4 464 14 L860 272 C875 282 868 302 850 302 L30 302 C12 302 5 282 20 272 Z" fill="#004189"/>
+          <g stroke="#FFFFFF" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" fill="#FFFFFF">
+            <path d="M236 122 H186 C168 122 158 132 155 150 L150 176 H194 L196 164 C197 159 200 157 205 157 H230 Z"/>
+            <path d="M148 188 L138 242 C135 260 144 270 162 270 H212 L218 235 H190 C185 235 182 232 183 227 L190 188 Z"/>
+            <path d="M336 122 H262 L252 176 H326 Z"/>
+            <path d="M250 188 L235 270 H312 L318 235 H283 L286 214 H316 L322 182 H292 L293 176 H252 Z"/>
+            <path d="M352 122 L364 270 H416 L474 122 H430 L398 214 L394 122 Z"/>
+            <path d="M568 122 H494 L484 176 H558 Z"/>
+            <path d="M482 188 L467 270 H544 L550 235 H515 L518 214 H548 L554 182 H524 L525 176 H484 Z"/>
+            <path d="M674 122 H624 C606 122 596 132 593 150 L588 176 H632 L634 164 C635 159 638 157 643 157 H668 Z"/>
+            <path d="M586 188 L576 242 C573 260 582 270 600 270 H650 L656 235 H628 C623 235 620 232 621 227 L628 188 Z"/>
+            <path d="M776 122 H724 C706 122 696 132 693 150 L688 176 H732 L734 164 C735 159 738 157 743 157 H754 C759 157 762 160 761 165 L759 176 H803 L805 150 C808 132 798 122 776 122 Z"/>
+            <path d="M686 188 L676 242 C673 260 682 270 700 270 H752 C770 270 780 260 783 242 L793 188 H749 L742 227 C741 232 738 235 733 235 H722 C717 235 714 232 715 227 L722 188 Z"/>
+          </g>
+          <g fill="#FF2200">
+            <path d="M236 122 H186 C168 122 158 132 155 150 L150 176 H194 L196 164 C197 159 200 157 205 157 H230 Z"/>
+            <path d="M148 188 L138 242 C135 260 144 270 162 270 H212 L218 235 H190 C185 235 182 232 183 227 L190 188 Z"/>
+            <path d="M336 122 H262 L255 162 H329 Z"/>
+            <path d="M251 182 L235 270 H312 L318 235 H283 L286 216 H316 L322 182 Z"/>
+            <path d="M352 122 L364 270 H416 L474 122 H430 L398 214 L394 122 Z"/>
+            <path d="M568 122 H494 L487 162 H561 Z"/>
+            <path d="M483 182 L467 270 H544 L550 235 H515 L518 216 H548 L554 182 Z"/>
+            <path d="M674 122 H624 C606 122 596 132 593 150 L588 176 H632 L634 164 C635 159 638 157 643 157 H668 Z"/>
+            <path d="M586 188 L576 242 C573 260 582 270 600 270 H650 L656 235 H628 C623 235 620 232 621 227 L628 188 Z"/>
+            <path d="M776 122 H724 C706 122 696 132 693 150 L688 176 H732 L734 164 C735 159 738 157 743 157 H754 C759 157 762 160 761 165 L759 176 H803 L805 150 C808 132 798 122 776 122 Z"/>
+            <path d="M686 188 L676 242 C673 260 682 270 700 270 H752 C770 270 780 260 783 242 L793 188 H749 L742 227 C741 232 738 235 733 235 H722 C717 235 714 232 715 227 L722 188 Z"/>
+          </g>
+          <text x="440" y="382" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="800" font-size="56" letter-spacing="-0.8" fill="#001E55">¡Calidad de vida siempre!</text>
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-display font-extrabold text-xl text-[#001E55]">INFORME EJECUTIVO DE CARTERA — CEVECO</h1>
+        <p class="text-xs text-[#7D8CA8]">Control de Edades de Mora, Rendimiento Comercial y Recaudo</p>
+      </div>
+    </div>
+    <div class="text-right text-xs text-[#001E55]">
+      <p class="font-bold">Corte Estratégico</p>
+      <p id="print-date-stamp" class="text-[#7D8CA8]"></p>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 print-full">
+
+    <!-- Empty State Banner (Shown only when no data exists at all) -->
+    <section id="empty-state" class="hidden bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-3xl p-8 sm:p-12 text-center max-w-2xl mx-auto my-8 shadow-md">
+      <!-- Official CEVECO Hero Logo -->
+      <div class="inline-flex items-center justify-center bg-[#FAFAFC] border border-[#CBD1DD] px-6 py-3 rounded-2xl mx-auto mb-6 shadow-xs">
+        <svg class="h-28 w-auto block" viewBox="0 0 880 410" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CEVECO ¡Calidad de vida siempre!">
+          <path d="M416 14 C431 4 449 4 464 14 L860 272 C875 282 868 302 850 302 L30 302 C12 302 5 282 20 272 Z" fill="#004189"/>
+          <g stroke="#FFFFFF" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" fill="#FFFFFF">
+            <path d="M236 122 H186 C168 122 158 132 155 150 L150 176 H194 L196 164 C197 159 200 157 205 157 H230 Z"/>
+            <path d="M148 188 L138 242 C135 260 144 270 162 270 H212 L218 235 H190 C185 235 182 232 183 227 L190 188 Z"/>
+            <path d="M336 122 H262 L252 176 H326 Z"/>
+            <path d="M250 188 L235 270 H312 L318 235 H283 L286 214 H316 L322 182 H292 L293 176 H252 Z"/>
+            <path d="M352 122 L364 270 H416 L474 122 H430 L398 214 L394 122 Z"/>
+            <path d="M568 122 H494 L484 176 H558 Z"/>
+            <path d="M482 188 L467 270 H544 L550 235 H515 L518 214 H548 L554 182 H524 L525 176 H484 Z"/>
+            <path d="M674 122 H624 C606 122 596 132 593 150 L588 176 H632 L634 164 C635 159 638 157 643 157 H668 Z"/>
+            <path d="M586 188 L576 242 C573 260 582 270 600 270 H650 L656 235 H628 C623 235 620 232 621 227 L628 188 Z"/>
+            <path d="M776 122 H724 C706 122 696 132 693 150 L688 176 H732 L734 164 C735 159 738 157 743 157 H754 C759 157 762 160 761 165 L759 176 H803 L805 150 C808 132 798 122 776 122 Z"/>
+            <path d="M686 188 L676 242 C673 260 682 270 700 270 H752 C770 270 780 260 783 242 L793 188 H749 L742 227 C741 232 738 235 733 235 H722 C717 235 714 232 715 227 L722 188 Z"/>
+          </g>
+          <g fill="#FF2200">
+            <path d="M236 122 H186 C168 122 158 132 155 150 L150 176 H194 L196 164 C197 159 200 157 205 157 H230 Z"/>
+            <path d="M148 188 L138 242 C135 260 144 270 162 270 H212 L218 235 H190 C185 235 182 232 183 227 L190 188 Z"/>
+            <path d="M336 122 H262 L255 162 H329 Z"/>
+            <path d="M251 182 L235 270 H312 L318 235 H283 L286 216 H316 L322 182 Z"/>
+            <path d="M352 122 L364 270 H416 L474 122 H430 L398 214 L394 122 Z"/>
+            <path d="M568 122 H494 L487 162 H561 Z"/>
+            <path d="M483 182 L467 270 H544 L550 235 H515 L518 216 H548 L554 182 Z"/>
+            <path d="M674 122 H624 C606 122 596 132 593 150 L588 176 H632 L634 164 C635 159 638 157 643 157 H668 Z"/>
+            <path d="M586 188 L576 242 C573 260 582 270 600 270 H650 L656 235 H628 C623 235 620 232 621 227 L628 188 Z"/>
+            <path d="M776 122 H724 C706 122 696 132 693 150 L688 176 H732 L734 164 C735 159 738 157 743 157 H754 C759 157 762 160 761 165 L759 176 H803 L805 150 C808 132 798 122 776 122 Z"/>
+            <path d="M686 188 L676 242 C673 260 682 270 700 270 H752 C770 270 780 260 783 242 L793 188 H749 L742 227 C741 232 738 235 733 235 H722 C717 235 714 232 715 227 L722 188 Z"/>
+          </g>
+          <text x="440" y="382" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', sans-serif" font-weight="800" font-size="56" letter-spacing="-0.8" fill="#001E55">¡Calidad de vida siempre!</text>
+        </svg>
+      </div>
+
+      <h2 class="font-display font-extrabold text-2xl text-[#001E55] dark:text-white">Carga tu archivo de cartera CEVECO (.xls)</h2>
+      <p class="text-sm text-[#7D8CA8] dark:text-slate-400 mt-2 max-w-lg mx-auto">
+        Compatible directamente con exportaciones Visual FoxPro / World Office (44 columnas, +18,500 registros). Todo se procesa localmente con máxima velocidad y persistencia.
+      </p>
+      <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <label class="cursor-pointer w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-[#E42108] hover:bg-[#C21A05] shadow-md shadow-[#E42108]/20 transition-all">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span>Seleccionar archivo .XLS / .XLSX</span>
+          <input type="file" accept=".xls,.xlsx,.csv" class="hidden" onchange="handleFileUpload(event)" />
+        </label>
+        <button onclick="loadDemoDataset()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-bold text-white bg-[#004189] hover:bg-[#00326B] transition-all">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Explorar con Datos Demo CEVECO</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: DASHBOARD EJECUTIVO & RENDIMIENTO                             -->
+    <!-- ===================================================================== -->
+    <section id="view-dashboard" class="space-y-6">
+
+      <!-- Quick Slicer Bar for Dashboard & Global Scope -->
+      <div class="bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-2xl p-4 shadow-xs no-print">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-[#001E55] dark:text-slate-400 mb-1">Centro de Costo / Sede</label>
+            <select id="dash-filter-cencos" onchange="syncFilterFromDash('cencos', this.value)" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] dark:bg-slate-800 px-3 py-2 text-xs font-medium text-[#001E55] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#004189]">
+              <option value="">Todos los Centros de Costo</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-[#001E55] dark:text-slate-400 mb-1">Asesor Comercial</label>
+            <select id="dash-filter-advisor" onchange="syncFilterFromDash('advisor', this.value)" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] dark:bg-slate-800 px-3 py-2 text-xs font-medium text-[#001E55] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#004189]">
+              <option value="">Todos los Asesores</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-[#001E55] dark:text-slate-400 mb-1">Ciudad / Municipio</label>
+            <select id="dash-filter-city" onchange="syncFilterFromDash('city', this.value)" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] dark:bg-slate-800 px-3 py-2 text-xs font-medium text-[#001E55] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#004189]">
+              <option value="">Todas las Ciudades</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-[#001E55] dark:text-slate-400 mb-1">Cuenta Contable</label>
+            <select id="dash-filter-account" onchange="syncFilterFromDash('account', this.value)" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] dark:bg-slate-800 px-3 py-2 text-xs font-medium text-[#001E55] dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-[#004189]">
+              <option value="">Todas las Cuentas</option>
+            </select>
+          </div>
+          <div class="flex items-end gap-2">
+            <button onclick="resetAllFilters()" class="w-full px-3 py-2 rounded-xl text-xs font-bold border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] hover:bg-[#EEF4FB] dark:bg-slate-800 dark:hover:bg-slate-700 text-[#004189] dark:text-slate-200 transition-colors flex items-center justify-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Restablecer Vista</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary KPI Grid (Executive Metrics in CEVECO Corporate Palette) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- KPI 1: Cartera Total (Navy #001E55) -->
+        <div class="bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 border-t-4 border-t-[#001E55] rounded-2xl p-5 shadow-xs relative overflow-hidden">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-[#7D8CA8] dark:text-slate-400">Cartera Total Activa</p>
+              <h3 id="kpi-total-saldo" class="font-display font-extrabold text-xl sm:text-2xl text-[#001E55] dark:text-white mt-1.5 tabular-nums">$ 0</h3>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#EEF4FB] dark:bg-blue-950/80 text-[#001E55] dark:text-blue-300">
+              <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="mt-3 flex items-center justify-between text-xs">
+            <span id="kpi-total-growth" class="font-bold text-[#004189] dark:text-blue-400">100% del portafolio filtrado</span>
+            <span id="kpi-avg-ticket" class="text-[#7D8CA8] dark:text-slate-400 tabular-nums">Prom: $ 0</span>
+          </div>
+        </div>
+
+        <!-- KPI 2: Cartera Vigente / Por Vencer (CEVECO Royal Blue #004189) -->
+        <div onclick="jumpToFilteredAging('por_ven')" class="cursor-pointer group bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 border-t-4 border-t-[#004189] hover:border-[#004189] rounded-2xl p-5 shadow-xs transition-all">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-[#004189] dark:text-blue-400">Vigente / Por Vencer</p>
+              <h3 id="kpi-por-ven" class="font-display font-extrabold text-xl sm:text-2xl text-[#001E55] dark:text-white mt-1.5 tabular-nums">$ 0</h3>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#EEF4FB] dark:bg-blue-950/80 text-[#004189] dark:text-blue-300 group-hover:scale-105 transition-transform">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="text-[#7D8CA8] dark:text-slate-400">Índice de Sanidad</span>
+              <span id="kpi-por-ven-pct" class="font-bold text-[#004189] dark:text-blue-400 tabular-nums">0.0%</span>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+              <div id="bar-por-ven" class="bg-[#004189] h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI 3: Mora Temprana (1 - 60 días) -->
+        <div onclick="jumpToFilteredAging('mora_temprana')" class="cursor-pointer group bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 border-t-4 border-t-amber-500 hover:border-amber-500 rounded-2xl p-5 shadow-xs transition-all">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Mora Temprana (1-60 d)</p>
+              <h3 id="kpi-mora-temprana" class="font-display font-extrabold text-xl sm:text-2xl text-[#001E55] dark:text-white mt-1.5 tabular-nums">$ 0</h3>
+            </div>
+            <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/80 text-amber-600 dark:text-amber-400 group-hover:scale-105 transition-transform">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span id="kpi-mora-temprana-detail" class="text-[#7D8CA8] dark:text-slate-400 tabular-nums">30d: $0 | 60d: $0</span>
+              <span id="kpi-mora-temprana-pct" class="font-bold text-amber-600 dark:text-amber-400 tabular-nums">0.0%</span>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+              <div id="bar-mora-temprana" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI 4: Mora Crítica (>120 días — CEVECO Action Red #E42108) -->
+        <div onclick="jumpToFilteredAging('mas120')" class="cursor-pointer group bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 border-t-4 border-t-[#E42108] hover:border-[#E42108] rounded-2xl p-5 shadow-xs transition-all">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-[#E42108] dark:text-red-400">Mora Crítica (+120 días)</p>
+              <h3 id="kpi-mas120" class="font-display font-extrabold text-xl sm:text-2xl text-[#001E55] dark:text-white mt-1.5 tabular-nums">$ 0</h3>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[#FCE3E0] dark:bg-red-950/80 text-[#E42108] dark:text-red-400 group-hover:scale-105 transition-transform">
+              <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span id="kpi-mora-media-detail" class="text-[#7D8CA8] dark:text-slate-400 tabular-nums">61-120d: $ 0</span>
+              <span id="kpi-mas120-pct" class="font-bold text-[#E42108] dark:text-red-400 tabular-nums">0.0%</span>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+              <div id="bar-mas120" class="bg-[#E42108] h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secondary Operational Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-2xl px-4 py-3.5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase text-[#7D8CA8] dark:text-slate-400">Clientes Únicos</p>
+            <p id="kpi-unique-clients" class="font-display font-bold text-lg text-[#001E55] dark:text-white tabular-nums mt-0.5">0</p>
+          </div>
+          <span class="p-2 rounded-lg bg-[#EEF4FB] dark:bg-slate-800 text-[#004189] dark:text-blue-300"><i data-lucide="user-check" class="w-4 h-4"></i></span>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-2xl px-4 py-3.5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase text-[#7D8CA8] dark:text-slate-400">Obligaciones / Cuotas</p>
+            <p id="kpi-total-docs" class="font-display font-bold text-lg text-[#001E55] dark:text-white tabular-nums mt-0.5">0</p>
+          </div>
+          <span class="p-2 rounded-lg bg-[#EEF4FB] dark:bg-slate-800 text-[#004189] dark:text-blue-300"><i data-lucide="file-text" class="w-4 h-4"></i></span>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-2xl px-4 py-3.5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase text-[#7D8CA8] dark:text-slate-400">Promedio Días Mora</p>
+            <p id="kpi-avg-days" class="font-display font-bold text-lg text-[#001E55] dark:text-white tabular-nums mt-0.5">0 días</p>
+          </div>
+          <span class="p-2 rounded-lg bg-[#FCE3E0] dark:bg-slate-800 text-[#E42108] dark:text-red-400"><i data-lucide="calendar-clock" class="w-4 h-4"></i></span>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-2xl px-4 py-3.5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase text-[#7D8CA8] dark:text-slate-400">Recaudo / Abonos App</p>
+            <p id="kpi-collected-app" class="font-display font-bold text-lg text-teal-700 dark:text-teal-400 tabular-nums mt-0.5">$ 0</p>
+          </div>
+          <span class="p-2 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-400"><i data-lucide="badge-dollar-sign" class="w-4 h-4"></i></span>
+        </div>
+      </div>
+
+      <!-- Charts Grid Row 1 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Aging Distribution Chart -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-2xl p-5 shadow-xs flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-[#001E55] dark:text-white">Distribución por Edades de Cartera</h3>
+              <p class="text-xs text-[#7D8CA8] dark:text-slate-400">Haz clic en una barra para filtrar obligaciones</p>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#EEF4FB] dark:bg-slate-800 text-[#004189] dark:text-blue-300 border border-[#CBD1DD] dark:border-slate-700">6 Tramos</span>
+          </div>
+          <div class="relative flex-1 min-h-[270px]">
+            <canvas id="chart-aging"></canvas>
+          </div>
+        </div>
+
+        <!-- Top Advisors Performance Chart -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-2xl p-5 shadow-xs flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-[#001E55] dark:text-white">Top 12 Asesores: Cartera Vigente vs. Vencida</h3>
+              <p class="text-xs text-[#7D8CA8] dark:text-slate-400">Exposición comercial y salud de recaudo por ejecutivo</p>
+            </div>
+            <button onclick="switchTab('advisors')" class="text-xs font-bold text-[#E42108] dark:text-red-400 hover:underline">Ver todos &rarr;</button>
+          </div>
+          <div class="relative flex-1 min-h-[270px]">
+            <canvas id="chart-advisors"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Grid Row 2 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Growth & Cashflow Projection Chart -->
+        <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-2xl p-5 shadow-xs flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-[#001E55] dark:text-white">Evolución de Colocación &amp; Proyección de Vencimientos</h3>
+              <p class="text-xs text-[#7D8CA8] dark:text-slate-400">Comparativo mensual de originación (fecha) vs. flujo de vencimiento (fecha_ven)</p>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[260px]">
+            <canvas id="chart-timeline"></canvas>
+          </div>
+        </div>
+
+        <!-- Geographic / City Distribution -->
+        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-2xl p-5 shadow-xs flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-[#001E55] dark:text-white">Concentración por Ciudad</h3>
+              <p class="text-xs text-[#7D8CA8] dark:text-slate-400">Top municipios por saldo activo</p>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[260px]">
+            <canvas id="chart-cities"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Critical Debtors Quick Action Table -->
+      <div class="bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="font-display font-bold text-base text-[#001E55] dark:text-white">Prioridad de Cobro — Top 8 Clientes con Mayor Saldo Vencido</h3>
+            <p class="text-xs text-[#7D8CA8] dark:text-slate-400">Acceso directo a gestión individual, compromisos de pago y contacto WhatsApp</p>
+          </div>
+          <button onclick="switchTab('items')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#004189] hover:bg-[#00326B] text-white transition-colors">
+            Ir a Gestión Completa
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[#CBD1DD] dark:border-slate-800 text-[#001E55] dark:text-slate-400 uppercase text-[11px] bg-[#FAFAFC] dark:bg-slate-800/50">
+                <th class="py-2.5 px-3 font-bold">Cliente / NIT</th>
+                <th class="py-2.5 px-3 font-bold">Ciudad</th>
+                <th class="py-2.5 px-3 font-bold">Asesor</th>
+                <th class="py-2.5 px-3 font-bold text-right">Saldo Total</th>
+                <th class="py-2.5 px-3 font-bold text-right">Vencido</th>
+                <th class="py-2.5 px-3 font-bold text-center">Max Días</th>
+                <th class="py-2.5 px-3 font-bold text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="top-debtors-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: GESTIÓN DETALLADA POR ÍTEM / OBLIGACIÓN                       -->
+    <!-- ===================================================================== -->
+    <section id="view-items" class="hidden space-y-5">
+
+      <!-- Comprehensive Multi-Criteria Filter Bar -->
+      <div class="bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <h2 class="font-display font-bold text-base text-[#001E55] dark:text-white">Explorador &amp; Gestión de Obligaciones</h2>
+            <span id="filtered-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EEF4FB] dark:bg-blue-950 text-[#004189] dark:text-blue-300 border border-[#CBD1DD] dark:border-blue-800 tabular-nums">0 registros</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- View Mode Switch: By Obligation vs Consolidated by Client -->
+            <div class="inline-flex rounded-xl bg-[#FAFAFC] dark:bg-slate-800 border border-[#CBD1DD] dark:border-slate-700 p-1 text-xs font-semibold">
+              <button onclick="setTableGrouping('items')" id="btn-group-items" class="px-3 py-1.5 rounded-lg bg-[#004189] text-white shadow-xs transition-all">
+                Por Obligación / Cuota
+              </button>
+              <button onclick="setTableGrouping('clients')" id="btn-group-clients" class="px-3 py-1.5 rounded-lg text-[#001E55] dark:text-slate-400 hover:text-[#004189] dark:hover:text-white transition-all">
+                Consolidado por Cliente
+              </button>
+            </div>
+
+            <button onclick="exportCurrentFiltered('xlsx')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#004189] hover:bg-[#00326B] text-white shadow-xs transition-colors">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Exportar Vista (.XLSX)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Dropdowns -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div class="lg:col-span-2 relative">
+            <i data-lucide="search" class="w-4 h-4 text-[#7D8CA8] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="filter-search" oninput="onSearchInput(this.value)" placeholder="Buscar cliente, NIT/CC, factura, teléfono..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] dark:bg-slate-800 text-xs text-[#001E55] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#004189]" />
+          </div>
+
+          <div>
+            <select id="filter-aging" onchange="applyFilters()" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] dark:bg-slate-800 px-3 py-2 text-xs font-medium text-[#001E55] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#004189]">
+              <option value="">Todas las Edades / Estados</option>
+              <option value="por_ven">Por Vencer (Vigente)</option>
+              <option value="mora_temprana">Mora Temprana (1 - 60 días)</option>
+              <option value="ven30">1 - 30 días vencido</option>
+              <option value="ven60">31 - 60 días vencido</option>
+              <option value="ven90">61 - 90 días vencido</option>
+              <option value="ven120">91 - 120 días vencido</option>
+              <option value="mas120">Crítica (+120 días vencido)</option>
+              <option value="saldado">Saldado / Pagado ($0)</option>
+            </select>
+          </div>
+
+          <div>
+            <select id="filter-advisor" onchange="applyFilters()" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] dark:bg-slate-800 px-3 py-2 text-xs font-medium text-[#001E55] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#004189]">
+              <option value="">Todos los Asesores</option>
+            </select>
+          </div>
+
+          <div>
+            <select id="filter-city" onchange="applyFilters()" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] dark:bg-slate-800 px-3 py-2 text-xs font-medium text-[#001E55] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#004189]">
+              <option value="">Todas las Ciudades</option>
+            </select>
+          </div>
+
+          <div>
+            <select id="filter-cencos" onchange="applyFilters()" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] dark:bg-slate-800 px-3 py-2 text-xs font-medium text-[#001E55] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#004189]">
+              <option value="">Todos Centros Costo</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Secondary Row: Prefix, Account, Gestion Status, Min/Max Saldo -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-1">
+          <div>
+            <select id="filter-prefix" onchange="applyFilters()" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] dark:bg-slate-800 px-3 py-2 text-xs font-medium text-[#001E55] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#004189]">
+              <option value="">Prefijo Dcto (Todos)</option>
+            </select>
+          </div>
+          <div>
+            <select id="filter-account" onchange="applyFilters()" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] dark:bg-slate-800 px-3 py-2 text-xs font-medium text-[#001E55] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#004189]">
+              <option value="">Cuenta Contable (Todas)</option>
+            </select>
+          </div>
+          <div>
+            <select id="filter-status" onchange="applyFilters()" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] dark:bg-slate-800 px-3 py-2 text-xs font-medium text-[#001E55] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#004189]">
+              <option value="">Estado Gestión (Todos)</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Compromiso de Pago">Compromiso de Pago</option>
+              <option value="Acuerdo Vigente">Acuerdo Vigente</option>
+              <option value="En Cobro Jurídico">En Cobro Jurídico</option>
+              <option value="Pagado / Saldado">Pagado / Saldado</option>
+            </select>
+          </div>
+          <div>
+            <input type="number" id="filter-min-saldo" oninput="onSearchInput()" placeholder="Saldo mínimo ($)" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] dark:bg-slate-800 px-3 py-2 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-[#004189]" />
+          </div>
+          <div>
+            <input type="number" id="filter-max-saldo" oninput="onSearchInput()" placeholder="Saldo máximo ($)" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] dark:bg-slate-800 px-3 py-2 text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-[#004189]" />
+          </div>
+          <div>
+            <button onclick="resetAllFilters()" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-[#EEF4FB] dark:bg-slate-800 hover:bg-[#dce8f8] dark:hover:bg-slate-700 text-[#004189] dark:text-slate-300 border border-[#CBD1DD] dark:border-slate-700 transition-colors">
+              Limpiar Filtros
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtered Subset Live Summary Ribbon -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t border-[#CBD1DD]/60 dark:border-slate-800 text-xs">
+          <div class="px-3 py-2 rounded-xl bg-[#FAFAFC] dark:bg-slate-800/60 border border-[#CBD1DD]/60 dark:border-slate-700">
+            <span class="text-[#7D8CA8] dark:text-slate-400 block text-[11px]">Saldo Filtrado</span>
+            <strong id="sub-total-saldo" class="font-bold text-[#001E55] dark:text-white tabular-nums">$ 0</strong>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-[#EEF4FB] dark:bg-blue-950/30 border border-[#004189]/20">
+            <span class="text-[#004189] dark:text-blue-400 block text-[11px]">Por Vencer</span>
+            <strong id="sub-por-ven" class="font-bold text-[#004189] dark:text-blue-300 tabular-nums">$ 0</strong>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300/40">
+            <span class="text-amber-700 dark:text-amber-400 block text-[11px]">Mora 1-60d</span>
+            <strong id="sub-mora-60" class="font-bold text-amber-700 dark:text-amber-300 tabular-nums">$ 0</strong>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-orange-50/80 dark:bg-orange-950/30 border border-orange-300/40">
+            <span class="text-orange-700 dark:text-orange-400 block text-[11px]">Mora 61-120d</span>
+            <strong id="sub-mora-120" class="font-bold text-orange-700 dark:text-orange-300 tabular-nums">$ 0</strong>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-[#FCE3E0] dark:bg-red-950/30 border border-[#E42108]/30 col-span-2 sm:col-span-1">
+            <span class="text-[#E42108] dark:text-red-400 block text-[11px]">Crítica +120d</span>
+            <strong id="sub-mas120" class="font-bold text-[#E42108] dark:text-red-300 tabular-nums">$ 0</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Master Data Table -->
+      <div class="bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="master-table-head" class="bg-[#FAFAFC] dark:bg-slate-800/80 border-b border-[#CBD1DD] dark:border-slate-800 text-[#001E55] dark:text-slate-300 uppercase text-[11px]">
+              <!-- Dynamically rendered based on grouping mode -->
+            </thead>
+            <tbody id="master-table-body" class="divide-y divide-slate-100 dark:divide-slate-800/70">
+              <!-- Paginated rows -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Footer -->
+        <div class="px-4 py-3 border-t border-[#CBD1DD] dark:border-slate-800 bg-[#FAFAFC] dark:bg-slate-900 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2 text-[#7D8CA8] dark:text-slate-400">
+            <span id="pagination-info">Mostrando 0 - 0 de 0</span>
+            <select id="page-size-select" onchange="changePageSize(this.value)" class="rounded-lg border border-[#CBD1DD] dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs text-[#001E55] dark:text-white">
+              <option value="50">50 / pág</option>
+              <option value="100">100 / pág</option>
+              <option value="200">200 / pág</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button onclick="goToPage(1)" id="btn-first-page" class="px-2.5 py-1.5 rounded-lg border border-[#CBD1DD] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#EEF4FB] dark:hover:bg-slate-700 text-[#001E55] dark:text-slate-200 disabled:opacity-40">Primera</button>
+            <button onclick="goToPage(state.currentPage - 1)" id="btn-prev-page" class="px-2.5 py-1.5 rounded-lg border border-[#CBD1DD] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#EEF4FB] dark:hover:bg-slate-700 text-[#001E55] dark:text-slate-200 disabled:opacity-40">Anterior</button>
+            <span id="page-indicator" class="px-3 py-1.5 font-bold text-[#004189] dark:text-slate-200 tabular-nums">Pág 1 de 1</span>
+            <button onclick="goToPage(state.currentPage + 1)" id="btn-next-page" class="px-2.5 py-1.5 rounded-lg border border-[#CBD1DD] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#EEF4FB] dark:hover:bg-slate-700 text-[#001E55] dark:text-slate-200 disabled:opacity-40">Siguiente</button>
+            <button onclick="goToPage(state.totalPages)" id="btn-last-page" class="px-2.5 py-1.5 rounded-lg border border-[#CBD1DD] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-[#EEF4FB] dark:hover:bg-slate-700 text-[#001E55] dark:text-slate-200 disabled:opacity-40">Última</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: ANÁLISIS POR ASESORES & METAS                                 -->
+    <!-- ===================================================================== -->
+    <section id="view-advisors" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-2xl p-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-display font-bold text-lg text-[#001E55] dark:text-white">Ranking &amp; Rendimiento Comercial por Asesor</h2>
+            <p class="text-xs text-[#7D8CA8] dark:text-slate-400">Evaluación de sanidad de cartera, índice de mora (IM) y exposición por ejecutivo</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="advisor-search-input" oninput="renderAdvisorsTable()" placeholder="Filtrar asesor..." class="rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-[#FAFAFC] dark:bg-slate-800 px-3 py-2 text-xs text-[#001E55] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#004189]" />
+            <button onclick="exportAdvisorsReport()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#004189] hover:bg-[#00326B] text-white">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Exportar Ranking</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-[#FAFAFC] dark:bg-slate-800/80 border-b border-[#CBD1DD] dark:border-slate-800 text-[#001E55] dark:text-slate-300 uppercase text-[11px]">
+              <tr>
+                <th class="py-3 px-3 font-bold">#</th>
+                <th class="py-3 px-3 font-bold">Asesor Comercial</th>
+                <th class="py-3 px-3 font-bold text-right">Clientes</th>
+                <th class="py-3 px-3 font-bold text-right">Obligaciones</th>
+                <th class="py-3 px-3 font-bold text-right">Cartera Total</th>
+                <th class="py-3 px-3 font-bold text-right">Vigente (Por Ven)</th>
+                <th class="py-3 px-3 font-bold text-right">Vencida Total</th>
+                <th class="py-3 px-3 font-bold text-right">Crítica +120d</th>
+                <th class="py-3 px-3 font-bold w-40">Sanidad Cartera</th>
+                <th class="py-3 px-3 font-bold text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="advisors-tbody" class="divide-y divide-slate-100 dark:divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: ACTUALIZACIÓN, CORTES & EXPORTACIÓN FILTRADA                  -->
+    <!-- ===================================================================== -->
+    <section id="view-exports" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Export Filtered Portfolio Card -->
+        <div class="bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="p-3 rounded-2xl bg-[#EEF4FB] dark:bg-blue-950 text-[#004189] dark:text-blue-300">
+              <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-lg text-[#001E55] dark:text-white">Exportación Inteligente Filtrada</h3>
+              <p class="text-xs text-[#7D8CA8] dark:text-slate-400 mt-0.5">
+                Descarga exactamente los registros filtrados actualmente (<strong id="export-count-label" class="text-[#001E55] dark:text-white">0</strong> ítems) incluyendo todas las actualizaciones de abonos, estados de gestión y observaciones editadas en línea.
+              </p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[#FAFAFC] dark:bg-slate-800/70 border border-[#CBD1DD] dark:border-slate-700/70 space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="text-[#7D8CA8] dark:text-slate-400">Filtro aplicado:</span>
+              <span id="export-filter-summary" class="font-bold text-[#001E55] dark:text-slate-200">Portafolio completo</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[#7D8CA8] dark:text-slate-400">Saldo total a exportar:</span>
+              <span id="export-saldo-summary" class="font-extrabold text-[#004189] dark:text-blue-400 tabular-nums">$ 0</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-[#7D8CA8] dark:text-slate-400">Estructura de columnas:</span>
+              <span class="font-medium text-[#001E55] dark:text-slate-300">44 columnas CEVECO + Auditoría Gestión</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <button onclick="exportCurrentFiltered('xlsx')" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-bold bg-[#004189] hover:bg-[#00326B] text-white shadow-xs transition-colors">
+              <i data-lucide="file-check" class="w-4 h-4"></i>
+              <span>Excel (.XLSX)</span>
+            </button>
+            <button onclick="exportCurrentFiltered('csv')" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-bold bg-[#001E55] hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white shadow-xs transition-colors">
+              <i data-lucide="file-text" class="w-4 h-4"></i>
+              <span>Archivo .CSV</span>
+            </button>
+            <button onclick="printExecutiveReport()" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-bold bg-[#E42108] hover:bg-[#C21A05] text-white shadow-xs transition-colors">
+              <i data-lucide="printer" class="w-4 h-4"></i>
+              <span>Imprimir / PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Historical Snapshots & Growth Comparison -->
+        <div class="bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="p-3 rounded-2xl bg-[#FCE3E0] dark:bg-red-950 text-[#E42108] dark:text-red-400">
+                <i data-lucide="trending-up" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-lg text-[#001E55] dark:text-white">Historial de Cortes &amp; Crecimiento</h3>
+                <p class="text-xs text-[#7D8CA8] dark:text-slate-400 mt-0.5">
+                  Compara la evolución de cartera entre cada archivo `.xls` cargado en el sistema.
+                </p>
+              </div>
+            </div>
+            <button onclick="clearLocalDatabase()" class="text-xs font-bold text-[#E42108] hover:underline">Reiniciar BD</button>
+          </div>
+
+          <div id="snapshots-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE-OVER DRAWER: GESTIÓN INDIVIDUAL DE ÍTEM & CLIENTE               -->
+  <!-- ===================================================================== -->
+  <div id="item-drawer-backdrop" onclick="closeItemDrawer()" class="fixed inset-0 z-50 hidden bg-[#001E55]/60 backdrop-blur-xs transition-opacity no-print"></div>
+  <aside id="item-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-2xl bg-white dark:bg-slate-900 border-l border-[#CBD1DD] dark:border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col no-print">
+    <!-- Drawer Header -->
+    <div class="px-6 py-4 border-b border-[#CBD1DD] dark:border-slate-800 bg-[#FAFAFC] dark:bg-slate-900 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span id="drawer-doc-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-[#EEF4FB] dark:bg-blue-950 text-[#004189] dark:text-blue-300 border border-[#CBD1DD]">DOC</span>
+          <span id="drawer-aging-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold">ESTADO</span>
+        </div>
+        <h3 id="drawer-client-name" class="font-display font-extrabold text-lg text-[#001E55] dark:text-white truncate mt-1">Nombre Cliente</h3>
+        <p id="drawer-client-sub" class="text-xs text-[#7D8CA8] dark:text-slate-400 truncate">NIT/CC · Ciudad · Asesor</p>
+      </div>
+      <button onclick="closeItemDrawer()" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-800 text-[#001E55] dark:text-slate-400">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Drawer Scrollable Body -->
+    <div class="flex-1 overflow-y-auto p-6 space-y-6">
+      <!-- Client Contact & WhatsApp Action -->
+      <div class="bg-[#FAFAFC] dark:bg-slate-800/60 border border-[#CBD1DD] dark:border-slate-700/80 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="space-y-1 text-xs">
+          <p class="text-[#7D8CA8] dark:text-slate-400"><strong class="text-[#001E55] dark:text-slate-200">Teléfono:</strong> <span id="drawer-phone">-</span></p>
+          <p class="text-[#7D8CA8] dark:text-slate-400"><strong class="text-[#001E55] dark:text-slate-200">Dirección:</strong> <span id="drawer-address">-</span></p>
+          <p class="text-[#7D8CA8] dark:text-slate-400"><strong class="text-[#001E55] dark:text-slate-200">Email:</strong> <span id="drawer-email">-</span></p>
+        </div>
+        <a id="drawer-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-colors">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span>Cobrar por WhatsApp</span>
+        </a>
+      </div>
+
+      <!-- Financial Breakdown of Selected Item -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="p-3.5 rounded-xl border border-[#CBD1DD] dark:border-slate-800 bg-white dark:bg-slate-900">
+          <span class="text-[11px] text-[#7D8CA8] dark:text-slate-400 block">Saldo Actual</span>
+          <strong id="drawer-saldo" class="font-display font-extrabold text-base text-[#001E55] dark:text-white tabular-nums">$ 0</strong>
+        </div>
+        <div class="p-3.5 rounded-xl border border-[#CBD1DD] dark:border-slate-800 bg-white dark:bg-slate-900">
+          <span class="text-[11px] text-[#7D8CA8] dark:text-slate-400 block">Días Mora</span>
+          <strong id="drawer-dias" class="font-display font-extrabold text-base text-[#001E55] dark:text-white tabular-nums">0 d</strong>
+        </div>
+        <div class="p-3.5 rounded-xl border border-[#CBD1DD] dark:border-slate-800 bg-white dark:bg-slate-900">
+          <span class="text-[11px] text-[#7D8CA8] dark:text-slate-400 block">Fecha Emisión</span>
+          <strong id="drawer-fecha" class="font-semibold text-xs text-[#001E55] dark:text-slate-200 tabular-nums">-</strong>
+        </div>
+        <div class="p-3.5 rounded-xl border border-[#CBD1DD] dark:border-slate-800 bg-white dark:bg-slate-900">
+          <span class="text-[11px] text-[#7D8CA8] dark:text-slate-400 block">Vencimiento</span>
+          <strong id="drawer-fecha-ven" class="font-semibold text-xs text-[#001E55] dark:text-slate-200 tabular-nums">-</strong>
+        </div>
+      </div>
+
+      <!-- Update Form: Payment / Abono & Management Status -->
+      <form id="item-update-form" onsubmit="saveItemManagement(event)" class="bg-[#EEF4FB]/70 dark:bg-blue-950/20 border border-[#004189]/25 dark:border-blue-900/60 rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h4 class="font-display font-bold text-sm text-[#001E55] dark:text-blue-200 flex items-center gap-2">
+            <i data-lucide="edit-3" class="w-4 h-4 text-[#004189]"></i>
+            <span>Actualizar Gestión, Abonos y Estado del Ítem</span>
+          </h4>
+          <span id="drawer-original-saldo" class="text-[11px] text-[#7D8CA8] tabular-nums"></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-[#001E55] dark:text-slate-300 mb-1">Registrar Abono / Pago ($ COP)</label>
+            <div class="relative">
+              <input type="number" id="form-abono" min="0" step="100" placeholder="0" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-bold text-[#001E55] dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-[#004189]" />
+              <button type="button" onclick="fillFullPayment()" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#EEF4FB] text-[#004189] dark:bg-blue-950 dark:text-blue-300 hover:bg-[#dce8f8]">
+                Saldar 100%
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-[#001E55] dark:text-slate-300 mb-1">Estado de Gestión</label>
+            <select id="form-estado" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-[#001E55] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#004189]">
+              <option value="Pendiente">Pendiente</option>
+              <option value="Compromiso de Pago">Compromiso de Pago</option>
+              <option value="Acuerdo Vigente">Acuerdo Vigente</option>
+              <option value="En Cobro Jurídico">En Cobro Jurídico</option>
+              <option value="Pagado / Saldado">Pagado / Saldado</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-[#001E55] dark:text-slate-300 mb-1">Fecha Compromiso de Pago</label>
+            <input type="date" id="form-fecha-compromiso" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-[#001E55] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#004189]" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-[#001E55] dark:text-slate-300 mb-1">Asesor Asignado</label>
+            <input type="text" id="form-asesor" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-[#001E55] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#004189]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#001E55] dark:text-slate-300 mb-1">Observación / Bitácora de Cobro</label>
+          <textarea id="form-observacion" rows="3" placeholder="Ej: Cliente confirma transferencia el viernes por Nequi/Bancolombia..." class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs text-[#001E55] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#004189]"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" onclick="closeItemDrawer()" class="px-4 py-2 rounded-xl text-xs font-semibold border border-[#CBD1DD] dark:border-slate-700 bg-white dark:bg-slate-800 text-[#001E55] dark:text-slate-200 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#E42108] hover:bg-[#C21A05] text-white shadow-xs">Guardar &amp; Recalcular Cartera</button>
+        </div>
+      </form>
+
+      <!-- All Obligations of This Client -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h4 class="font-display font-bold text-sm text-[#001E55] dark:text-white">Todas las Obligaciones de este Cliente</h4>
+          <span id="drawer-client-total-all" class="text-xs font-bold text-[#004189] dark:text-blue-400 tabular-nums">Total Cliente: $ 0</span>
+        </div>
+        <div class="border border-[#CBD1DD] dark:border-slate-800 rounded-xl overflow-hidden">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-[#FAFAFC] dark:bg-slate-800 text-[11px] text-[#001E55] dark:text-slate-400 uppercase">
+              <tr>
+                <th class="py-2 px-3">Documento</th>
+                <th class="py-2 px-3">Vence</th>
+                <th class="py-2 px-3 text-center">Días</th>
+                <th class="py-2 px-3 text-right">Saldo</th>
+                <th class="py-2 px-3">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="drawer-client-obligations" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CLOUD SYNC CONFIGURATION (FIREBASE FIRESTORE)                  -->
+  <!-- ===================================================================== -->
+  <div id="cloud-modal" class="fixed inset-0 z-50 hidden bg-[#001E55]/70 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white dark:bg-slate-900 border border-[#CBD1DD] dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="p-2.5 rounded-xl bg-[#EEF4FB] dark:bg-blue-950 text-[#004189] dark:text-blue-300">
+            <i data-lucide="cloud" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base text-[#001E55] dark:text-white">Sincronización en Línea (Firebase Firestore)</h3>
+            <p class="text-xs text-[#7D8CA8] dark:text-slate-400">Comparte la cartera actualizada en tiempo real entre asesores</p>
+          </div>
+        </div>
+        <button onclick="closeCloudModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-[#7D8CA8]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-[#FAFAFC] dark:bg-slate-800/70 border border-[#CBD1DD] dark:border-slate-700 text-xs text-[#001E55] dark:text-slate-300 space-y-1.5">
+        <p class="font-bold text-[#001E55] dark:text-white">¿Cómo activar el modo multiusuario en línea?</p>
+        <ol class="list-decimal list-inside space-y-1 text-[11px] text-[#7D8CA8] dark:text-slate-300">
+          <li>Crea un proyecto gratuito en <strong>console.firebase.google.com</strong> y activa <strong>Firestore Database</strong>.</li>
+          <li>Copia tus credenciales web (<code>apiKey</code>, <code>projectId</code>, <code>appId</code>) y guárdalas aquí.</li>
+          <li>Cada gestión, abono o carga de archivo se sincronizará automáticamente en la nube.</li>
+        </ol>
+      </div>
+
+      <form onsubmit="saveFirebaseConfig(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-[#001E55] dark:text-slate-200 mb-1">Firebase API Key</label>
+          <input type="text" id="fb-api-key" placeholder="AIzaSy..." class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-[#001E55] dark:text-slate-200 mb-1">Project ID</label>
+            <input type="text" id="fb-project-id" placeholder="ceveco-cartera-pro" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#001E55] dark:text-slate-200 mb-1">App ID</label>
+            <input type="text" id="fb-app-id" placeholder="1:123456:web:abcdef" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-[#001E55] dark:text-slate-200 mb-1">Sala / Organización (ID de Cartera Compartida)</label>
+          <input type="text" id="fb-workspace" value="ceveco-principal" class="w-full rounded-xl border border-[#CBD1DD] dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+        </div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" onclick="disconnectFirebase()" class="text-xs font-bold text-[#E42108] hover:underline">Desconectar Nube</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeCloudModal()" class="px-4 py-2 rounded-xl border border-[#CBD1DD] dark:border-slate-700 font-semibold">Cerrar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#004189] hover:bg-[#00326B] text-white font-bold">Conectar &amp; Sincronizar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Modular via CDN loaded dynamically when configured) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+
+    window.__FirebaseSDK = { initializeApp, getFirestore, doc, setDoc, getDoc, onSnapshot };
+    window.dispatchEvent(new Event('firebase-sdk-ready'));
+  </script>
+
+  <script>
+    /**
+     * =========================================================================
+     * CEVECO CARTERA PRO — CORE APPLICATION ARCHITECTURE
+     * Single-File Reactive Engine with IndexedDB + Optional Firebase Firestore
+     * =========================================================================
+     */
+
+    // Exact 44 columns from Visual FoxPro / World Office export ("cartera ceveco 11122026.xls")
+    const CEVECO_COLUMNS = [
+      'codigo_cta', 'codigo_ter', 'nombre_ter', 'pre_dcto', 'nro_dcto', 'fecha', 'fecha_ven',
+      'fec_radi', 'saldo', 'dias', 'por_ven', 'ven30', 'ven60', 'ven90', 'ven120', 'mas120',
+      'flete', 'subgrupo', 'n_subgrupo', 'pedido', 'obs_log', 'radicado', 'averias', 'sobrantes',
+      'faltantes', 'cencos', 'nomcencos', 'nitter', 'dir_ter', 'tel_ter', 'ciudad_ter',
+      'empresa_ter', 'email', 'cod_ven', 'nom_ven', 'fechanaci', '_year', '_mes', '_dia',
+      'sucursal', 'contrato', 'observacion', 'codzona', 'nomzona'
+    ];
+
+    // Global Application State
+    const state = {
+      items: [],              // Full array of normalized portfolio items (~18,600 rows)
+      filteredItems: [],      // Filtered subset for table & exports
+      consolidatedClients: [],// Grouped by client when viewing consolidated mode
+      snapshots: [],          // History of uploaded .xls snapshots for growth comparison
+      meta: {
+        fileName: '',
+        loadedAt: null,
+        totalCollectedApp: 0
+      },
+      filters: {
+        search: '',
+        aging: '',
+        advisor: '',
+        city: '',
+        cencos: '',
+        prefix: '',
+        account: '',
+        status: '',
+        minSaldo: '',
+        maxSaldo: ''
+      },
+      grouping: 'items',      // 'items' | 'clients'
+      currentPage: 1,
+      pageSize: 50,
+      totalPages: 1,
+      activeTab: 'dashboard',
+      selectedItemId: null,
+      charts: {},
+      cloud: {
+        connected: false,
+        db: null,
+        unsubscribe: null,
+        workspace: 'ceveco-principal'
+      }
+    };
+
+    // Currency & Number Formatters (Colombian Peso COP)
+    const copFormatter = new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      maximumFractionDigits: 0
+    });
+
+    const compactFormatter = new Intl.NumberFormat('es-CO', {
+      notation: 'compact',
+      maximumFractionDigits: 1
+    });
+
+    const intFormatter = new Intl.NumberFormat('es-CO');
+
+    function formatCOP(val) {
+      const n = Number(val) || 0;
+      return copFormatter.format(Math.round(n));
+    }
+
+    function formatCompactCOP(val) {
+      const n = Number(val) || 0;
+      if (Math.abs(n) >= 1e9) return `$ ${(n / 1e9).toFixed(2)} Mil M`;
+      if (Math.abs(n) >= 1e6) return `$ ${(n / 1e6).toFixed(1)} M`;
+      return formatCOP(n);
+    }
+
+    // Toast Notification Utility (Zero alert/confirm usage)
+    function showToast(title, message = '', type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'border-emerald-500 bg-white dark:bg-slate-900 text-slate-900 dark:text-white',
+        error: 'border-rose-500 bg-white dark:bg-slate-900 text-slate-900 dark:text-white',
+        warning: 'border-amber-500 bg-white dark:bg-slate-900 text-slate-900 dark:text-white',
+        info: 'border-indigo-500 bg-white dark:bg-slate-900 text-slate-900 dark:text-white'
+      };
+      const iconColors = {
+        success: 'text-emerald-500',
+        error: 'text-rose-500',
+        warning: 'text-amber-500',
+        info: 'text-indigo-500'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto border-l-4 ${colors[type] || colors.info} rounded-xl p-3.5 shadow-xl border border-slate-200 dark:border-slate-800 transition-all duration-300 transform translate-y-2 opacity-0`;
+      toast.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold ${iconColors[type] || iconColors.info}">${title}</p>
+            ${message ? `<p class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">${message}</p>` : ''}
+          </div>
+          <button onclick="this.parentElement.parentElement.remove()" class="text-slate-400 hover:text-slate-600 text-xs font-bold">&times;</button>
+        </div>
+      `;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 4500);
+    }
+
+    // Loading Overlay Control
+    function setLoading(visible, title = 'Procesando...', subtitle = '', progress = 40) {
+      const el = document.getElementById('loading-overlay');
+      if (!visible) {
+        el.classList.add('hidden');
+        return;
+      }
+      document.getElementById('loading-title').textContent = title;
+      document.getElementById('loading-subtitle').textContent = subtitle;
+      document.getElementById('loading-bar').style.width = `${progress}%`;
+      el.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // INDEXEDDB PERSISTENCE LAYER (Handles 18,600+ rows smoothly)
+    // =========================================================================
+    const DB_NAME = 'ceveco_cartera_db';
+    const DB_VERSION = 1;
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('portfolio')) {
+            db.createObjectStore('portfolio', { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function savePortfolioToIDB() {
+      try {
+        const db = await openDatabase();
+        const tx = db.transaction('portfolio', 'readwrite');
+        const store = tx.objectStore('portfolio');
+        store.put({
+          key: 'active_state',
+          items: state.items,
+          meta: state.meta,
+          snapshots: state.snapshots
+        });
+        return new Promise((resolve, reject) => {
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        console.warn('IndexedDB save warning:', err);
+      }
+    }
+
+    async function loadPortfolioFromIDB() {
+      try {
+        const db = await openDatabase();
+        const tx = db.transaction('portfolio', 'readonly');
+        const store = tx.objectStore('portfolio');
+        const req = store.get('active_state');
+        return new Promise((resolve) => {
+          req.onsuccess = () => resolve(req.result || {});
+          req.onerror = () => resolve({});
+        });
+      } catch (err) {
+        return {};
+      }
+    }
+
+    async function clearLocalDatabase() {
+      try {
+        const db = await openDatabase();
+        const tx = db.transaction('portfolio', 'readwrite');
+        tx.objectStore('portfolio').clear();
+        tx.oncomplete = () => {
+          state.items = [];
+          state.filteredItems = [];
+          state.snapshots = [];
+          state.meta = { fileName: '', loadedAt: null, totalCollectedApp: 0 };
+          refreshEntireApp();
+          showToast('Base local reiniciada', 'Se eliminaron los datos locales almacenados.', 'info');
+        };
+      } catch (err) {
+        showToast('Error al limpiar', err.message, 'error');
+      }
+    }
+
+    // =========================================================================
+    // DATA NORMALIZATION, BUCKET CLASSIFICATION & PARSING (.XLS / .XLSX / .CSV)
+    // =========================================================================
+    function parseSafeNumber(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      if (!val) return 0;
+      const str = String(val).trim().replace(/\$/g, '').replace(/\s+/g, '');
+      if (!str) return 0;
+      // Handle Colombian/Latin formatted numbers if comma is decimal or thousands
+      const cleaned = str.includes(',') && str.includes('.')
+        ? str.replace(/\./g, '').replace(',', '.')
+        : str.replace(/,/g, '');
+      const n = parseFloat(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function normalizeExcelDate(val) {
+      if (!val) return '';
+      if (typeof val === 'number' && val > 20000 && val < 80000) {
+        const utcDays = Math.floor(val - 25569);
+        const d = new Date(utcDays * 86400 * 1000);
+        if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+      }
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const slash = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (slash) {
+        return `${slash[3]}-${slash[2].padStart(2, '0')}-${slash[1].padStart(2, '0')}`;
+      }
+      return s;
+    }
+
+    function classifyAgingBucket(item) {
+      if (item.saldo <= 0) return 'saldado';
+      if (item.mas120 > 0 || item.dias > 120) return 'mas120';
+      if (item.ven120 > 0 || (item.dias >= 91 && item.dias <= 120)) return 'ven120';
+      if (item.ven90 > 0 || (item.dias >= 61 && item.dias <= 90)) return 'ven90';
+      if (item.ven60 > 0 || (item.dias >= 31 && item.dias <= 60)) return 'ven60';
+      if (item.ven30 > 0 || (item.dias >= 1 && item.dias <= 30)) return 'ven30';
+      return 'por_ven';
+    }
+
+    function normalizeRow(raw, idx) {
+      const obj = {};
+      for (const col of CEVECO_COLUMNS) {
+        obj[col] = raw[col] !== undefined && raw[col] !== null ? raw[col] : '';
+      }
+
+      obj.codigo_cta = String(obj.codigo_cta || '13050501').trim();
+      obj.codigo_ter = String(obj.codigo_ter || `TER-${idx}`).trim();
+      obj.nombre_ter = String(obj.nombre_ter || 'CLIENTE SIN NOMBRE').trim().toUpperCase();
+      obj.pre_dcto = String(obj.pre_dcto || 'DOC').trim().toUpperCase();
+      obj.nro_dcto = String(obj.nro_dcto || `${idx + 1}`).trim();
+      obj.fecha = normalizeExcelDate(obj.fecha);
+      obj.fecha_ven = normalizeExcelDate(obj.fecha_ven);
+      obj.fec_radi = normalizeExcelDate(obj.fec_radi);
+
+      obj.saldo = parseSafeNumber(obj.saldo);
+      obj.dias = Math.round(parseSafeNumber(obj.dias));
+      obj.por_ven = parseSafeNumber(obj.por_ven);
+      obj.ven30 = parseSafeNumber(obj.ven30);
+      obj.ven60 = parseSafeNumber(obj.ven60);
+      obj.ven90 = parseSafeNumber(obj.ven90);
+      obj.ven120 = parseSafeNumber(obj.ven120);
+      obj.mas120 = parseSafeNumber(obj.mas120);
+      obj.flete = parseSafeNumber(obj.flete);
+
+      // Reconcile bucket if source file only provided saldo + dias without bucket split
+      const bucketSum = obj.por_ven + obj.ven30 + obj.ven60 + obj.ven90 + obj.ven120 + obj.mas120;
+      if (obj.saldo > 0 && bucketSum === 0) {
+        if (obj.dias <= 0) obj.por_ven = obj.saldo;
+        else if (obj.dias <= 30) obj.ven30 = obj.saldo;
+        else if (obj.dias <= 60) obj.ven60 = obj.saldo;
+        else if (obj.dias <= 90) obj.ven90 = obj.saldo;
+        else if (obj.dias <= 120) obj.ven120 = obj.saldo;
+        else obj.mas120 = obj.saldo;
+      }
+
+      obj.nomcencos = String(obj.nomcencos || 'RIOSUCIO PRINCIPAL').trim().toUpperCase();
+      obj.nitter = String(obj.nitter || obj.codigo_ter).trim();
+      obj.dir_ter = String(obj.dir_ter || '').trim();
+      obj.tel_ter = String(obj.tel_ter || '').trim();
+      obj.ciudad_ter = String(obj.ciudad_ter || 'RIOSUCIO').trim().toUpperCase();
+      obj.email = String(obj.email || '').trim().toLowerCase();
+      obj.cod_ven = String(obj.cod_ven || '').trim();
+      obj.nom_ven = String(obj.nom_ven || 'SIN ASESOR ASIGNADO').trim().toUpperCase();
+      obj.observacion = String(obj.observacion || '').trim();
+
+      // Management & Audit metadata
+      obj._uid = `${obj.codigo_ter}_${obj.pre_dcto}_${obj.nro_dcto}_${idx}`;
+      obj._saldoInicial = obj.saldo;
+      obj._abonosAcumulados = 0;
+      obj.estado_gestion = obj.saldo <= 0 ? 'Pagado / Saldado' : 'Pendiente';
+      obj.fecha_compromiso = '';
+      obj._bucket = classifyAgingBucket(obj);
+
+      return obj;
+    }
+
+    async function handleFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      setLoading(true, `Leyendo "${file.name}"...`, 'Extrayendo registros del libro Excel / Visual FoxPro...', 25);
+
+      try {
+        const buffer = await file.arrayBuffer();
+        setLoading(true, 'Analizando hojas y columnas...', 'Procesando estructura de cartera CEVECO...', 55);
+
+        await new Promise(r => setTimeout(r, 40));
+        const workbook = XLSX.read(buffer, { type: 'array', cellDates: false });
+        const firstSheetName = workbook.SheetNames[0];
+        const sheet = workbook.Sheets[firstSheetName];
+        const rawRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+        if (!rawRows || rawRows.length === 0) {
+          throw new Error('El archivo no contiene filas válidas.');
+        }
+
+        setLoading(true, `Normalizando ${intFormatter.format(rawRows.length)} obligaciones...`, 'Calculando indicadores de vencimiento y sanidad...', 80);
+        await new Promise(r => setTimeout(r, 30));
+
+        const normalized = rawRows.map((row, idx) => normalizeRow(row, idx));
+        const totalSaldo = normalized.reduce((acc, it) => acc + it.saldo, 0);
+        const totalVigente = normalized.reduce((acc, it) => acc + it.por_ven, 0);
+        const uniqueClients = new Set(normalized.map(it => it.codigo_ter)).size;
+
+        state.items = normalized;
+        state.meta = {
+          fileName: file.name,
+          loadedAt: new Date().toLocaleString('es-CO'),
+          totalCollectedApp: 0
+        };
+
+        state.snapshots.unshift({
+          fileName: file.name,
+          date: new Date().toLocaleString('es-CO'),
+          totalItems: normalized.length,
+          uniqueClients,
+          totalSaldo,
+          totalVigente
+        });
+        if (state.snapshots.length > 15) state.snapshots.pop();
+
+        await savePortfolioToIDB();
+        if (state.cloud.connected) {
+          await syncToFirestore();
+        }
+
+        resetAllFilters(false);
+        refreshEntireApp();
+        setLoading(false);
+
+        showToast(
+          'Cartera cargada exitosamente',
+          `${intFormatter.format(normalized.length)} obligaciones (${intFormatter.format(uniqueClients)} clientes) · ${formatCompactCOP(totalSaldo)}`,
+          'success'
+        );
+      } catch (err) {
+        console.error('Error parsing XLS:', err);
+        setLoading(false);
+        showToast('Error al leer archivo', err.message || 'Verifica que el formato sea .xls, .xlsx o .csv válido.', 'error');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    // Realistic CEVECO Demo Dataset (Mirrors Riosucio / Supía / Marmato portfolio structure)
+    async function loadDemoDataset() {
+      setLoading(true, 'Generando portafolio demo CEVECO...', 'Cargando asesores, sedes y edades de cartera...', 50);
+      await new Promise(r => setTimeout(r, 40));
+
+      const advisors = [
+        { cod: '0118999', nom: 'RAMIREZ GIRALDO DIEGO FELIPE' },
+        { cod: '0104521', nom: 'CALVO FLOR DEICY' },
+        { cod: '0108812', nom: 'CARVAJAL OBANDO JAIRO ALBERTO' },
+        { cod: '0112044', nom: 'DE LOS RIOS VALENCIA HECTOR MARIO' },
+        { cod: '0115301', nom: 'PUENTES CUARTAS JOHN WILMER' },
+        { cod: '0116789', nom: 'ARCILA CARDONA YEISON FERNANDO' },
+        { cod: '0119023', nom: 'MONTES VELEZ ADRIANA' },
+        { cod: '0120411', nom: 'VALLEJO VARGAS SANERY JHOANA' },
+        { cod: '0121988', nom: 'SANCHEZ ECHEVERRI FRANCISCO JAVIER' },
+        { cod: '0123450', nom: 'DIAZ VINASCO GUSTAVO ADOLFO' }
+      ];
+      const cities = ['RIOSUCIO', 'SUPIA', 'MARMATO', 'LA VIRGINIA', 'LA PINTADA', 'ANSERMA', 'QUINCHIA', 'PEREIRA'];
+      const sedes = ['RIOSUCIO PRINCIPAL', 'RIOSUCIO PRINCIPAL', 'RIOSUCIO PRINCIPAL', 'AGENCIA SUPIA'];
+      const prefixes = ['ER', 'ER', 'ES', 'EV', 'EA', 'SU', 'EP'];
+      const accounts = ['13050501', '13050504', '13050502', '13050505'];
+      const firstNames = ['ALEXANDER', 'MARIA FERNANDA', 'CARLOS ANDRES', 'LUZ DARY', 'JOSE ALBEIRO', 'SANDRA MILENA', 'JORGE IVAN', 'DIANA PATRICIA', 'LUIS EDUARDO', 'CLAUDIA LORENA', 'HECTOR FABIO', 'YULIANA'];
+      const lastNames = ['VALENCIA ARANZAZU', 'GOMEZ RESTREPO', 'CARDONA TABORDA', 'BETANCUR LONDOÑO', 'GIRALDO OSPINA', 'TREJOS QUINTERO', 'CASTRILLON MEJIA', 'TAPASCO MORENO', 'BAÑOL GARCIA', 'HENAO JARAMILLO'];
+
+      const demoRows = [];
+      const totalRecords = 420;
+      for (let i = 0; i < totalRecords; i++) {
+        const adv = advisors[i % advisors.length];
+        const city = cities[i % cities.length];
+        const sede = sedes[i % sedes.length];
+        const prefix = prefixes[i % prefixes.length];
+        const cta = accounts[i % accounts.length];
+        const clientIdx = Math.floor(i / 2.4);
+        const clientCode = String(10000 + clientIdx).padStart(7, '0');
+        const clientName = `${lastNames[clientIdx % lastNames.length]} ${firstNames[clientIdx % firstNames.length]}`;
+        const nit = String(1022030000 + clientIdx * 17);
+
+        // Realistic aging distribution (~74% current, ~12% 1-60d, ~5% 61-120d, ~9% >120d)
+        const r = (i * 37) % 100;
+        let dias = -15;
+        if (r < 72) dias = -((i % 90) + 3);
+        else if (r < 81) dias = (i % 29) + 1;
+        else if (r < 87) dias = (i % 29) + 31;
+        else if (r < 91) dias = (i % 29) + 61;
+        else if (r < 93) dias = (i % 29) + 91;
+        else dias = (i % 450) + 125;
+
+        const baseSaldo = ((i % 18) + 2) * 385000;
+        const issueMonth = String((i % 12) + 1).padStart(2, '0');
+        const issueYear = dias > 180 ? '2025' : '2026';
+        const dueDateObj = new Date(2026, 11, 11);
+        dueDateObj.setDate(dueDateObj.getDate() - dias);
+        const dueDate = dueDateObj.toISOString().slice(0, 10);
+
+        demoRows.push(normalizeRow({
+          codigo_cta: cta,
+          codigo_ter: clientCode,
+          nombre_ter: clientName,
+          pre_dcto: prefix,
+          nro_dcto: `${String(19000 + Math.floor(i / 3)).padStart(7, '0')}-${String((i % 12) + 1).padStart(2, '0')}`,
+          fecha: `${issueYear}-${issueMonth}-05`,
+          fecha_ven: dueDate,
+          fec_radi: '2026-12-11',
+          saldo: baseSaldo,
+          dias: dias,
+          por_ven: dias <= 0 ? baseSaldo : 0,
+          ven30: dias >= 1 && dias <= 30 ? baseSaldo : 0,
+          ven60: dias >= 31 && dias <= 60 ? baseSaldo : 0,
+          ven90: dias >= 61 && dias <= 90 ? baseSaldo : 0,
+          ven120: dias >= 91 && dias <= 120 ? baseSaldo : 0,
+          mas120: dias > 120 ? baseSaldo : 0,
+          nomcencos: sede,
+          nitter: nit,
+          dir_ter: `CL ${(i % 25) + 1} # ${(i % 15) + 2}-${(i % 40) + 10} ${city}`,
+          tel_ter: `313${String(5000000 + i * 139).slice(0, 7)}`,
+          ciudad_ter: city,
+          email: `cliente${clientIdx}@correo.com`,
+          cod_ven: adv.cod,
+          nom_ven: adv.nom,
+          nomzona: 'ZONA OCCIDENTE'
+        }, i));
+      }
+
+      const totalSaldo = demoRows.reduce((s, x) => s + x.saldo, 0);
+      const totalVigente = demoRows.reduce((s, x) => s + x.por_ven, 0);
+      const uniqueClients = new Set(demoRows.map(x => x.codigo_ter)).size;
+
+      state.items = demoRows;
+      state.meta = {
+        fileName: 'cartera_ceveco_demo_2026.xls',
+        loadedAt: new Date().toLocaleString('es-CO'),
+        totalCollectedApp: 0
+      };
+      state.snapshots = [{
+        fileName: 'cartera_ceveco_demo_2026.xls',
+        date: new Date().toLocaleString('es-CO'),
+        totalItems: demoRows.length,
+        uniqueClients,
+        totalSaldo,
+        totalVigente
+      }];
+
+      await savePortfolioToIDB();
+      resetAllFilters(false);
+      refreshEntireApp();
+      setLoading(false);
+    }
+
+    // =========================================================================
+    // MULTI-CRITERIA FILTERING ENGINE
+    // =========================================================================
+    let searchDebounceTimer = null;
+    function onSearchInput() {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        applyFilters();
+      }, 180);
+    }
+
+    function populateFilterDropdowns() {
+      const cencosSet = new Set();
+      const advisorSet = new Set();
+      const citySet = new Set();
+      const accountSet = new Set();
+      const prefixSet = new Set();
+
+      for (const it of state.items) {
+        if (it.nomcencos) cencosSet.add(it.nomcencos);
+        if (it.nom_ven) advisorSet.add(it.nom_ven);
+        if (it.ciudad_ter) citySet.add(it.ciudad_ter);
+        if (it.codigo_cta) accountSet.add(it.codigo_cta);
+        if (it.pre_dcto) prefixSet.add(it.pre_dcto);
+      }
+
+      fillSelectOptions('dash-filter-cencos', Array.from(cencosSet).sort(), 'Todos los Centros de Costo');
+      fillSelectOptions('filter-cencos', Array.from(cencosSet).sort(), 'Todos Centros Costo');
+
+      fillSelectOptions('dash-filter-advisor', Array.from(advisorSet).sort(), 'Todos los Asesores');
+      fillSelectOptions('filter-advisor', Array.from(advisorSet).sort(), 'Todos los Asesores');
+
+      fillSelectOptions('dash-filter-city', Array.from(citySet).sort(), 'Todas las Ciudades');
+      fillSelectOptions('filter-city', Array.from(citySet).sort(), 'Todas las Ciudades');
+
+      fillSelectOptions('dash-filter-account', Array.from(accountSet).sort(), 'Todas las Cuentas');
+      fillSelectOptions('filter-account', Array.from(accountSet).sort(), 'Cuenta Contable (Todas)');
+
+      fillSelectOptions('filter-prefix', Array.from(prefixSet).sort(), 'Prefijo Dcto (Todos)');
+    }
+
+    function fillSelectOptions(id, values, defaultLabel) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const current = el.value;
+      el.innerHTML = `<option value="">${defaultLabel}</option>` +
+        values.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+      if (values.includes(current)) el.value = current;
+    }
+
+    function syncFilterFromDash(key, value) {
+      state.filters[key] = value;
+      const map = {
+        cencos: 'filter-cencos',
+        advisor: 'filter-advisor',
+        city: 'filter-city',
+        account: 'filter-account'
+      };
+      if (map[key] && document.getElementById(map[key])) {
+        document.getElementById(map[key]).value = value;
+      }
+      applyFilters();
+    }
+
+    function jumpToFilteredAging(agingBucket) {
+      state.filters.aging = agingBucket;
+      const el = document.getElementById('filter-aging');
+      if (el) el.value = agingBucket;
+      applyFilters();
+      switchTab('items');
+    }
+
+    function filterByAdvisorAndOpen(advisorName) {
+      state.filters.advisor = advisorName;
+      const f1 = document.getElementById('filter-advisor');
+      const f2 = document.getElementById('dash-filter-advisor');
+      if (f1) f1.value = advisorName;
+      if (f2) f2.value = advisorName;
+      applyFilters();
+      switchTab('items');
+    }
+
+    function resetAllFilters(triggerApply = true) {
+      state.filters = {
+        search: '',
+        aging: '',
+        advisor: '',
+        city: '',
+        cencos: '',
+        prefix: '',
+        account: '',
+        status: '',
+        minSaldo: '',
+        maxSaldo: ''
+      };
+
+      const ids = [
+        'filter-search', 'filter-aging', 'filter-advisor', 'filter-city',
+        'filter-cencos', 'filter-prefix', 'filter-account', 'filter-status',
+        'filter-min-saldo', 'filter-max-saldo',
+        'dash-filter-cencos', 'dash-filter-advisor', 'dash-filter-city', 'dash-filter-account'
+      ];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+
+      if (triggerApply) applyFilters();
+    }
+
+    function applyFilters() {
+      // Read latest inputs from DOM
+      state.filters.search = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
+      state.filters.aging = document.getElementById('filter-aging')?.value || '';
+      state.filters.advisor = document.getElementById('filter-advisor')?.value || '';
+      state.filters.city = document.getElementById('filter-city')?.value || '';
+      state.filters.cencos = document.getElementById('filter-cencos')?.value || '';
+      state.filters.prefix = document.getElementById('filter-prefix')?.value || '';
+      state.filters.account = document.getElementById('filter-account')?.value || '';
+      state.filters.status = document.getElementById('filter-status')?.value || '';
+      state.filters.minSaldo = document.getElementById('filter-min-saldo')?.value || '';
+      state.filters.maxSaldo = document.getElementById('filter-max-saldo')?.value || '';
+
+      // Keep Dashboard slicers synced
+      if (document.getElementById('dash-filter-advisor')) document.getElementById('dash-filter-advisor').value = state.filters.advisor;
+      if (document.getElementById('dash-filter-city')) document.getElementById('dash-filter-city').value = state.filters.city;
+      if (document.getElementById('dash-filter-cencos')) document.getElementById('dash-filter-cencos').value = state.filters.cencos;
+      if (document.getElementById('dash-filter-account')) document.getElementById('dash-filter-account').value = state.filters.account;
+
+      const f = state.filters;
+      const minS = f.minSaldo !== '' ? parseFloat(f.minSaldo) : null;
+      const maxS = f.maxSaldo !== '' ? parseFloat(f.maxSaldo) : null;
+
+      state.filteredItems = state.items.filter(it => {
+        if (f.advisor && it.nom_ven !== f.advisor) return false;
+        if (f.city && it.ciudad_ter !== f.city) return false;
+        if (f.cencos && it.nomcencos !== f.cencos) return false;
+        if (f.prefix && it.pre_dcto !== f.prefix) return false;
+        if (f.account && it.codigo_cta !== f.account) return false;
+        if (f.status && it.estado_gestion !== f.status) return false;
+
+        if (f.aging) {
+          if (f.aging === 'mora_temprana') {
+            if (it._bucket !== 'ven30' && it._bucket !== 'ven60') return false;
+          } else if (it._bucket !== f.aging) {
+            return false;
+          }
+        }
+
+        if (minS !== null && !isNaN(minS) && it.saldo < minS) return false;
+        if (maxS !== null && !isNaN(maxS) && it.saldo > maxS) return false;
+
+        if (f.search) {
+          const hay = `${it.nombre_ter} ${it.nitter} ${it.codigo_ter} ${it.pre_dcto}-${it.nro_dcto} ${it.tel_ter} ${it.ciudad_ter}`.toLowerCase();
+          if (!hay.includes(f.search)) return false;
+        }
+        return true;
+      });
+
+      // Toggle active filter banner
+      const hasAnyFilter = Boolean(f.search || f.aging || f.advisor || f.city || f.cencos || f.prefix || f.account || f.status || f.minSaldo || f.maxSaldo);
+      const banner = document.getElementById('active-filter-banner');
+      if (banner) {
+        banner.classList.toggle('hidden', !hasAnyFilter);
+        banner.classList.toggle('flex', hasAnyFilter);
+        document.getElementById('active-filter-text').textContent = `${intFormatter.format(state.filteredItems.length)} de ${intFormatter.format(state.items.length)} ítems`;
+      }
+
+      state.currentPage = 1;
+      renderDashboardMetricsAndCharts();
+      renderMasterTable();
+      updateExportSummary();
+    }
+
+    // =========================================================================
+    // DASHBOARD KPIs & CHART AGGREGATIONS
+    // =========================================================================
+    function getChartTextColor() {
+      return document.documentElement.classList.contains('dark') ? '#CBD5E1' : '#001E55';
+    }
+
+    function getChartGridColor() {
+      return document.documentElement.classList.contains('dark') ? 'rgba(148, 163, 184, 0.12)' : 'rgba(203, 209, 221, 0.55)';
+    }
+
+    function renderDashboardMetricsAndCharts() {
+      let totalSaldo = 0;
+      let totalPorVen = 0;
+      let totalVen30 = 0;
+      let totalVen60 = 0;
+      let totalVen90 = 0;
+      let totalVen120 = 0;
+      let totalMas120 = 0;
+      let totalPositiveDays = 0;
+      let overdueDocsCount = 0;
+
+      const uniqueClients = new Set();
+      const advisorMap = new Map();
+      const issuedMap = new Map();
+      const dueMap = new Map();
+      const cityMap = new Map();
+      const clientDebtMap = new Map();
+
+      for (const it of state.filteredItems) {
+        totalSaldo += it.saldo;
+        totalPorVen += it.por_ven;
+        totalVen30 += it.ven30;
+        totalVen60 += it.ven60;
+        totalVen90 += it.ven90;
+        totalVen120 += it.ven120;
+        totalMas120 += it.mas120;
+
+        if (it.dias > 0 && it.saldo > 0) {
+          totalPositiveDays += it.dias;
+          overdueDocsCount++;
+        }
+
+        uniqueClients.add(it.codigo_ter);
+
+        // Advisor aggregation
+        let adv = advisorMap.get(it.nom_ven);
+        if (!adv) {
+          adv = { name: it.nom_ven, vigente: 0, vencida: 0, total: 0, clients: new Set(), docs: 0, mas120: 0 };
+          advisorMap.set(it.nom_ven, adv);
+        }
+        adv.vigente += it.por_ven;
+        adv.vencida += Math.max(0, it.saldo - it.por_ven);
+        adv.total += it.saldo;
+        adv.mas120 += it.mas120;
+        adv.clients.add(it.codigo_ter);
+        adv.docs++;
+
+        // Timeline aggregation (YYYY-MM)
+        if (it.fecha && it.fecha.length >= 7) {
+          const ym = it.fecha.slice(0, 7);
+          issuedMap.set(ym, (issuedMap.get(ym) || 0) + it.saldo);
+        }
+        if (it.fecha_ven && it.fecha_ven.length >= 7) {
+          const ymDue = it.fecha_ven.slice(0, 7);
+          dueMap.set(ymDue, (dueMap.get(ymDue) || 0) + it.saldo);
+        }
+
+        // City aggregation
+        if (it.ciudad_ter) {
+          cityMap.set(it.ciudad_ter, (cityMap.get(it.ciudad_ter) || 0) + it.saldo);
+        }
+
+        // Client overdue ranking
+        let cd = clientDebtMap.get(it.codigo_ter);
+        if (!cd) {
+          cd = {
+            codigo_ter: it.codigo_ter,
+            nombre_ter: it.nombre_ter,
+            nitter: it.nitter,
+            ciudad_ter: it.ciudad_ter,
+            nom_ven: it.nom_ven,
+            saldo: 0,
+            vencido: 0,
+            maxDias: 0,
+            sampleUid: it._uid
+          };
+          clientDebtMap.set(it.codigo_ter, cd);
+        }
+        cd.saldo += it.saldo;
+        const itemOverdue = Math.max(0, it.saldo - it.por_ven);
+        cd.vencido += itemOverdue;
+        if (itemOverdue > 0 && it.dias > cd.maxDias) {
+          cd.maxDias = it.dias;
+          cd.sampleUid = it._uid;
+        }
+      }
+
+      const moraTemprana = totalVen30 + totalVen60;
+      const moraMedia = totalVen90 + totalVen120;
+      const safeDenom = totalSaldo > 0 ? totalSaldo : 1;
+
+      const pctPorVen = (totalPorVen / safeDenom) * 100;
+      const pctMoraTemp = (moraTemprana / safeDenom) * 100;
+      const pctMas120 = (totalMas120 / safeDenom) * 100;
+      const avgTicket = uniqueClients.size > 0 ? totalSaldo / uniqueClients.size : 0;
+      const avgDays = overdueDocsCount > 0 ? Math.round(totalPositiveDays / overdueDocsCount) : 0;
+
+      // Update Primary KPI Cards
+      document.getElementById('kpi-total-saldo').textContent = formatCOP(totalSaldo);
+      document.getElementById('kpi-avg-ticket').textContent = `Prom/Cli: ${formatCompactCOP(avgTicket)}`;
+
+      document.getElementById('kpi-por-ven').textContent = formatCOP(totalPorVen);
+      document.getElementById('kpi-por-ven-pct').textContent = `${pctPorVen.toFixed(1)}%`;
+      document.getElementById('bar-por-ven').style.width = `${Math.min(100, pctPorVen)}%`;
+
+      document.getElementById('kpi-mora-temprana').textContent = formatCOP(moraTemprana);
+      document.getElementById('kpi-mora-temprana-detail').textContent = `30d: ${formatCompactCOP(totalVen30)} | 60d: ${formatCompactCOP(totalVen60)}`;
+      document.getElementById('kpi-mora-temprana-pct').textContent = `${pctMoraTemp.toFixed(1)}%`;
+      document.getElementById('bar-mora-temprana').style.width = `${Math.min(100, pctMoraTemp)}%`;
+
+      document.getElementById('kpi-mas120').textContent = formatCOP(totalMas120);
+      document.getElementById('kpi-mora-media-detail').textContent = `61-120d: ${formatCompactCOP(moraMedia)}`;
+      document.getElementById('kpi-mas120-pct').textContent = `${pctMas120.toFixed(1)}%`;
+      document.getElementById('bar-mas120').style.width = `${Math.min(100, pctMas120)}%`;
+
+      // Update Secondary Strip
+      document.getElementById('kpi-unique-clients').textContent = intFormatter.format(uniqueClients.size);
+      document.getElementById('kpi-total-docs').textContent = intFormatter.format(state.filteredItems.length);
+      document.getElementById('kpi-avg-days').textContent = `${avgDays} días`;
+      document.getElementById('kpi-collected-app').textContent = formatCOP(state.meta.totalCollectedApp || 0);
+
+      // Update Filtered Ribbon in Items Tab
+      document.getElementById('sub-total-saldo').textContent = formatCOP(totalSaldo);
+      document.getElementById('sub-por-ven').textContent = formatCOP(totalPorVen);
+      document.getElementById('sub-mora-60').textContent = formatCOP(moraTemprana);
+      document.getElementById('sub-mora-120').textContent = formatCOP(moraMedia);
+      document.getElementById('sub-mas120').textContent = formatCOP(totalMas120);
+
+      // Render Charts & Tables
+      renderAgingChart([totalPorVen, totalVen30, totalVen60, totalVen90, totalVen120, totalMas120]);
+      renderAdvisorsChart(advisorMap);
+      renderTimelineChart(issuedMap, dueMap);
+      renderCitiesChart(cityMap);
+      renderTopDebtorsTable(clientDebtMap);
+      renderAdvisorsTable(advisorMap);
+    }
+
+    function renderAgingChart(values) {
+      const ctx = document.getElementById('chart-aging');
+      if (!ctx) return;
+      if (state.charts.aging) state.charts.aging.destroy();
+
+      const bucketKeys = ['por_ven', 'ven30', 'ven60', 'ven90', 'ven120', 'mas120'];
+      state.charts.aging = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Por Vencer', '1-30 d', '31-60 d', '61-90 d', '91-120 d', '+120 d'],
+          datasets: [{
+            label: 'Saldo COP',
+            data: values,
+            backgroundColor: ['#004189', '#0D9488', '#D97706', '#EA580C', '#C21A05', '#E42108'],
+            borderRadius: 8,
+            maxBarThickness: 42
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (elements.length > 0) {
+              const idx = elements[0].index;
+              jumpToFilteredAging(bucketKeys[idx]);
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (c) => ` ${formatCOP(c.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: getChartTextColor(), font: { size: 11 } } },
+            y: {
+              grid: { color: getChartGridColor() },
+              ticks: {
+                color: getChartTextColor(),
+                font: { size: 10 },
+                callback: (v) => formatCompactCOP(v)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderAdvisorsChart(advisorMap) {
+      const ctx = document.getElementById('chart-advisors');
+      if (!ctx) return;
+      if (state.charts.advisors) state.charts.advisors.destroy();
+
+      const top12 = Array.from(advisorMap.values())
+        .sort((a, b) => b.total - a.total)
+        .slice(0, 12);
+
+      state.charts.advisors = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: top12.map(a => a.name.split(' ').slice(0, 2).join(' ')),
+          datasets: [
+            {
+              label: 'Vigente (Por Vencer)',
+              data: top12.map(a => a.vigente),
+              backgroundColor: '#004189',
+              borderRadius: 4
+            },
+            {
+              label: 'Vencida',
+              data: top12.map(a => a.vencida),
+              backgroundColor: '#E42108',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (elements.length > 0) {
+              const adv = top12[elements[0].index];
+              if (adv) filterByAdvisorAndOpen(adv.name);
+            }
+          },
+          plugins: {
+            legend: { position: 'top', labels: { color: getChartTextColor(), boxWidth: 12, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (c) => ` ${c.dataset.label}: ${formatCOP(c.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { color: getChartTextColor(), font: { size: 10 } } },
+            y: {
+              stacked: true,
+              grid: { color: getChartGridColor() },
+              ticks: { color: getChartTextColor(), font: { size: 10 }, callback: (v) => formatCompactCOP(v) }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTimelineChart(issuedMap, dueMap) {
+      const ctx = document.getElementById('chart-timeline');
+      if (!ctx) return;
+      if (state.charts.timeline) state.charts.timeline.destroy();
+
+      const allMonths = Array.from(new Set([...issuedMap.keys(), ...dueMap.keys()]))
+        .filter(m => /^\d{4}-\d{2}$/.test(m))
+        .sort()
+        .slice(-18);
+
+      state.charts.timeline = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: allMonths,
+          datasets: [
+            {
+              label: 'Colocación / Facturación (fecha)',
+              data: allMonths.map(m => issuedMap.get(m) || 0),
+              borderColor: '#004189',
+              backgroundColor: 'rgba(0, 65, 137, 0.12)',
+              fill: true,
+              tension: 0.35,
+              borderWidth: 2.5,
+              pointRadius: 3
+            },
+            {
+              label: 'Flujo Vencimientos (fecha_ven)',
+              data: allMonths.map(m => dueMap.get(m) || 0),
+              borderColor: '#E42108',
+              backgroundColor: 'rgba(228, 33, 8, 0.08)',
+              fill: false,
+              borderDash: [5, 4],
+              tension: 0.35,
+              borderWidth: 2,
+              pointRadius: 3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { color: getChartTextColor(), boxWidth: 12, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (c) => ` ${c.dataset.label}: ${formatCOP(c.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: getChartTextColor(), font: { size: 10 } } },
+            y: {
+              grid: { color: getChartGridColor() },
+              ticks: { color: getChartTextColor(), font: { size: 10 }, callback: (v) => formatCompactCOP(v) }
+            }
+          }
+        }
+      });
+    }
+
+    function renderCitiesChart(cityMap) {
+      const ctx = document.getElementById('chart-cities');
+      if (!ctx) return;
+      if (state.charts.cities) state.charts.cities.destroy();
+
+      const topCities = Array.from(cityMap.entries())
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 7);
+
+      state.charts.cities = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: topCities.map(c => c[0]),
+          datasets: [{
+            data: topCities.map(c => c[1]),
+            backgroundColor: ['#004189', '#001E55', '#E42108', '#0D9488', '#D97706', '#3B82F6', '#7D8CA8'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: { position: 'right', labels: { color: getChartTextColor(), boxWidth: 10, font: { size: 10 } } },
+            tooltip: {
+              callbacks: {
+                label: (c) => ` ${c.label}: ${formatCOP(c.raw)}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderTopDebtorsTable(clientDebtMap) {
+      const tbody = document.getElementById('top-debtors-tbody');
+      if (!tbody) return;
+
+      const top8 = Array.from(clientDebtMap.values())
+        .filter(c => c.vencido > 0)
+        .sort((a, b) => b.vencido - a.vencido)
+        .slice(0, 8);
+
+      if (top8.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-[#7D8CA8]">No hay cartera vencida en la vista actual.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = top8.map(c => `
+        <tr class="hover:bg-[#EEF4FB]/50 dark:hover:bg-slate-800/50 transition-colors">
+          <td class="py-2.5 px-3">
+            <div class="font-bold text-[#001E55] dark:text-white">${escapeHtml(c.nombre_ter)}</div>
+            <div class="text-[11px] text-[#7D8CA8] tabular-nums">NIT/CC: ${escapeHtml(c.nitter)}</div>
+          </td>
+          <td class="py-2.5 px-3 text-[#001E55] dark:text-slate-300">${escapeHtml(c.ciudad_ter)}</td>
+          <td class="py-2.5 px-3 text-[#001E55] dark:text-slate-300 truncate max-w-[160px]">${escapeHtml(c.nom_ven)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-[#001E55] dark:text-white tabular-nums">${formatCOP(c.saldo)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-[#E42108] dark:text-red-400 tabular-nums">${formatCOP(c.vencido)}</td>
+          <td class="py-2.5 px-3 text-center">
+            <span class="px-2 py-0.5 rounded-md font-bold tabular-nums ${c.maxDias > 120 ? 'bg-[#FCE3E0] text-[#E42108] dark:bg-red-950 dark:text-red-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'}">${c.maxDias} d</span>
+          </td>
+          <td class="py-2.5 px-3 text-right">
+            <button onclick="openItemDrawer('${c.sampleUid}')" class="px-2.5 py-1 rounded-lg bg-[#EEF4FB] dark:bg-blue-950 text-[#004189] dark:text-blue-300 font-bold hover:bg-[#dce8f8]">
+              Gestionar
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // MASTER ITEMS TABLE (PAGINATED FOR 18,600+ ROWS + CONSOLIDATED CLIENT VIEW)
+    // =========================================================================
+    function setTableGrouping(mode) {
+      state.grouping = mode;
+      state.currentPage = 1;
+
+      const btnItems = document.getElementById('btn-group-items');
+      const btnClients = document.getElementById('btn-group-clients');
+      if (mode === 'items') {
+        btnItems.className = 'px-3 py-1.5 rounded-lg bg-[#004189] text-white shadow-xs transition-all';
+        btnClients.className = 'px-3 py-1.5 rounded-lg text-[#001E55] dark:text-slate-400 hover:text-[#004189] dark:hover:text-white transition-all';
+      } else {
+        btnClients.className = 'px-3 py-1.5 rounded-lg bg-[#004189] text-white shadow-xs transition-all';
+        btnItems.className = 'px-3 py-1.5 rounded-lg text-[#001E55] dark:text-slate-400 hover:text-[#004189] dark:hover:text-white transition-all';
+      }
+      renderMasterTable();
+    }
+
+    function changePageSize(size) {
+      state.pageSize = parseInt(size, 10) || 50;
+      state.currentPage = 1;
+      renderMasterTable();
+    }
+
+    function goToPage(page) {
+      if (page < 1 || page > state.totalPages) return;
+      state.currentPage = page;
+      renderMasterTable();
+    }
+
+    function getBucketBadgeHTML(bucket, dias) {
+      const map = {
+        saldado: ['Saldado', 'bg-slate-100 text-[#7D8CA8] dark:bg-slate-800 dark:text-slate-400'],
+        por_ven: ['Por Vencer', 'bg-[#EEF4FB] text-[#004189] dark:bg-blue-950 dark:text-blue-300'],
+        ven30: [`${dias}d (1-30)`, 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'],
+        ven60: [`${dias}d (31-60)`, 'bg-amber-200/80 text-amber-900 dark:bg-amber-900/70 dark:text-amber-200'],
+        ven90: [`${dias}d (61-90)`, 'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300'],
+        ven120: [`${dias}d (91-120)`, 'bg-orange-200/80 text-orange-900 dark:bg-orange-900/70 dark:text-orange-200'],
+        mas120: [`${dias}d (+120)`, 'bg-[#FCE3E0] text-[#E42108] dark:bg-red-950 dark:text-red-300']
+      };
+      const [label, cls] = map[bucket] || map.por_ven;
+      return `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums whitespace-nowrap ${cls}">${label}</span>`;
+    }
+
+    function renderMasterTable() {
+      const thead = document.getElementById('master-table-head');
+      const tbody = document.getElementById('master-table-body');
+      if (!thead || !tbody) return;
+
+      document.getElementById('filtered-badge').textContent = `${intFormatter.format(state.filteredItems.length)} obligaciones`;
+
+      if (state.grouping === 'items') {
+        thead.innerHTML = `
+          <tr>
+            <th class="py-3 px-3 font-bold">Documento</th>
+            <th class="py-3 px-3 font-bold">Cliente / NIT</th>
+            <th class="py-3 px-3 font-bold">Asesor / Sede</th>
+            <th class="py-3 px-3 font-bold">Vencimiento</th>
+            <th class="py-3 px-3 font-bold text-center">Edad / Días</th>
+            <th class="py-3 px-3 font-bold text-right">Saldo Actual</th>
+            <th class="py-3 px-3 font-bold">Estado Gestión</th>
+            <th class="py-3 px-3 font-bold text-right">Acciones</th>
+          </tr>
+        `;
+
+        const total = state.filteredItems.length;
+        state.totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+        if (state.currentPage > state.totalPages) state.currentPage = state.totalPages;
+
+        const start = (state.currentPage - 1) * state.pageSize;
+        const end = Math.min(start + state.pageSize, total);
+        const slice = state.filteredItems.slice(start, end);
+
+        if (slice.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-[#7D8CA8]">No se encontraron obligaciones con los filtros seleccionados.</td></tr>`;
+        } else {
+          tbody.innerHTML = slice.map(it => `
+            <tr onclick="openItemDrawer('${it._uid}')" class="cursor-pointer hover:bg-[#EEF4FB]/50 dark:hover:bg-blue-950/20 transition-colors">
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span class="font-bold text-[#004189] dark:text-blue-400 tabular-nums">${escapeHtml(it.pre_dcto)}-${escapeHtml(it.nro_dcto)}</span>
+                <div class="text-[10px] text-[#7D8CA8] tabular-nums">Cta ${escapeHtml(it.codigo_cta)}</div>
+              </td>
+              <td class="py-2.5 px-3">
+                <div class="font-bold text-[#001E55] dark:text-white max-w-[240px] truncate">${escapeHtml(it.nombre_ter)}</div>
+                <div class="text-[11px] text-[#7D8CA8] tabular-nums">${escapeHtml(it.nitter)} · ${escapeHtml(it.ciudad_ter)}</div>
+              </td>
+              <td class="py-2.5 px-3">
+                <div class="text-[#001E55] dark:text-slate-300 max-w-[180px] truncate">${escapeHtml(it.nom_ven)}</div>
+                <div class="text-[10px] text-[#7D8CA8] truncate">${escapeHtml(it.nomcencos)}</div>
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap tabular-nums text-[#001E55] dark:text-slate-300">${escapeHtml(it.fecha_ven || '-')}</td>
+              <td class="py-2.5 px-3 text-center">${getBucketBadgeHTML(it._bucket, it.dias)}</td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                <div class="font-extrabold text-[#001E55] dark:text-white tabular-nums">${formatCOP(it.saldo)}</div>
+                ${it._abonosAcumulados > 0 ? `<div class="text-[10px] text-teal-600 tabular-nums">Abonado: ${formatCompactCOP(it._abonosAcumulados)}</div>` : ''}
+              </td>
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#FAFAFC] dark:bg-slate-800 border border-[#CBD1DD] dark:border-slate-700 text-[#001E55] dark:text-slate-300">
+                  ${escapeHtml(it.estado_gestion)}
+                </span>
+              </td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap" onclick="event.stopPropagation()">
+                <button onclick="openItemDrawer('${it._uid}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#EEF4FB] dark:bg-blue-950 text-[#004189] dark:text-blue-300 hover:bg-[#dce8f8]">
+                  Gestionar
+                </button>
+              </td>
+            </tr>
+          `).join('');
+        }
+
+        updatePaginationControls(start, end, total);
+      } else {
+        // Consolidated by Client mode
+        const map = new Map();
+        for (const it of state.filteredItems) {
+          let c = map.get(it.codigo_ter);
+          if (!c) {
+            c = {
+              codigo_ter: it.codigo_ter,
+              nombre_ter: it.nombre_ter,
+              nitter: it.nitter,
+              ciudad_ter: it.ciudad_ter,
+              nom_ven: it.nom_ven,
+              docs: 0,
+              saldo: 0,
+              por_ven: 0,
+              vencido: 0,
+              maxDias: -9999,
+              sampleUid: it._uid
+            };
+            map.set(it.codigo_ter, c);
+          }
+          c.docs++;
+          c.saldo += it.saldo;
+          c.por_ven += it.por_ven;
+          c.vencido += (it.saldo - it.por_ven);
+          if (it.dias > c.maxDias) {
+            c.maxDias = it.dias;
+            c.sampleUid = it._uid;
+          }
+        }
+
+        const clients = Array.from(map.values()).sort((a, b) => b.saldo - a.saldo);
+        const total = clients.length;
+        state.totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+        if (state.currentPage > state.totalPages) state.currentPage = state.totalPages;
+
+        const start = (state.currentPage - 1) * state.pageSize;
+        const end = Math.min(start + state.pageSize, total);
+        const slice = clients.slice(start, end);
+
+        thead.innerHTML = `
+          <tr>
+            <th class="py-3 px-3 font-bold">Cliente / NIT</th>
+            <th class="py-3 px-3 font-bold">Ciudad / Asesor</th>
+            <th class="py-3 px-3 font-bold text-center">Cuotas</th>
+            <th class="py-3 px-3 font-bold text-right">Vigente</th>
+            <th class="py-3 px-3 font-bold text-right">Vencido</th>
+            <th class="py-3 px-3 font-bold text-right">Saldo Consolidado</th>
+            <th class="py-3 px-3 font-bold text-right">Acción</th>
+          </tr>
+        `;
+
+        tbody.innerHTML = slice.map(c => `
+          <tr onclick="openItemDrawer('${c.sampleUid}')" class="cursor-pointer hover:bg-[#EEF4FB]/50 dark:hover:bg-blue-950/20 transition-colors">
+            <td class="py-2.5 px-3">
+              <div class="font-bold text-[#001E55] dark:text-white">${escapeHtml(c.nombre_ter)}</div>
+              <div class="text-[11px] text-[#7D8CA8] tabular-nums">NIT/CC: ${escapeHtml(c.nitter)}</div>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="text-[#001E55] dark:text-slate-300">${escapeHtml(c.ciudad_ter)}</div>
+              <div class="text-[10px] text-[#7D8CA8] truncate max-w-[180px]">${escapeHtml(c.nom_ven)}</div>
+            </td>
+            <td class="py-2.5 px-3 text-center font-bold text-[#001E55] dark:text-white tabular-nums">${c.docs}</td>
+            <td class="py-2.5 px-3 text-right text-[#004189] dark:text-blue-400 font-bold tabular-nums">${formatCOP(c.por_ven)}</td>
+            <td class="py-2.5 px-3 text-right text-[#E42108] dark:text-red-400 font-bold tabular-nums">${formatCOP(c.vencido)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold text-[#001E55] dark:text-white tabular-nums">${formatCOP(c.saldo)}</td>
+            <td class="py-2.5 px-3 text-right" onclick="event.stopPropagation()">
+              <button onclick="openItemDrawer('${c.sampleUid}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#EEF4FB] dark:bg-blue-950 text-[#004189] dark:text-blue-300">
+                Ver Ficha
+              </button>
+            </td>
+          </tr>
+        `).join('');
+
+        updatePaginationControls(start, end, total);
+      }
+    }
+
+    function updatePaginationControls(start, end, total) {
+      document.getElementById('pagination-info').textContent = total === 0
+        ? 'Mostrando 0 registros'
+        : `Mostrando ${intFormatter.format(start + 1)} - ${intFormatter.format(end)} de ${intFormatter.format(total)}`;
+      document.getElementById('page-indicator').textContent = `Pág ${state.currentPage} de ${state.totalPages}`;
+      document.getElementById('btn-first-page').disabled = state.currentPage <= 1;
+      document.getElementById('btn-prev-page').disabled = state.currentPage <= 1;
+      document.getElementById('btn-next-page').disabled = state.currentPage >= state.totalPages;
+      document.getElementById('btn-last-page').disabled = state.currentPage >= state.totalPages;
+    }
+
+    // =========================================================================
+    // ADVISORS RANKING TABLE
+    // =========================================================================
+    function renderAdvisorsTable(existingMap = null) {
+      const tbody = document.getElementById('advisors-tbody');
+      if (!tbody) return;
+
+      let advisorMap = existingMap;
+      if (!advisorMap) {
+        advisorMap = new Map();
+        for (const it of state.filteredItems) {
+          let adv = advisorMap.get(it.nom_ven);
+          if (!adv) {
+            adv = { name: it.nom_ven, vigente: 0, vencida: 0, total: 0, clients: new Set(), docs: 0, mas120: 0 };
+            advisorMap.set(it.nom_ven, adv);
+          }
+          adv.vigente += it.por_ven;
+          adv.vencida += (it.saldo - it.por_ven);
+          adv.total += it.saldo;
+          adv.mas120 += it.mas120;
+          adv.clients.add(it.codigo_ter);
+          adv.docs++;
+        }
+      }
+
+      const query = (document.getElementById('advisor-search-input')?.value || '').trim().toLowerCase();
+      const sorted = Array.from(advisorMap.values())
+        .filter(a => !query || a.name.toLowerCase().includes(query))
+        .sort((a, b) => b.total - a.total);
+
+      tbody.innerHTML = sorted.map((adv, index) => {
+        const healthPct = adv.total > 0 ? (adv.vigente / adv.total) * 100 : 100;
+        const barColor = healthPct >= 75 ? 'bg-[#004189]' : healthPct >= 50 ? 'bg-amber-500' : 'bg-[#E42108]';
+        return `
+          <tr class="hover:bg-[#EEF4FB]/50 dark:hover:bg-slate-800/50 transition-colors">
+            <td class="py-3 px-3 font-bold text-[#7D8CA8] tabular-nums">${index + 1}</td>
+            <td class="py-3 px-3 font-bold text-[#001E55] dark:text-white">${escapeHtml(adv.name)}</td>
+            <td class="py-3 px-3 text-right tabular-nums">${intFormatter.format(adv.clients.size)}</td>
+            <td class="py-3 px-3 text-right tabular-nums">${intFormatter.format(adv.docs)}</td>
+            <td class="py-3 px-3 text-right font-extrabold text-[#001E55] dark:text-white tabular-nums">${formatCOP(adv.total)}</td>
+            <td class="py-3 px-3 text-right font-bold text-[#004189] dark:text-blue-400 tabular-nums">${formatCOP(adv.vigente)}</td>
+            <td class="py-3 px-3 text-right font-semibold text-amber-600 dark:text-amber-400 tabular-nums">${formatCOP(adv.vencida)}</td>
+            <td class="py-3 px-3 text-right font-bold text-[#E42108] dark:text-red-400 tabular-nums">${formatCOP(adv.mas120)}</td>
+            <td class="py-3 px-3">
+              <div class="flex items-center gap-2">
+                <div class="flex-1 bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                  <div class="${barColor} h-full rounded-full" style="width: ${healthPct.toFixed(0)}%"></div>
+                </div>
+                <span class="text-[11px] font-bold tabular-nums w-11 text-right">${healthPct.toFixed(1)}%</span>
+              </div>
+            </td>
+            <td class="py-3 px-3 text-right">
+              <button onclick="filterByAdvisorAndOpen('${escapeAttr(adv.name)}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#EEF4FB] dark:bg-blue-950 text-[#004189] dark:text-blue-300 hover:bg-[#dce8f8]">
+                Filtrar Cartera
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // ITEM MANAGEMENT DRAWER (ABONOS, STATUS, WHATSAPP, CLIENT OBLIGATIONS)
+    // =========================================================================
+    function openItemDrawer(uid) {
+      const item = state.items.find(it => it._uid === uid);
+      if (!item) return;
+
+      state.selectedItemId = uid;
+
+      document.getElementById('drawer-doc-badge').textContent = `${item.pre_dcto}-${item.nro_dcto} · Cta ${item.codigo_cta}`;
+      document.getElementById('drawer-aging-badge').outerHTML = `<span id="drawer-aging-badge">${getBucketBadgeHTML(item._bucket, item.dias)}</span>`;
+
+      document.getElementById('drawer-client-name').textContent = item.nombre_ter;
+      document.getElementById('drawer-client-sub').textContent = `NIT/CC: ${item.nitter} · ${item.ciudad_ter} · Asesor: ${item.nom_ven}`;
+
+      document.getElementById('drawer-phone').textContent = item.tel_ter || 'No registrado';
+      document.getElementById('drawer-address').textContent = item.dir_ter || 'No registrada';
+      document.getElementById('drawer-email').textContent = item.email || 'No registrado';
+
+      // Intelligent WhatsApp link with prefilled message
+      const cleanPhone = (item.tel_ter || '').replace(/\D/g, '');
+      const waPhone = cleanPhone.length === 10 ? `57${cleanPhone}` : cleanPhone;
+      const waMsg = encodeURIComponent(
+        `Hola ${item.nombre_ter}, le saludamos de CEVECO (${item.nomcencos}). Le recordamos el estado de su obligación ${item.pre_dcto}-${item.nro_dcto} por valor de ${formatCOP(item.saldo)} con vencimiento ${item.fecha_ven}. Quedamos atentos para apoyarle con su pago.`
+      );
+      const waBtn = document.getElementById('drawer-whatsapp-btn');
+      if (waPhone.length >= 10) {
+        waBtn.href = `https://wa.me/${waPhone}?text=${waMsg}`;
+        waBtn.classList.remove('opacity-50', 'pointer-events-none');
+      } else {
+        waBtn.href = '#';
+        waBtn.classList.add('opacity-50', 'pointer-events-none');
+      }
+
+      document.getElementById('drawer-saldo').textContent = formatCOP(item.saldo);
+      document.getElementById('drawer-dias').textContent = `${item.dias} días`;
+      document.getElementById('drawer-fecha').textContent = item.fecha || '-';
+      document.getElementById('drawer-fecha-ven').textContent = item.fecha_ven || '-';
+      document.getElementById('drawer-original-saldo').textContent = `Inicial: ${formatCOP(item._saldoInicial)}`;
+
+      document.getElementById('form-abono').value = '';
+      document.getElementById('form-estado').value = item.estado_gestion || 'Pendiente';
+      document.getElementById('form-fecha-compromiso').value = item.fecha_compromiso || '';
+      document.getElementById('form-asesor').value = item.nom_ven || '';
+      document.getElementById('form-observacion').value = item.observacion || '';
+
+      // Render all obligations for this client
+      const clientItems = state.items.filter(x => x.codigo_ter === item.codigo_ter);
+      const totalClientSaldo = clientItems.reduce((s, x) => s + x.saldo, 0);
+      document.getElementById('drawer-client-total-all').textContent = `Total Cliente (${clientItems.length} docs): ${formatCOP(totalClientSaldo)}`;
+
+      document.getElementById('drawer-client-obligations').innerHTML = clientItems.map(ci => `
+        <tr onclick="openItemDrawer('${ci._uid}')" class="cursor-pointer ${ci._uid === uid ? 'bg-indigo-50/70 dark:bg-indigo-950/40 font-semibold' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'}">
+          <td class="py-2 px-3 text-indigo-600 dark:text-indigo-400 tabular-nums">${escapeHtml(ci.pre_dcto)}-${escapeHtml(ci.nro_dcto)}</td>
+          <td class="py-2 px-3 tabular-nums">${escapeHtml(ci.fecha_ven || '-')}</td>
+          <td class="py-2 px-3 text-center tabular-nums">${ci.dias}d</td>
+          <td class="py-2 px-3 text-right tabular-nums">${formatCOP(ci.saldo)}</td>
+          <td class="py-2 px-3">${escapeHtml(ci.estado_gestion)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('item-drawer-backdrop').classList.remove('hidden');
+      document.getElementById('item-drawer').classList.remove('translate-x-full');
+    }
+
+    function closeItemDrawer() {
+      document.getElementById('item-drawer-backdrop').classList.add('hidden');
+      document.getElementById('item-drawer').classList.add('translate-x-full');
+      state.selectedItemId = null;
+    }
+
+    function fillFullPayment() {
+      const item = state.items.find(it => it._uid === state.selectedItemId);
+      if (!item) return;
+      document.getElementById('form-abono').value = item.saldo;
+      document.getElementById('form-estado').value = 'Pagado / Saldado';
+    }
+
+    async function saveItemManagement(event) {
+      event.preventDefault();
+      const item = state.items.find(it => it._uid === state.selectedItemId);
+      if (!item) return;
+
+      const abono = Math.max(0, parseSafeNumber(document.getElementById('form-abono').value));
+      const newEstado = document.getElementById('form-estado').value;
+      const newFechaComp = document.getElementById('form-fecha-compromiso').value;
+      const newAsesor = document.getElementById('form-asesor').value.trim().toUpperCase();
+      const newObs = document.getElementById('form-observacion').value.trim();
+
+      if (abono > 0) {
+        const appliedAbono = Math.min(item.saldo, abono);
+        const ratio = item.saldo > 0 ? (item.saldo - appliedAbono) / item.saldo : 0;
+
+        item.saldo = Math.max(0, item.saldo - appliedAbono);
+        item._abonosAcumulados = (item._abonosAcumulados || 0) + appliedAbono;
+        state.meta.totalCollectedApp = (state.meta.totalCollectedApp || 0) + appliedAbono;
+
+        // Proportionally adjust aging buckets
+        item.por_ven = Math.round(item.por_ven * ratio);
+        item.ven30 = Math.round(item.ven30 * ratio);
+        item.ven60 = Math.round(item.ven60 * ratio);
+        item.ven90 = Math.round(item.ven90 * ratio);
+        item.ven120 = Math.round(item.ven120 * ratio);
+        item.mas120 = Math.round(item.mas120 * ratio);
+      }
+
+      item.estado_gestion = item.saldo <= 0 ? 'Pagado / Saldado' : newEstado;
+      item.fecha_compromiso = newFechaComp;
+      if (newAsesor) item.nom_ven = newAsesor;
+      item.observacion = newObs;
+      item._bucket = classifyAgingBucket(item);
+
+      await savePortfolioToIDB();
+      if (state.cloud.connected) {
+        syncToFirestore();
+      }
+
+      populateFilterDropdowns();
+      applyFilters();
+      openItemDrawer(item._uid);
+
+      showToast(
+        'Ítem actualizado correctamente',
+        abono > 0 ? `Abono de ${formatCOP(abono)} aplicado. Nuevo saldo: ${formatCOP(item.saldo)}.` : 'Estado y bitácora guardados.',
+        'success'
+      );
+    }
+
+    // =========================================================================
+    // FILTERED EXPORTS & SNAPSHOTS
+    // =========================================================================
+    function updateExportSummary() {
+      const countEl = document.getElementById('export-count-label');
+      const saldoEl = document.getElementById('export-saldo-summary');
+      const sumEl = document.getElementById('export-filter-summary');
+      if (!countEl) return;
+
+      const totalSaldo = state.filteredItems.reduce((s, x) => s + x.saldo, 0);
+      countEl.textContent = intFormatter.format(state.filteredItems.length);
+      saldoEl.textContent = formatCOP(totalSaldo);
+
+      const parts = [];
+      if (state.filters.advisor) parts.push(`Asesor: ${state.filters.advisor}`);
+      if (state.filters.city) parts.push(`Ciudad: ${state.filters.city}`);
+      if (state.filters.cencos) parts.push(`Sede: ${state.filters.cencos}`);
+      if (state.filters.aging) parts.push(`Edad: ${state.filters.aging}`);
+      if (state.filters.status) parts.push(`Estado: ${state.filters.status}`);
+      if (state.filters.search) parts.push(`Búsqueda: "${state.filters.search}"`);
+      sumEl.textContent = parts.length > 0 ? parts.join(' | ') : 'Portafolio completo sin filtros';
+    }
+
+    function exportCurrentFiltered(format = 'xlsx') {
+      if (state.filteredItems.length === 0) {
+        showToast('Nada para exportar', 'No hay registros en la vista filtrada actual.', 'warning');
+        return;
+      }
+
+      // Map back to clean 44 CEVECO columns + management audit fields
+      const rowsToExport = state.filteredItems.map(it => {
+        const out = {};
+        for (const col of CEVECO_COLUMNS) {
+          out[col] = it[col] !== undefined ? it[col] : '';
+        }
+        out.estado_gestion = it.estado_gestion;
+        out.fecha_compromiso = it.fecha_compromiso;
+        out.abonos_app = it._abonosAcumulados || 0;
+        return out;
+      });
+
+      const ws = XLSX.utils.json_to_sheet(rowsToExport);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Cartera_Filtrada');
+
+      const stamp = new Date().toISOString().slice(0, 10);
+      const fileName = `CEVECO_Cartera_Actualizada_${stamp}.${format}`;
+      XLSX.writeFile(wb, fileName, { bookType: format });
+
+      showToast('Archivo exportado', `Se descargó "${fileName}" con ${intFormatter.format(rowsToExport.length)} registros.`, 'success');
+    }
+
+    function exportAdvisorsReport() {
+      const advisorMap = new Map();
+      for (const it of state.filteredItems) {
+        let adv = advisorMap.get(it.nom_ven);
+        if (!adv) {
+          adv = { Asesor: it.nom_ven, Clientes: new Set(), Obligaciones: 0, Cartera_Total: 0, Vigente: 0, Vencida: 0, Critica_Mas120: 0 };
+          advisorMap.set(it.nom_ven, adv);
+        }
+        adv.Clientes.add(it.codigo_ter);
+        adv.Obligaciones++;
+        adv.Cartera_Total += it.saldo;
+        adv.Vigente += it.por_ven;
+        adv.Vencida += (it.saldo - it.por_ven);
+        adv.Critica_Mas120 += it.mas120;
+      }
+
+      const rows = Array.from(advisorMap.values())
+        .sort((a, b) => b.Cartera_Total - a.Cartera_Total)
+        .map(a => ({
+          Asesor: a.Asesor,
+          Clientes: a.Clientes.size,
+          Obligaciones: a.Obligaciones,
+          Cartera_Total: a.Cartera_Total,
+          Vigente: a.Vigente,
+          Vencida: a.Vencida,
+          Critica_Mas120: a.Critica_Mas120,
+          Sanidad_Pct: a.Cartera_Total > 0 ? Number(((a.Vigente / a.Cartera_Total) * 100).toFixed(2)) : 100
+        }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Ranking_Asesores');
+      XLSX.writeFile(wb, `CEVECO_Ranking_Asesores_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('Ranking exportado', 'Reporte de rendimiento por asesor descargado en Excel.', 'success');
+    }
+
+    function printExecutiveReport() {
+      switchTab('dashboard');
+      const stampEl = document.getElementById('print-date-stamp');
+      if (stampEl) stampEl.textContent = new Date().toLocaleString('es-CO');
+      setTimeout(() => window.print(), 250);
+    }
+
+    function renderSnapshotsHistory() {
+      const container = document.getElementById('snapshots-list');
+      if (!container) return;
+
+      if (state.snapshots.length === 0) {
+        container.innerHTML = `<p class="text-xs text-[#7D8CA8] py-4">Aún no hay historial de cortes registrados.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.snapshots.map((snap, idx) => {
+        const prev = state.snapshots[idx + 1];
+        let diffBadge = '';
+        if (prev && prev.totalSaldo > 0) {
+          const diff = snap.totalSaldo - prev.totalSaldo;
+          const pct = ((diff / prev.totalSaldo) * 100).toFixed(1);
+          const isUp = diff >= 0;
+          diffBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isUp ? 'bg-[#EEF4FB] text-[#004189] dark:bg-blue-950 dark:text-blue-300' : 'bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300'}">${isUp ? '+' : ''}${pct}% vs anterior</span>`;
+        }
+
+        return `
+          <div class="p-3 rounded-xl border border-[#CBD1DD] dark:border-slate-800 bg-[#FAFAFC] dark:bg-slate-800/40 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-[#001E55] dark:text-white truncate">${escapeHtml(snap.fileName)}</span>
+                ${diffBadge}
+              </div>
+              <p class="text-[11px] text-[#7D8CA8] mt-0.5">${escapeHtml(snap.date)} · ${intFormatter.format(snap.totalItems)} ítems · ${intFormatter.format(snap.uniqueClients)} clientes</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-extrabold text-[#001E55] dark:text-white tabular-nums">${formatCompactCOP(snap.totalSaldo)}</div>
+              <div class="text-[10px] text-[#004189] font-semibold tabular-nums">Vig: ${formatCompactCOP(snap.totalVigente)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // OPTIONAL CLOUD SYNC WITH FIREBASE FIRESTORE
+    // =========================================================================
+    function openCloudModal() {
+      const saved = JSON.parse(localStorage.getItem('ceveco_firebase_cfg') || '{}');
+      document.getElementById('fb-api-key').value = saved.apiKey || '';
+      document.getElementById('fb-project-id').value = saved.projectId || '';
+      document.getElementById('fb-app-id').value = saved.appId || '';
+      document.getElementById('fb-workspace').value = saved.workspace || 'ceveco-principal';
+      document.getElementById('cloud-modal').classList.remove('hidden');
+    }
+
+    function closeCloudModal() {
+      document.getElementById('cloud-modal').classList.add('hidden');
+    }
+
+    async function saveFirebaseConfig(e) {
+      e.preventDefault();
+      const cfg = {
+        apiKey: document.getElementById('fb-api-key').value.trim(),
+        projectId: document.getElementById('fb-project-id').value.trim(),
+        appId: document.getElementById('fb-app-id').value.trim(),
+        workspace: document.getElementById('fb-workspace').value.trim() || 'ceveco-principal'
+      };
+
+      if (!cfg.apiKey || !cfg.projectId || !cfg.appId) {
+        showToast('Campos incompletos', 'Ingresa apiKey, projectId y appId de Firebase.', 'warning');
+        return;
+      }
+
+      localStorage.setItem('ceveco_firebase_cfg', JSON.stringify(cfg));
+      closeCloudModal();
+      await initFirebaseFromConfig(cfg);
+    }
+
+    function disconnectFirebase() {
+      localStorage.removeItem('ceveco_firebase_cfg');
+      if (state.cloud.unsubscribe) state.cloud.unsubscribe();
+      state.cloud.connected = false;
+      updateCloudStatusUI();
+      closeCloudModal();
+      showToast('Modo local activado', 'Sincronización con Firebase desconectada.', 'info');
+    }
+
+    async function initFirebaseFromConfig(cfg) {
+      if (!window.__FirebaseSDK) return;
+      try {
+        const { initializeApp, getFirestore, doc, onSnapshot } = window.__FirebaseSDK;
+        const app = initializeApp({
+          apiKey: cfg.apiKey,
+          authDomain: `${cfg.projectId}.firebaseapp.com`,
+          projectId: cfg.projectId,
+          appId: cfg.appId
+        }, 'ceveco_cloud_' + Date.now());
+
+        const db = getFirestore(app);
+        state.cloud.db = db;
+        state.cloud.workspace = cfg.workspace || 'ceveco-principal';
+        state.cloud.connected = true;
+        updateCloudStatusUI();
+
+        // Listen to cloud changes on management overrides
+        const docRef = doc(db, 'ceveco_cartera', state.cloud.workspace);
+        state.cloud.unsubscribe = onSnapshot(docRef, async (snap) => {
+          if (snap.exists()) {
+            const payload = snap.data();
+            if (payload && Array.isArray(payload.overrides) && state.items.length > 0) {
+              const map = new Map(payload.overrides.map(o => [o._uid, o]));
+              let changed = false;
+              for (const it of state.items) {
+                const ov = map.get(it._uid);
+                if (ov && (ov.saldo !== it.saldo || ov.estado_gestion !== it.estado_gestion || ov.observacion !== it.observacion)) {
+                  Object.assign(it, ov);
+                  it._bucket = classifyAgingBucket(it);
+                  changed = true;
+                }
+              }
+              if (changed) {
+                await savePortfolioToIDB();
+                applyFilters();
+                showToast('Sincronizado desde la nube', 'Se actualizaron gestiones realizadas por el equipo.', 'info');
+              }
+            }
+          }
+        });
+
+        await syncToFirestore();
+        showToast('Conectado a Firebase Firestore', `Sala activa: ${state.cloud.workspace}`, 'success');
+      } catch (err) {
+        console.error('Firebase error:', err);
+        state.cloud.connected = false;
+        updateCloudStatusUI();
+        showToast('Error conectando a Firebase', err.message, 'error');
+      }
+    }
+
+    async function syncToFirestore() {
+      if (!state.cloud.connected || !state.cloud.db || !window.__FirebaseSDK) return;
+      try {
+        const { doc, setDoc } = window.__FirebaseSDK;
+        // Sync modified items & summary metadata efficiently
+        const overrides = state.items
+          .filter(it => it._abonosAcumulados > 0 || it.estado_gestion !== 'Pendiente' || it.observacion || it.fecha_compromiso)
+          .map(it => ({
+            _uid: it._uid,
+            saldo: it.saldo,
+            _abonosAcumulados: it._abonosAcumulados,
+            por_ven: it.por_ven,
+            ven30: it.ven30,
+            ven60: it.ven60,
+            ven90: it.ven90,
+            ven120: it.ven120,
+            mas120: it.mas120,
+            estado_gestion: it.estado_gestion,
+            fecha_compromiso: it.fecha_compromiso,
+            observacion: it.observacion,
+            nom_ven: it.nom_ven
+          }));
+
+        await setDoc(doc(state.cloud.db, 'ceveco_cartera', state.cloud.workspace), {
+          updatedAt: new Date().toISOString(),
+          fileName: state.meta.fileName,
+          totalItems: state.items.length,
+          overrides
+        }, { merge: true });
+      } catch (err) {
+        console.error('Error sincronizando cambios:', err);
+      }
+    }
+
+    function updateCloudStatusUI() {
+      const dot = document.getElementById('cloud-dot');
+      const label = document.getElementById('cloud-label');
+      if (state.cloud.connected) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        label.textContent = `En Línea (${state.cloud.workspace})`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        label.textContent = 'Local (IndexedDB)';
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION, THEME & APP BOOTSTRAP
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      const views = ['dashboard', 'items', 'advisors', 'exports'];
+      views.forEach(v => {
+        const sec = document.getElementById(`view-${v}`);
+        const btn = document.getElementById(`tab-${v}`);
+        if (v === tabName) {
+          sec.classList.remove('hidden');
+          btn.className = 'nav-tab active flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap bg-[#004189] text-white shadow-xs';
+        } else {
+          sec.classList.add('hidden');
+          btn.className = 'nav-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#001E55] dark:text-slate-400 hover:bg-[#EEF4FB] dark:hover:bg-slate-800/60 transition-all whitespace-nowrap';
+        }
+      });
+
+      if (tabName === 'exports') renderSnapshotsHistory();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('ceveco_theme', isDark ? 'dark' : 'light');
+      renderDashboardMetricsAndCharts();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/'/g, "\\'");
+    }
+
+    function refreshEntireApp() {
+      const hasData = state.items.length > 0;
+      document.getElementById('empty-state').classList.toggle('hidden', hasData);
+      document.getElementById(`view-${state.activeTab}`).classList.toggle('hidden', !hasData);
+
+      const badge = document.getElementById('dataset-badge');
+      const metaEl = document.getElementById('dataset-meta');
+      const navCount = document.getElementById('nav-items-count');
+
+      if (hasData) {
+        badge.classList.remove('hidden');
+        badge.textContent = `${intFormatter.format(state.items.length)} ítems`;
+        metaEl.textContent = `${state.meta.fileName || 'Cartera Activa'} · Act: ${state.meta.loadedAt || 'Hoy'}`;
+        navCount.textContent = intFormatter.format(state.items.length);
+        populateFilterDropdowns();
+        applyFilters();
+        renderSnapshotsHistory();
+      } else {
+        badge.classList.add('hidden');
+        metaEl.textContent = 'Gestión Estratégica & Control de Mora';
+        navCount.textContent = '0';
+      }
+    }
+
+    // Boot Application on DOMContentLoaded
+    window.addEventListener('DOMContentLoaded', async () => {
+      // Restore saved theme
+      if (localStorage.getItem('ceveco_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+
+      if (window.lucide) lucide.createIcons();
+
+      // Load persisted portfolio from IndexedDB or bootstrap demo dataset on first visit
+      const saved = await loadPortfolioFromIDB();
+      if (saved.items && saved.items.length > 0) {
+        state.items = saved.items;
+        state.meta = saved.meta || state.meta;
+        state.snapshots = saved.snapshots || [];
+        refreshEntireApp();
+      } else {
+        await loadDemoDataset();
+      }
+
+      // Restore Firebase config if previously connected
+      const fbCfg = JSON.parse(localStorage.getItem('ceveco_firebase_cfg') || 'null');
+      if (fbCfg && fbCfg.apiKey) {
+        if (window.__FirebaseSDK) {
+          initFirebaseFromConfig(fbCfg);
+        } else {
+          window.addEventListener('firebase-sdk-ready', () => initFirebaseFromConfig(fbCfg), { once: true });
+        }
+      }
+    });
+  </script>
+</body>
+</html>
