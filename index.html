@@ -910,6 +910,49 @@
         <div class="flex justify-between"><span class="text-[#7D8CA8]">Días de Mora:</span><span id="drawer-days" class="font-extrabold text-[#E42108]">0 días</span></div>
       </div>
 
+      <!-- Direct WhatsApp & Email Collection Messaging -->
+      <div class="rounded-2xl bg-[#F4F7FC] border border-slate-200/90 p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#001E55]">Gestión Directa: WhatsApp & Correo</span>
+          <select id="drawer-msg-template" onchange="applyMessageTemplate()"
+            class="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-[#004189] focus:outline-none">
+            <option value="recordatorio">Recordatorio Preventivo</option>
+            <option value="vencida">Cobro Cartera Vencida</option>
+            <option value="acuerdo">Confirmación Acuerdo de Pago</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-[#7D8CA8] mb-0.5">Celular / WhatsApp</label>
+            <input id="drawer-whatsapp-phone" type="text" placeholder="Ej. 3101234567"
+              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#001E55] focus:border-[#004189] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-[#7D8CA8] mb-0.5">Correo Electrónico</label>
+            <input id="drawer-client-email" type="email" placeholder="cliente@correo.com"
+              class="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#001E55] focus:border-[#004189] focus:outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold text-[#7D8CA8] mb-0.5">Mensaje Personalizado al Cliente</label>
+          <textarea id="drawer-msg-body" rows="3"
+            class="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-[11px] text-[#001E55] leading-snug focus:border-[#004189] focus:outline-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="sendWhatsAppMessage()"
+            class="inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-3 text-xs font-extrabold shadow-xs transition cursor-pointer">
+            <span>Enviar WhatsApp</span>
+          </button>
+          <button type="button" onclick="sendEmailMessage()"
+            class="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#004189] hover:bg-[#002f66] text-white py-2 px-3 text-xs font-extrabold shadow-xs transition cursor-pointer">
+            <span>Enviar Correo</span>
+          </button>
+        </div>
+      </div>
+
       <div id="drawer-readonly-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-900 font-semibold">
         Modo solo lectura: inicia sesión como <strong>Gestor de Cartera</strong> o <strong>Propietario</strong> para registrar abonos y gestiones.
       </div>
@@ -1018,7 +1061,7 @@
       <div id="auth-panel-staff" class="hidden space-y-3">
         <div>
           <label class="block text-[11px] font-bold text-[#001E55] mb-1">Usuario</label>
-          <input id="staff-user-input" type="text" placeholder="Ej. jefe o gestor1"
+          <input id="staff-user-input" type="text" placeholder="Ej. vivian, jefe o gestor1"
             class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-[#001E55] focus:border-[#004189] focus:outline-none" />
         </div>
         <div>
@@ -1027,7 +1070,8 @@
             onkeydown="if(event.key==='Enter') loginAsStaff()"
             class="w-full rounded-2xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-[#001E55] focus:border-[#004189] focus:outline-none" />
         </div>
-        <button onclick="loginAsStaff()"
+        <div id="staff-login-error" class="hidden rounded-2xl bg-red-50 border border-red-200 px-3 py-2 text-[11px] font-bold text-[#E42108]"></div>
+        <button type="button" onclick="loginAsStaff()"
           class="w-full rounded-full bg-[#004189] hover:bg-[#002f66] text-white py-2.5 text-xs font-extrabold transition cursor-pointer">
           Iniciar Sesión de Equipo
         </button>
@@ -1305,27 +1349,56 @@
     };
 
     window.loginAsStaff = function () {
-      const u = document.getElementById('staff-user-input').value.trim().toLowerCase();
+      const errBox = document.getElementById('staff-login-error');
+      if (errBox) errBox.classList.add('hidden');
+
+      // Ensure latest users from backup if needed
+      if (!securityState || !Array.isArray(securityState.users) || securityState.users.length === 0) {
+        try {
+          const b = localStorage.getItem('ceveco_security_backup_v1');
+          if (b) securityState = JSON.parse(b);
+        } catch (e) {}
+      }
+
+      const rawUser = document.getElementById('staff-user-input').value.trim().toLowerCase();
+      const normalizedUser = rawUser.replace(/\s+/g, '');
       const p = document.getElementById('staff-pass-input').value.trim();
-      const found = securityState.users.find(x => x.login.toLowerCase() === u && x.pass === p);
+
+      const found = (securityState.users || []).find(x => {
+        const loginClean = String(x.login || '').trim().toLowerCase();
+        const nameClean = String(x.name || '').trim().toLowerCase();
+        return (loginClean === rawUser || loginClean === normalizedUser || nameClean === rawUser) && String(x.pass || '').trim() === p;
+      });
+
       if (!found) {
-        showToast('Credenciales Inválidas', 'Verifica tu usuario y contraseña.', 'error');
+        const msg = 'Usuario o contraseña incorrectos. Verifica con el Propietario.';
+        if (errBox) {
+          errBox.textContent = msg;
+          errBox.classList.remove('hidden');
+        }
+        showToast('Credenciales Inválidas', msg, 'error');
         return;
       }
+
       currentSession = { role: found.role, userId: found.id, name: found.name };
       localStorage.setItem('ceveco_session_v1', JSON.stringify(currentSession));
       document.getElementById('staff-pass-input').value = '';
       applySessionUI();
-      renderTasksBoard();
-      applyFilters();
       closeAuthModal();
-      if (found.role === 'gestor') {
-        switchTab('items');
-        const assignedCount = securityState.tasks.filter(t => t.gestorId === found.id).length;
-        showToast(`Bienvenido, ${found.name}`, `${assignedCount} asignaciones y ${filteredItems.length} obligaciones cargadas.`, 'success');
+
+      if (rawItems.length > 0) {
+        renderTasksBoard();
+        applyFilters();
+        if (found.role === 'gestor') {
+          switchTab('items');
+          const assignedCount = securityState.tasks.filter(t => t.gestorId === found.id).length;
+          showToast(`Bienvenido, ${found.name}`, `Sesión Gestor activa · ${assignedCount} asignaciones y ${filteredItems.length} obligaciones.`, 'success');
+        } else {
+          switchTab('tasks');
+          showToast(`Bienvenido, ${found.name}`, 'Sesión Jefe de Cartera activa.', 'success');
+        }
       } else {
-        switchTab('tasks');
-        showToast(`Bienvenido, ${found.name}`, 'Rol: Jefe de Cartera (Asignación y control de gestores).', 'success');
+        showToast(`Bienvenido, ${found.name}`, 'Sesión iniciada. Esperando sincronización o carga de cartera .XLS.', 'success');
       }
     };
 
@@ -1964,6 +2037,7 @@
             nombre_ter: String(getColValue(r, ['nombre_ter', 'cliente', 'razon_social', 'tercero']) || 'CLIENTE SIN NOMBRE').trim(),
             ciudad_ter: String(getColValue(r, ['ciudad_ter', 'ciudad', 'municipio']) || 'SIN CIUDAD').trim(),
             tel_ter: String(getColValue(r, ['tel_ter', 'telefono', 'celular', 'tel']) || '').trim(),
+            email_ter: String(getColValue(r, ['email_ter', 'correo', 'email', 'mail', 'e_mail']) || '').trim(),
             pre_dcto: String(getColValue(r, ['pre_dcto', 'prefijo', 'tipo_dcto']) || '').trim(),
             nro_dcto: String(getColValue(r, ['nro_dcto', 'documento', 'factura', 'numero']) || '').trim(),
             f_emision: parseExcelDate(getColValue(r, ['f_emision', 'fecha_emision', 'emision'])),
@@ -2812,10 +2886,108 @@
       document.getElementById('drawer-promise-date').value = eff.promiseDate;
       document.getElementById('drawer-note-input').value = '';
 
+      document.getElementById('drawer-whatsapp-phone').value = eff.tel_ter || '';
+      document.getElementById('drawer-client-email').value = eff.email_ter || '';
+      document.getElementById('drawer-msg-template').value = eff.nro_dias > 0 ? 'vencida' : 'recordatorio';
+      applyMessageTemplate();
+
       renderDrawerHistory(eff.notes);
 
       document.getElementById('drawer-overlay').classList.remove('hidden');
       document.getElementById('collection-drawer').classList.remove('hidden');
+    };
+
+    window.applyMessageTemplate = function () {
+      if (!activeDrawerKey) return;
+      const raw = rawItems.find(r => r.stableKey === activeDrawerKey);
+      if (!raw) return;
+      const eff = getEffectiveItem(raw);
+      const tpl = document.getElementById('drawer-msg-template').value;
+      const docLabel = `${eff.pre_dcto ? eff.pre_dcto + '-' : ''}${eff.nro_dcto}`;
+      const saldoStr = formatCOP(eff.netSaldo);
+      const senderName = currentSession.role !== 'guest' ? currentSession.name : 'Departamento de Cartera CEVECO';
+
+      let msg = '';
+      if (tpl === 'recordatorio') {
+        msg = `Hola ${eff.nombre_ter}, le saludamos de CEVECO. Le recordamos amablemente que su factura ${docLabel} por valor de ${saldoStr} tiene fecha de vencimiento ${eff.f_vencim || 'próxima'}. Quedamos atentos a su confirmación. Atte: ${senderName}.`;
+      } else if (tpl === 'vencida') {
+        msg = `Estimado(a) ${eff.nombre_ter}, desde CEVECO le informamos que la factura ${docLabel} presenta ${eff.nro_dias} días de mora con un saldo pendiente de ${saldoStr}. Agradecemos indicarnos fecha de pago o soporte de transferencia. Atte: ${senderName}.`;
+      } else {
+        msg = `Hola ${eff.nombre_ter}, desde CEVECO confirmamos el seguimiento de su compromiso de pago sobre la factura ${docLabel} por saldo de ${saldoStr}. Quedamos atentos al comprobante. Atte: ${senderName}.`;
+      }
+      document.getElementById('drawer-msg-body').value = msg;
+    };
+
+    async function logOutreachAction(channelLabel, targetInfo) {
+      if (!activeDrawerKey) return;
+      const raw = rawItems.find(r => r.stableKey === activeDrawerKey);
+      if (!raw) return;
+      const prev = managementMap[activeDrawerKey] || { paidAmount: 0, status: 'Sin Gestión', notes: [] };
+      const notes = Array.isArray(prev.notes) ? [...prev.notes] : [];
+      const nextStatus = prev.status === 'Sin Gestión' ? 'Contactado' : prev.status;
+
+      notes.push({
+        date: new Date().toLocaleString('es-CO'),
+        isoDate: new Date().toISOString().slice(0, 10),
+        by: currentSession.name,
+        byUserId: currentSession.userId,
+        paidDelta: 0,
+        text: `Mensaje enviado vía ${channelLabel} (${targetInfo}) · Estado: ${nextStatus}`
+      });
+
+      managementMap[activeDrawerKey] = {
+        ...prev,
+        status: nextStatus,
+        lastManagedBy: currentSession.name,
+        lastManagedById: currentSession.userId,
+        notes,
+        updatedAt: Date.now()
+      };
+
+      await idbSet('management_map', managementMap);
+      applyFilters();
+      renderDrawerHistory(notes);
+      pushToFirestore().catch(() => {});
+    }
+
+    window.sendWhatsAppMessage = async function () {
+      const phoneRaw = document.getElementById('drawer-whatsapp-phone').value.trim();
+      const digits = phoneRaw.replace(/\D/g, '');
+      const msg = document.getElementById('drawer-msg-body').value.trim();
+
+      if (!digits || digits.length < 7) {
+        showToast('Número Inválido', 'Ingresa un número de celular válido para WhatsApp.', 'error');
+        return;
+      }
+
+      const intlPhone = digits.startsWith('57') ? digits : `57${digits}`;
+      const url = `https://wa.me/${intlPhone}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+
+      await logOutreachAction('WhatsApp', phoneRaw);
+      showToast('WhatsApp Abierto', `Gestión registrada en historial para ${phoneRaw}.`, 'success');
+    };
+
+    window.sendEmailMessage = async function () {
+      if (!activeDrawerKey) return;
+      const raw = rawItems.find(r => r.stableKey === activeDrawerKey);
+      const eff = raw ? getEffectiveItem(raw) : { pre_dcto: '', nro_dcto: '' };
+      const docLabel = `${eff.pre_dcto ? eff.pre_dcto + '-' : ''}${eff.nro_dcto}`;
+
+      const email = document.getElementById('drawer-client-email').value.trim();
+      const msg = document.getElementById('drawer-msg-body').value.trim();
+
+      if (!email || !email.includes('@')) {
+        showToast('Correo Inválido', 'Ingresa una dirección de correo electrónico válida.', 'error');
+        return;
+      }
+
+      const subject = `Gestión de Cartera CEVECO — Factura ${docLabel}`;
+      const mailtoUrl = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`;
+      window.open(mailtoUrl, '_blank');
+
+      await logOutreachAction('Correo Electrónico', email);
+      showToast('Correo Preparado', `Envío registrado en historial para ${email}.`, 'success');
     };
 
     window.closeCollectionDrawer = function () {
@@ -3121,13 +3293,19 @@
       applySessionUI();
 
       const savedSec = await idbGet('security_state');
+      let backupSec = null;
+      try {
+        const b = localStorage.getItem('ceveco_security_backup_v1');
+        if (b) backupSec = JSON.parse(b);
+      } catch (e) {}
+
       if (savedSec && Array.isArray(savedSec.users)) {
         securityState = savedSec;
-      } else {
-        try {
-          const backupSec = localStorage.getItem('ceveco_security_backup_v1');
-          if (backupSec) securityState = JSON.parse(backupSec);
-        } catch (e) {}
+        if (backupSec && Array.isArray(backupSec.users) && backupSec.users.length > securityState.users.length) {
+          securityState = backupSec;
+        }
+      } else if (backupSec && Array.isArray(backupSec.users)) {
+        securityState = backupSec;
       }
 
       const savedMgmt = await idbGet('management_map');
