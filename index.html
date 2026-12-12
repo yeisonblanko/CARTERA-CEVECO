@@ -86,10 +86,17 @@
         <!-- Action Toolbar -->
         <div class="flex flex-wrap items-center gap-2">
           <!-- Active Role Pill -->
-          <button id="btn-role-status" onclick="openRoleModal()" title="Cambiar perfil de acceso (Propietario, Jefe de Cartera o Gestor)"
+          <button id="btn-role-status" onclick="openRoleModal()" title="Cambiar perfil o iniciar sesión"
             class="flex items-center gap-2 rounded-full border border-[#004189]/25 bg-[#004189]/5 px-3 py-1.5 text-xs font-bold text-[#001E55] hover:bg-[#004189]/10 transition cursor-pointer">
             <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#004189]"></i>
             <span id="role-label">Propietario</span>
+          </button>
+
+          <!-- Logout Button -->
+          <button id="btn-logout-header" onclick="logoutSession()" title="Cerrar sesión actual"
+            class="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white hover:bg-red-50 hover:text-[#E42108] hover:border-red-200 px-3 py-1.5 text-xs font-bold text-slate-600 transition cursor-pointer">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Cerrar Sesión</span>
           </button>
 
           <!-- Cloud Status Pill -->
@@ -984,6 +991,11 @@
           class="w-full rounded-2xl bg-[#004189] hover:bg-[#00326b] py-2.5 text-xs font-bold text-white transition cursor-pointer">
           Ingresar con este Perfil
         </button>
+
+        <button id="btn-modal-logout" onclick="logoutSession()"
+          class="w-full rounded-2xl border border-red-200 bg-red-50 hover:bg-red-100 py-2 text-xs font-bold text-[#E42108] transition cursor-pointer">
+          Cerrar Sesión Actual
+        </button>
       </div>
 
       <!-- Change Owner PIN section -->
@@ -1109,7 +1121,7 @@
       ],
       tasks: []
     };
-    let currentSession = { role: 'owner', name: 'Propietario', username: 'owner', userId: 'owner' };
+    let currentSession = { role: 'guest', name: 'Invitado (Solo Consulta)', username: 'guest', userId: 'guest' };
 
     // Automatic Live Firebase Config (cotizador-ceveco)
     const DEFAULT_CEVECO_FIREBASE = {
@@ -1701,15 +1713,592 @@
     };
 
     // =========================================================================
+    // 8. DASHBOARD KPIs & INTERACTIVE CHARTS (CHART.JS)
+    // =========================================================================
+    function updateDashboardKPIs() {
+      let totalSaldo = 0, totalPorVen = 0, totalVen30 = 0, totalVen60 = 0;
+      let totalVen90 = 0, totalVen120 = 0, totalMas120 = 0, totalRecovered = 0;
+      let sumOverdueDays = 0, overdueDocCount = 0;
+
+      filteredItems.forEach(it => {
+        totalSaldo += it.effectiveSaldo;
+        totalPorVen += it.eff_por_ven;
+        totalVen30 += it.eff_ven30;
+        totalVen60 += it.eff_ven60;
+        totalVen90 += it.eff_ven90;
+        totalVen120 += it.eff_ven120;
+        totalMas120 += it.eff_mas120;
+        totalRecovered += Math.max(0, Number(it.paidAmount) || 0);
+
+        if (it.dias > 0 && it.effectiveSaldo > 0) {
+          sumOverdueDays += it.dias;
+          overdueDocCount++;
+        }
+      });
+
+      const uniqueCount = consolidatedClients.length;
+      const avgClient = uniqueCount > 0 ? totalSaldo / uniqueCount : 0;
+      const avgDays = overdueDocCount > 0 ? Math.round(sumOverdueDays / overdueDocCount) : 0;
+
+      const pctPorVen = totalSaldo > 0 ? ((totalPorVen / totalSaldo) * 100).toFixed(1) : '0.0';
+      const moraTemprana = totalVen30 + totalVen60;
+      const pctTemprana = totalSaldo > 0 ? ((moraTemprana / totalSaldo) * 100).toFixed(1) : '0.0';
+      const moraMedia = totalVen90 + totalVen120;
+      const pctMas120 = totalSaldo > 0 ? ((totalMas120 / totalSaldo) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpi-total-saldo').textContent = formatCOP(totalSaldo);
+      document.getElementById('kpi-avg-client').textContent = `Prom/Cli: ${formatCompactCOP(avgClient)}`;
+
+      document.getElementById('kpi-por-ven').textContent = formatCOP(totalPorVen);
+      document.getElementById('kpi-por-ven-pct').textContent = `${pctPorVen}%`;
+      document.getElementById('bar-por-ven').style.width = `${Math.min(100, Math.max(0, parseFloat(pctPorVen)))}%`;
+
+      document.getElementById('kpi-mora-temprana').textContent = formatCOP(moraTemprana);
+      document.getElementById('kpi-mora-temprana-detail').textContent = `30d: ${formatCompactCOP(totalVen30)} | 60d: ${formatCompactCOP(totalVen60)}`;
+      document.getElementById('kpi-mora-temprana-pct').textContent = `${pctTemprana}% →`;
+
+      document.getElementById('kpi-mas120').textContent = formatCOP(totalMas120);
+      document.getElementById('kpi-mora-media-detail').textContent = `61 - 120d: ${formatCompactCOP(moraMedia)}`;
+      document.getElementById('kpi-mas120-pct').textContent = `${pctMas120}% →`;
+      document.getElementById('bar-mas120').style.width = `${Math.min(100, Math.max(0, parseFloat(pctMas120)))}%`;
+
+      document.getElementById('kpi-unique-clients').textContent = uniqueCount.toLocaleString('es-CO');
+      document.getElementById('kpi-doc-count').textContent = filteredItems.length.toLocaleString('es-CO');
+      document.getElementById('kpi-avg-days').textContent = `${avgDays} días`;
+      document.getElementById('kpi-recovered').textContent = formatCOP(totalRecovered);
+    }
+
+    function updateCharts() {
+      if (typeof Chart === 'undefined') return;
+
+      // 1. Aging Distribution Chart
+      const agingBuckets = [
+        { label: 'Por Vencer', code: 'por_ven', val: 0, color: '#004189' },
+        { label: '1 - 30 d', code: 'ven30', val: 0, color: '#3b82f6' },
+        { label: '31 - 60 d', code: 'ven60', val: 0, color: '#f59e0b' },
+        { label: '61 - 90 d', code: 'ven90', val: 0, color: '#f97316' },
+        { label: '91 - 120 d', code: 'ven120', val: 0, color: '#ef4444' },
+        { label: '+120 Días', code: 'mas120', val: 0, color: '#991b1b' }
+      ];
+
+      filteredItems.forEach(it => {
+        agingBuckets[0].val += it.eff_por_ven;
+        agingBuckets[1].val += it.eff_ven30;
+        agingBuckets[2].val += it.eff_ven60;
+        agingBuckets[3].val += it.eff_ven90;
+        agingBuckets[4].val += it.eff_ven120;
+        agingBuckets[5].val += it.eff_mas120;
+      });
+
+      const ctxAging = document.getElementById('chart-aging')?.getContext('2d');
+      if (ctxAging) {
+        if (charts.aging) charts.aging.destroy();
+        charts.aging = new Chart(ctxAging, {
+          type: 'bar',
+          data: {
+            labels: agingBuckets.map(b => b.label),
+            datasets: [{
+              label: 'Saldo Activo',
+              data: agingBuckets.map(b => Math.round(b.val)),
+              backgroundColor: agingBuckets.map(b => b.color),
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (_, elements) => {
+              if (elements.length > 0) {
+                drillDownFromKpi(agingBuckets[elements[0].index].code);
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: ctx => formatCOP(ctx.raw) } }
+            },
+            scales: {
+              y: { ticks: { callback: v => formatCompactCOP(v), font: { size: 10 } }, grid: { color: '#f1f5f9' } },
+              x: { ticks: { font: { size: 10, weight: 'bold' } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // 2. Top 12 Sellers Stacked Chart
+      const sellerMap = new Map();
+      filteredItems.forEach(it => {
+        if (!sellerMap.has(it.nom_ven)) sellerMap.set(it.nom_ven, { name: it.nom_ven, vigente: 0, vencida: 0, total: 0 });
+        const s = sellerMap.get(it.nom_ven);
+        const venc = it.eff_ven30 + it.eff_ven60 + it.eff_ven90 + it.eff_ven120 + it.eff_mas120;
+        s.vigente += it.eff_por_ven;
+        s.vencida += venc;
+        s.total += it.effectiveSaldo;
+      });
+      const topSellers = Array.from(sellerMap.values()).sort((a, b) => b.total - a.total).slice(0, 12);
+
+      const ctxSellers = document.getElementById('chart-sellers')?.getContext('2d');
+      if (ctxSellers) {
+        if (charts.sellers) charts.sellers.destroy();
+        charts.sellers = new Chart(ctxSellers, {
+          type: 'bar',
+          data: {
+            labels: topSellers.map(s => s.name.length > 16 ? s.name.slice(0, 16) + '…' : s.name),
+            datasets: [
+              { label: 'Vigente (Por Vencer)', data: topSellers.map(s => Math.round(s.vigente)), backgroundColor: '#004189', borderRadius: 4 },
+              { label: 'Vencida', data: topSellers.map(s => Math.round(s.vencida)), backgroundColor: '#E42108', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } },
+              tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatCOP(ctx.raw)}` } }
+            },
+            scales: {
+              x: { stacked: true, ticks: { font: { size: 9 } }, grid: { display: false } },
+              y: { stacked: true, ticks: { callback: v => formatCompactCOP(v), font: { size: 10 } }, grid: { color: '#f1f5f9' } }
+            }
+          }
+        });
+      }
+
+      // 3. Timeline Chart (Colocación vs Vencimientos)
+      const monthMap = new Map();
+      filteredItems.forEach(it => {
+        if (it.fecha && it.fecha.length >= 7) {
+          const m = it.fecha.slice(0, 7);
+          if (!monthMap.has(m)) monthMap.set(m, { emitido: 0, vence: 0 });
+          monthMap.get(m).emitido += it.effectiveSaldo;
+        }
+        if (it.fecha_ven && it.fecha_ven.length >= 7) {
+          const mv = it.fecha_ven.slice(0, 7);
+          if (!monthMap.has(mv)) monthMap.set(mv, { emitido: 0, vence: 0 });
+          monthMap.get(mv).vence += it.effectiveSaldo;
+        }
+      });
+      const sortedMonths = Array.from(monthMap.keys()).sort().slice(-14);
+
+      const ctxTimeline = document.getElementById('chart-timeline')?.getContext('2d');
+      if (ctxTimeline) {
+        if (charts.timeline) charts.timeline.destroy();
+        charts.timeline = new Chart(ctxTimeline, {
+          type: 'line',
+          data: {
+            labels: sortedMonths,
+            datasets: [
+              {
+                label: 'Saldo por Fecha Emisión',
+                data: sortedMonths.map(m => Math.round(monthMap.get(m).emitido)),
+                borderColor: '#004189',
+                backgroundColor: 'rgba(0, 65, 137, 0.08)',
+                tension: 0.35,
+                fill: true
+              },
+              {
+                label: 'Saldo por Fecha Vencimiento',
+                data: sortedMonths.map(m => Math.round(monthMap.get(m).vence)),
+                borderColor: '#E42108',
+                backgroundColor: 'rgba(228, 33, 8, 0.08)',
+                tension: 0.35,
+                fill: true
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } },
+              tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatCOP(ctx.raw)}` } }
+            },
+            scales: {
+              y: { ticks: { callback: v => formatCompactCOP(v), font: { size: 10 } }, grid: { color: '#f1f5f9' } },
+              x: { ticks: { font: { size: 9 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // 4. Cities Horizontal Chart
+      const cityMap = new Map();
+      filteredItems.forEach(it => {
+        cityMap.set(it.ciudad_ter, (cityMap.get(it.ciudad_ter) || 0) + it.effectiveSaldo);
+      });
+      const topCities = Array.from(cityMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8);
+
+      const ctxCities = document.getElementById('chart-cities')?.getContext('2d');
+      if (ctxCities) {
+        if (charts.cities) charts.cities.destroy();
+        charts.cities = new Chart(ctxCities, {
+          type: 'bar',
+          data: {
+            labels: topCities.map(c => c[0]),
+            datasets: [{
+              label: 'Saldo Activo',
+              data: topCities.map(c => Math.round(c[1])),
+              backgroundColor: '#001E55',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: ctx => formatCOP(ctx.raw) } }
+            },
+            scales: {
+              x: { ticks: { callback: v => formatCompactCOP(v), font: { size: 9 } }, grid: { color: '#f1f5f9' } },
+              y: { ticks: { font: { size: 10, weight: 'bold' } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 9. ITEMS TABLE & CONSOLIDATED CLIENTS VIEW
+    // =========================================================================
+    window.setGroupingMode = function (mode) {
+      groupingMode = mode;
+      currentPage = 1;
+      document.getElementById('mode-btn-docs').className = mode === 'docs'
+        ? 'rounded-xl px-3 py-1.5 bg-white text-[#001E55] shadow-xs transition cursor-pointer'
+        : 'rounded-xl px-3 py-1.5 text-slate-600 hover:text-[#001E55] transition cursor-pointer';
+      document.getElementById('mode-btn-clients').className = mode === 'clients'
+        ? 'rounded-xl px-3 py-1.5 bg-white text-[#001E55] shadow-xs transition cursor-pointer'
+        : 'rounded-xl px-3 py-1.5 text-slate-600 hover:text-[#001E55] transition cursor-pointer';
+      renderItemsTable();
+    };
+
+    function getStatusBadgeClass(status) {
+      if (status === 'Saldado') return 'bg-emerald-100 text-emerald-800';
+      if (status === 'Abono Parcial') return 'bg-blue-100 text-[#004189]';
+      if (status === 'Compromiso de Pago') return 'bg-amber-100 text-amber-800';
+      if (status === 'Contactado') return 'bg-indigo-100 text-indigo-800';
+      if (status === 'Cobro Jurídico') return 'bg-red-100 text-[#E42108]';
+      return 'bg-slate-100 text-slate-600';
+    }
+
+    function renderItemsTable() {
+      const thead = document.getElementById('items-table-head');
+      const tbody = document.getElementById('items-table-body');
+      if (!thead || !tbody) return;
+
+      const list = groupingMode === 'docs' ? filteredItems : consolidatedClients;
+      const totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * pageSize;
+      const slice = list.slice(start, start + pageSize);
+
+      document.getElementById('items-summary-pill').textContent =
+        `Mostrando ${list.length.toLocaleString('es-CO')} ${groupingMode === 'docs' ? 'obligaciones' : 'clientes únicos'}`;
+      document.getElementById('pagination-info').textContent = `Página ${currentPage} de ${totalPages}`;
+      document.getElementById('btn-prev-page').disabled = currentPage <= 1;
+      document.getElementById('btn-next-page').disabled = currentPage >= totalPages;
+
+      if (groupingMode === 'docs') {
+        thead.innerHTML = `
+          <tr>
+            <th class="py-3 px-4">Documento</th>
+            <th class="py-3 px-4">Cliente / NIT</th>
+            <th class="py-3 px-4">Vencimiento</th>
+            <th class="py-3 px-4 text-center">Días Mora</th>
+            <th class="py-3 px-4 text-right">Saldo Actual</th>
+            <th class="py-3 px-4">Asesor / Ciudad</th>
+            <th class="py-3 px-4 text-center">Estado Gestión</th>
+            <th class="py-3 px-4 text-right">Acción</th>
+          </tr>
+        `;
+
+        if (slice.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-[#7D8CA8]">No hay obligaciones que coincidan con los filtros seleccionados.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = slice.map(it => {
+          const moraBadge = it.dias > 120
+            ? `<span class="rounded-full bg-red-100 text-[#E42108] px-2.5 py-0.5 font-extrabold">${it.dias} d</span>`
+            : it.dias > 0
+              ? `<span class="rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 font-bold">${it.dias} d</span>`
+              : `<span class="rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-0.5 font-semibold">Vigente</span>`;
+
+          return `
+            <tr class="hover:bg-blue-50/30 transition cursor-pointer" onclick="openItemDrawer('${escapeHtml(it.stableKey)}')">
+              <td class="py-3 px-4 font-extrabold text-[#001E55] whitespace-nowrap">${escapeHtml(it.pre_dcto)}-${escapeHtml(it.nro_dcto)}</td>
+              <td class="py-3 px-4">
+                <p class="font-bold text-[#001E55]">${escapeHtml(it.nombre_ter)}</p>
+                <p class="text-[10px] text-[#7D8CA8]">NIT: ${escapeHtml(it.nitter)} ${it.tel_ter ? '· Tel: ' + escapeHtml(it.tel_ter) : ''}</p>
+              </td>
+              <td class="py-3 px-4 text-[#7D8CA8] font-medium whitespace-nowrap">${escapeHtml(it.fecha_ven || '—')}</td>
+              <td class="py-3 px-4 text-center whitespace-nowrap">${moraBadge}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <p class="font-black text-[#001E55]">${formatCOP(it.effectiveSaldo)}</p>
+                ${it.paidAmount > 0 ? `<p class="text-[10px] font-bold text-emerald-600">Abonado: ${formatCOP(it.paidAmount)}</p>` : ''}
+              </td>
+              <td class="py-3 px-4">
+                <p class="font-semibold text-[#001E55] truncate max-w-[160px]">${escapeHtml(it.nom_ven)}</p>
+                <p class="text-[10px] text-[#7D8CA8]">${escapeHtml(it.ciudad_ter)}</p>
+              </td>
+              <td class="py-3 px-4 text-center whitespace-nowrap">
+                <span class="rounded-full px-2.5 py-1 text-[10px] font-extrabold ${getStatusBadgeClass(it.status)}">${escapeHtml(it.status)}</span>
+              </td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <button class="rounded-xl bg-[#004189]/10 hover:bg-[#004189] text-[#004189] hover:text-white px-3 py-1.5 text-[11px] font-bold transition cursor-pointer">
+                  Gestionar
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } else {
+        thead.innerHTML = `
+          <tr>
+            <th class="py-3 px-4">Cliente / NIT</th>
+            <th class="py-3 px-4 text-center">Cuotas</th>
+            <th class="py-3 px-4 text-right">Saldo Total</th>
+            <th class="py-3 px-4 text-right">Vigente</th>
+            <th class="py-3 px-4 text-right">Vencida</th>
+            <th class="py-3 px-4 text-right">Mora +120d</th>
+            <th class="py-3 px-4 text-right">Acción</th>
+          </tr>
+        `;
+
+        tbody.innerHTML = slice.map(c => `
+          <tr class="hover:bg-blue-50/30 transition">
+            <td class="py-3 px-4">
+              <p class="font-bold text-[#001E55]">${escapeHtml(c.nombre_ter)}</p>
+              <p class="text-[10px] text-[#7D8CA8]">NIT: ${escapeHtml(c.nitter)} · ${escapeHtml(c.ciudad_ter)}</p>
+            </td>
+            <td class="py-3 px-4 text-center font-bold text-[#004189]">${c.docCount}</td>
+            <td class="py-3 px-4 text-right font-black text-[#001E55]">${formatCOP(c.totalSaldo)}</td>
+            <td class="py-3 px-4 text-right font-semibold text-emerald-700">${formatCOP(c.vigente)}</td>
+            <td class="py-3 px-4 text-right font-semibold text-amber-700">${formatCOP(c.vencida)}</td>
+            <td class="py-3 px-4 text-right font-bold text-[#E42108]">${formatCOP(c.mas120)}</td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="selectClientFromSearch('${escapeHtml(c.codigo_ter)}', '${escapeHtml(c.nombre_ter)} (${escapeHtml(c.nitter)})'); setGroupingMode('docs');"
+                class="rounded-xl bg-[#004189] text-white px-3 py-1.5 text-[11px] font-bold cursor-pointer">
+                Ver Facturas
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    window.prevPage = function () {
+      if (currentPage > 1) { currentPage--; renderItemsTable(); }
+    };
+    window.nextPage = function () {
+      currentPage++; renderItemsTable();
+    };
+    window.changePageSize = function () {
+      pageSize = parseInt(document.getElementById('page-size-select').value, 10) || 50;
+      currentPage = 1;
+      renderItemsTable();
+    };
+
+    // =========================================================================
+    // 10. ITEM COLLECTION DRAWER (PERSISTENT PAYMENTS & NOTES)
+    // =========================================================================
+    window.openItemDrawer = function (stableKey) {
+      const raw = rawItems.find(i => i.stableKey === stableKey);
+      if (!raw) return;
+      activeDrawerKey = stableKey;
+      const it = getEffectiveItem(raw);
+
+      document.getElementById('drawer-doc-badge').textContent = `${it.pre_dcto}-${it.nro_dcto} · ${it.dias > 0 ? it.dias + ' días mora' : 'Vigente'}`;
+      document.getElementById('drawer-client-name').textContent = it.nombre_ter;
+      document.getElementById('drawer-client-nit').textContent = `NIT/CC: ${it.nitter} · Cód: ${it.codigo_ter}`;
+      document.getElementById('drawer-orig-saldo').textContent = formatCOP(it.saldo);
+      document.getElementById('drawer-paid-saldo').textContent = formatCOP(it.paidAmount);
+      document.getElementById('drawer-curr-saldo').textContent = formatCOP(it.effectiveSaldo);
+
+      document.getElementById('drawer-contact-phone').textContent = `Tel: ${it.tel_ter || 'No registrado'}`;
+      document.getElementById('drawer-contact-address').textContent = `${it.dir_ter || 'Sin dirección'} · ${it.ciudad_ter}`;
+      document.getElementById('drawer-seller-name').textContent = `Asesor: ${it.nom_ven}`;
+
+      const cleanPhone = String(it.tel_ter || '').replace(/\D/g, '');
+      const waPhone = cleanPhone.length === 10 ? `57${cleanPhone}` : cleanPhone;
+      const waMsg = encodeURIComponent(`Hola ${it.nombre_ter}, te saludamos de CEVECO respecto a la factura ${it.pre_dcto}-${it.nro_dcto} con saldo pendiente de ${formatCOP(it.effectiveSaldo)}.`);
+      document.getElementById('drawer-whatsapp-btn').href = waPhone ? `https://wa.me/${waPhone}?text=${waMsg}` : `https://wa.me/?text=${waMsg}`;
+
+      document.getElementById('drawer-status-select').value = it.status;
+      document.getElementById('drawer-promise-date').value = it.promiseDate || '';
+      document.getElementById('drawer-payment-input').value = '';
+      document.getElementById('drawer-note-input').value = '';
+
+      // Permission check: Propietario y Gestores pueden registrar cobros; Jefe de Cartera e Invitado solo lectura
+      const canEditCobros = currentSession.role === 'owner' || currentSession.role === 'gestor';
+      document.getElementById('drawer-readonly-notice').classList.toggle('hidden', canEditCobros);
+      document.getElementById('drawer-status-select').disabled = !canEditCobros;
+      document.getElementById('drawer-promise-date').disabled = !canEditCobros;
+      document.getElementById('drawer-payment-input').disabled = !canEditCobros;
+      document.getElementById('drawer-note-input').disabled = !canEditCobros;
+      document.getElementById('drawer-save-btn').classList.toggle('hidden', !canEditCobros);
+
+      const histBox = document.getElementById('drawer-history-list');
+      if (!it.notes || it.notes.length === 0) {
+        histBox.innerHTML = `<p class="text-xs text-[#7D8CA8] italic">Aún no hay gestiones registradas en este documento.</p>`;
+      } else {
+        histBox.innerHTML = [...it.notes].reverse().map(n => `
+          <div class="rounded-2xl bg-[#FAFAFC] border border-slate-200/80 p-3 text-xs space-y-1">
+            <div class="flex items-center justify-between text-[10px] text-[#7D8CA8]">
+              <span class="font-bold text-[#004189]">${escapeHtml(n.by || 'Equipo CEVECO')}</span>
+              <span>${escapeHtml(n.date || '')}</span>
+            </div>
+            <p class="text-[#001E55] font-medium">${escapeHtml(n.text)}</p>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('item-drawer-backdrop').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.closeItemDrawer = function (e) {
+      if (e.target.id === 'item-drawer-backdrop') forceCloseDrawer();
+    };
+    window.forceCloseDrawer = function () {
+      document.getElementById('item-drawer-backdrop').classList.add('hidden');
+      activeDrawerKey = null;
+    };
+
+    window.fillFullBalance = function () {
+      if (!activeDrawerKey) return;
+      const raw = rawItems.find(i => i.stableKey === activeDrawerKey);
+      if (!raw) return;
+      const it = getEffectiveItem(raw);
+      document.getElementById('drawer-payment-input').value = Math.max(0, Math.round(it.effectiveSaldo));
+      document.getElementById('drawer-status-select').value = 'Saldado';
+    };
+
+    window.saveItemManagement = async function () {
+      if (!activeDrawerKey) return;
+      if (currentSession.role !== 'owner' && currentSession.role !== 'gestor') {
+        showToast('Solo Lectura', 'Inicia sesión como Propietario o Gestor para registrar cobros.', 'error');
+        return;
+      }
+
+      const raw = rawItems.find(i => i.stableKey === activeDrawerKey);
+      if (!raw) return;
+
+      const prev = managementMap[activeDrawerKey] || { status: 'Sin Gestión', paidAmount: 0, promiseDate: '', notes: [] };
+      const newStatus = document.getElementById('drawer-status-select').value;
+      const promiseDate = document.getElementById('drawer-promise-date').value;
+      const addPay = Math.max(0, parseFloat(document.getElementById('drawer-payment-input').value) || 0);
+      const noteText = document.getElementById('drawer-note-input').value.trim();
+
+      const updatedPaid = (Number(prev.paidAmount) || 0) + addPay;
+      const finalStatus = (raw.saldo > 0 && updatedPaid >= raw.saldo)
+        ? 'Saldado'
+        : (addPay > 0 && newStatus === 'Sin Gestión' ? 'Abono Parcial' : newStatus);
+
+      const notes = Array.isArray(prev.notes) ? [...prev.notes] : [];
+      const summaryParts = [];
+      if (addPay > 0) summaryParts.push(`Abono registrado: ${formatCOP(addPay)}`);
+      if (finalStatus !== prev.status) summaryParts.push(`Estado: ${finalStatus}`);
+      if (promiseDate) summaryParts.push(`Compromiso: ${promiseDate}`);
+      if (noteText) summaryParts.push(noteText);
+
+      if (summaryParts.length > 0) {
+        notes.push({
+          date: new Date().toLocaleString('es-CO'),
+          by: currentSession.name,
+          text: summaryParts.join(' · ')
+        });
+      }
+
+      managementMap[activeDrawerKey] = {
+        status: finalStatus,
+        paidAmount: updatedPaid,
+        promiseDate,
+        notes,
+        updatedAt: Date.now()
+      };
+
+      await idbSet('management_map', managementMap);
+      await syncToCloudNow(false);
+
+      applyFilters();
+      openItemDrawer(activeDrawerKey);
+      showToast('Cobro Guardado', 'La información quedó grabada y sincronizada en la nube.', 'success');
+    };
+
+    // =========================================================================
+    // 11. SELLERS RANKING TABLE
+    // =========================================================================
+    window.renderSellersTable = function () {
+      const tbody = document.getElementById('sellers-table-body');
+      if (!tbody) return;
+      const q = (document.getElementById('seller-rank-search')?.value || '').trim().toLowerCase();
+
+      const map = new Map();
+      filteredItems.forEach(it => {
+        if (!map.has(it.nom_ven)) {
+          map.set(it.nom_ven, { name: it.nom_ven, clients: new Set(), total: 0, vigente: 0, vencida: 0, mas120: 0 });
+        }
+        const s = map.get(it.nom_ven);
+        s.clients.add(it.codigo_ter);
+        s.total += it.effectiveSaldo;
+        s.vigente += it.eff_por_ven;
+        s.vencida += (it.eff_ven30 + it.eff_ven60 + it.eff_ven90 + it.eff_ven120 + it.eff_mas120);
+        s.mas120 += it.eff_mas120;
+      });
+
+      const list = Array.from(map.values())
+        .filter(s => !q || s.name.toLowerCase().includes(q))
+        .sort((a, b) => b.total - a.total);
+
+      tbody.innerHTML = list.map((s, idx) => {
+        const health = s.total > 0 ? Math.round((s.vigente / s.total) * 100) : 100;
+        return `
+          <tr class="hover:bg-blue-50/30 transition">
+            <td class="py-3 px-3 font-bold text-[#7D8CA8]">${idx + 1}</td>
+            <td class="py-3 px-3 font-extrabold text-[#001E55]">${escapeHtml(s.name)}</td>
+            <td class="py-3 px-3 text-center font-bold text-[#004189]">${s.clients.size}</td>
+            <td class="py-3 px-3 text-right font-black text-[#001E55]">${formatCOP(s.total)}</td>
+            <td class="py-3 px-3 text-right font-semibold text-emerald-700">${formatCOP(s.vigente)}</td>
+            <td class="py-3 px-3 text-right font-semibold text-amber-700">${formatCOP(s.vencida)}</td>
+            <td class="py-3 px-3 text-right font-bold text-[#E42108]">${formatCOP(s.mas120)}</td>
+            <td class="py-3 px-3 text-center">
+              <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${health >= 70 ? 'bg-emerald-100 text-emerald-800' : health >= 45 ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-[#E42108]'}">
+                ${health}%
+              </span>
+            </td>
+            <td class="py-3 px-3 text-right">
+              <button onclick="document.getElementById('filter-seller').value='${escapeHtml(s.name)}'; switchTab('items'); applyFilters();"
+                class="rounded-xl bg-[#004189]/10 hover:bg-[#004189] text-[#004189] hover:text-white px-3 py-1.5 text-[11px] font-bold transition cursor-pointer">
+                Filtrar
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    // =========================================================================
     // 12. ROLES, USERS & PORTFOLIO TASK ASSIGNMENT
     // =========================================================================
     function applyRolePermissionsUI() {
       const role = currentSession.role;
-      const roleNames = { owner: 'Propietario', jefe: 'Jefe de Cartera', gestor: `Gestor: ${currentSession.name}` };
-      document.getElementById('role-label').textContent = roleNames[role] || 'Propietario';
+      const roleNames = {
+        guest: 'Iniciar Sesión',
+        owner: 'Propietario',
+        jefe: 'Jefe de Cartera',
+        gestor: `Gestor: ${currentSession.name}`
+      };
+      document.getElementById('role-label').textContent = roleNames[role] || 'Iniciar Sesión';
 
+      const isLoggedIn = role !== 'guest';
       const isOwner = role === 'owner';
       const isJefe = role === 'jefe';
+
+      document.getElementById('btn-logout-header').classList.toggle('hidden', !isLoggedIn);
+      document.getElementById('btn-modal-logout').classList.toggle('hidden', !isLoggedIn);
 
       document.getElementById('btn-upload-header').classList.toggle('hidden', !isOwner);
       document.getElementById('btn-upload-hero').classList.toggle('hidden', !isOwner);
@@ -1720,8 +2309,19 @@
       document.getElementById('owner-pin-change-box').classList.toggle('hidden', !isOwner);
     }
 
+    window.logoutSession = async function () {
+      currentSession = { role: 'guest', name: 'Invitado (Solo Consulta)', username: 'guest', userId: 'guest' };
+      try { sessionStorage.removeItem('ceveco_active_session'); } catch (_) {}
+      closeRoleModal();
+      forceCloseDrawer();
+      applyRolePermissionsUI();
+      applyFilters();
+      renderTasksBoard();
+      showToast('Sesión Cerrada', 'Has salido de tu perfil. Haz clic en "Iniciar Sesión" para ingresar con otro usuario.', 'info');
+    };
+
     window.openRoleModal = function () {
-      document.getElementById('login-role-select').value = currentSession.role;
+      document.getElementById('login-role-select').value = currentSession.role === 'guest' ? 'owner' : currentSession.role;
       toggleLoginFields();
       applyRolePermissionsUI();
       document.getElementById('role-modal').classList.remove('hidden');
@@ -1756,6 +2356,7 @@
       }
 
       document.getElementById('login-password-input').value = '';
+      try { sessionStorage.setItem('ceveco_active_session', JSON.stringify(currentSession)); } catch (_) {}
       closeRoleModal();
       applyRolePermissionsUI();
       applyFilters();
@@ -2179,6 +2780,11 @@
     window.addEventListener('DOMContentLoaded', async () => {
       lucide.createIcons();
 
+      try {
+        const savedSession = sessionStorage.getItem('ceveco_active_session');
+        if (savedSession) currentSession = JSON.parse(savedSession);
+      } catch (_) {}
+
       const savedItems = await idbGet('portfolio_items');
       const savedMeta = await idbGet('portfolio_meta');
       const savedMgmt = await idbGet('management_map');
@@ -2186,6 +2792,9 @@
 
       if (savedMgmt && typeof savedMgmt === 'object') managementMap = savedMgmt;
       if (savedSec && typeof savedSec === 'object') securityState = { ...securityState, ...savedSec };
+
+      applyRolePermissionsUI();
+
       if (Array.isArray(savedItems) && savedItems.length > 0) {
         rawItems = savedItems;
         portfolioMeta = savedMeta || portfolioMeta;
