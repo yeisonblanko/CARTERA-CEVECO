@@ -236,7 +236,7 @@
     <!-- =========================================================
          GLOBAL EXECUTIVE FILTER BAR
     ========================================================= -->
-    <section id="global-filter-bar" class="hidden mb-6 fade-up">
+    <section id="global-filter-bar" class="hidden relative z-30 mb-6 fade-up">
       <div class="rounded-3xl bg-white border border-slate-200/90 p-4 shadow-xs">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
 
@@ -259,7 +259,7 @@
           </div>
 
           <!-- Buscador Instantáneo por Cliente -->
-          <div class="relative" id="client-search-wrapper">
+          <div class="relative z-40" id="client-search-wrapper">
             <label class="block text-[10px] font-extrabold uppercase tracking-wider text-[#7D8CA8] mb-1 ml-1">Buscar Cliente (Nombre o NIT)</label>
             <div class="relative flex items-center">
               <svg class="w-3.5 h-3.5 text-[#7D8CA8] absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -275,7 +275,7 @@
                 title="Quitar filtro de cliente">✕</button>
             </div>
             <div id="client-autocomplete-list"
-              class="hidden absolute left-0 right-0 mt-1.5 max-h-64 overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-xl z-40 divide-y divide-slate-100">
+              class="hidden absolute left-0 right-0 mt-1.5 max-h-64 overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-2xl z-[70] divide-y divide-slate-100">
             </div>
           </div>
 
@@ -653,8 +653,8 @@
             </button>
 
             <div class="pt-2 border-t border-slate-100">
-              <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#7D8CA8] mb-2">Usuarios Activos</p>
-              <div id="team-users-list" class="space-y-2 max-h-52 overflow-y-auto"></div>
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#7D8CA8] mb-2">Usuarios Activos (Restablecer Clave o Eliminar)</p>
+              <div id="team-users-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
             </div>
           </div>
 
@@ -663,7 +663,7 @@
             <div class="flex items-center justify-between">
               <div>
                 <h3 class="text-sm font-extrabold text-[#001E55]">Asignar Cartera y Tarea de Cobro</h3>
-                <p class="text-[11px] text-[#7D8CA8]">Asigna clientes, asesor o tramo de mora a un Gestor</p>
+                <p class="text-[11px] text-[#7D8CA8]">Filtra y selecciona clientes, asesor, ciudad o mora real del .XLS</p>
               </div>
               <span class="rounded-full bg-[#004189]/10 text-[#004189] px-2.5 py-0.5 text-[10px] font-extrabold">Jefe / Prop.</span>
             </div>
@@ -678,19 +678,32 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-[10px] font-extrabold uppercase tracking-wider text-[#7D8CA8] mb-1">Criterio de Cartera</label>
-                <select id="task-scope-type"
+                <select id="task-scope-type" onchange="onTaskScopeTypeChange()"
                   class="w-full rounded-2xl border border-slate-200 bg-[#FAFAFC] px-3.5 py-2 text-xs font-semibold text-[#001E55] focus:border-[#004189] focus:outline-none">
-                  <option value="cliente">Cliente Específico (NIT/Nombre)</option>
+                  <option value="cliente">Cliente Específico (Nombre / NIT)</option>
                   <option value="asesor">Cartera de Asesor Comercial</option>
                   <option value="ciudad">Ciudad / Municipio</option>
-                  <option value="mora120">Mora Crítica (+120 Días)</option>
+                  <option value="centro_costo">Centro de Costo / Sede</option>
+                  <option value="tramo_mora">Tramo de Mora (Edades)</option>
                 </select>
               </div>
-              <div>
-                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-[#7D8CA8] mb-1">Valor / Filtro</label>
-                <input id="task-scope-value" type="text" placeholder="Ej. 1022034043 o RIOSUCIO"
-                  class="w-full rounded-2xl border border-slate-200 bg-[#FAFAFC] px-3.5 py-2 text-xs font-semibold text-[#001E55] focus:border-[#004189] focus:outline-none" />
+              <div class="relative z-30" id="task-scope-wrapper">
+                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-[#7D8CA8] mb-1">Seleccionar / Buscar Valor</label>
+                <input id="task-scope-value" type="text" autocomplete="off"
+                  placeholder="Escribe o selecciona..."
+                  onfocus="openTaskScopeDropdown()"
+                  oninput="onTaskScopeInput(this.value)"
+                  class="w-full rounded-2xl border border-slate-200 bg-[#FAFAFC] px-3.5 py-2 text-xs font-semibold text-[#001E55] focus:border-[#004189] focus:bg-white focus:outline-none" />
+                <div id="task-scope-autocomplete"
+                  class="hidden absolute left-0 right-0 mt-1 max-h-56 overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-2xl z-[60] divide-y divide-slate-100">
+                </div>
               </div>
+            </div>
+
+            <!-- Live Scope Match Preview -->
+            <div id="task-scope-preview" class="rounded-2xl bg-[#F4F7FC] border border-slate-200/80 px-3.5 py-2 text-[11px] flex items-center justify-between">
+              <span class="text-[#4E5E7C] font-semibold">Alcance detectado en cartera:</span>
+              <span id="task-scope-preview-val" class="font-extrabold text-[#004189]">Selecciona un criterio</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -708,7 +721,7 @@
 
             <button onclick="assignCollectionTask()"
               class="w-full rounded-full bg-[#E42108] hover:bg-[#c51c06] text-white py-2.5 text-xs font-extrabold shadow-xs transition cursor-pointer">
-              Asignar Tarea y Cartera al Gestor
+              Asignar Tarea y Cargar Cartera al Gestor
             </button>
           </div>
         </div>
@@ -1099,6 +1112,7 @@
     let currentSession = { role: 'guest', userId: 'guest', name: 'Consulta Pública' };
     let fileMetadata = { name: '', uploadedAt: null };
     let selectedClientCode = 'ALL';
+    let selectedTaskScopeCode = '';
 
     let currentTab = 'dashboard';
     let tableGroupMode = 'items';
@@ -1298,17 +1312,24 @@
       renderTasksBoard();
       applyFilters();
       closeAuthModal();
-      showToast(`Bienvenido, ${found.name}`, found.role === 'jefe' ? 'Rol: Jefe de Cartera (Asignación de tareas).' : 'Rol: Gestor de Cartera (Registro de cobros).', 'success');
+      if (found.role === 'gestor') {
+        switchTab('items');
+        const assignedCount = securityState.tasks.filter(t => t.gestorId === found.id).length;
+        showToast(`Bienvenido, ${found.name}`, `${assignedCount} asignaciones y ${filteredItems.length} obligaciones cargadas.`, 'success');
+      } else {
+        switchTab('tasks');
+        showToast(`Bienvenido, ${found.name}`, 'Rol: Jefe de Cartera (Asignación y control de gestores).', 'success');
+      }
     };
 
     window.logoutSession = function () {
       currentSession = { role: 'guest', userId: 'guest', name: 'Consulta Pública' };
-      localStorage.removeItem('ceveco_session_v1');
+      localStorage.setItem('ceveco_session_v1', JSON.stringify(currentSession));
       applySessionUI();
       renderTasksBoard();
-      applyFilters();
+      if (rawItems.length > 0) applyFilters();
       closeAuthModal();
-      showToast('Sesión Cerrada', 'Has vuelto al modo de consulta pública.', 'info');
+      showToast('Sesión Cerrada', 'Has vuelto al modo Consulta Pública.', 'info');
     };
 
     async function persistSecurityState() {
@@ -1317,7 +1338,10 @@
     }
 
     window.createTeamUser = async function () {
-      if (currentSession.role !== 'owner') return;
+      if (currentSession.role !== 'owner') {
+        showToast('Acceso Restringido', 'Solo el Propietario puede crear usuarios.', 'error');
+        return;
+      }
       const name = document.getElementById('new-user-name').value.trim();
       const role = document.getElementById('new-user-role').value;
       const login = document.getElementById('new-user-login').value.trim().toLowerCase();
@@ -1328,18 +1352,25 @@
         return;
       }
       if (securityState.users.some(u => u.login.toLowerCase() === login)) {
-        showToast('Usuario Duplicado', 'Ese nombre de usuario ya existe.', 'error');
+        showToast('Usuario Duplicado', `El usuario "${login}" ya existe.`, 'error');
         return;
       }
 
-      securityState.users.push({ id: 'u_' + Date.now(), name, role, login, pass });
+      securityState.users.push({
+        id: 'u_' + Date.now(),
+        name,
+        login,
+        pass,
+        role
+      });
+
       document.getElementById('new-user-name').value = '';
       document.getElementById('new-user-login').value = '';
       document.getElementById('new-user-pass').value = '';
 
       await persistSecurityState();
       renderTasksBoard();
-      showToast('Usuario Creado', `${name} (${role === 'jefe' ? 'Jefe de Cartera' : 'Gestor'}) registrado.`, 'success');
+      showToast('Usuario Registrado', `${name} (${login}) creado y sincronizado en la nube.`, 'success');
     };
 
     window.deleteTeamUser = async function (userId) {
@@ -1350,11 +1381,140 @@
       showToast('Usuario Eliminado', 'Acceso revocado correctamente.', 'info');
     };
 
+    window.promptResetUserPass = function (userId) {
+      if (currentSession.role !== 'owner') return;
+      const box = document.getElementById(`reset-pass-box-${userId}`);
+      if (box) box.classList.toggle('hidden');
+    };
+
+    window.saveResetUserPass = async function (userId) {
+      if (currentSession.role !== 'owner') return;
+      const input = document.getElementById(`reset-pass-input-${userId}`);
+      const newPass = input ? input.value.trim() : '';
+      if (!newPass || newPass.length < 3) {
+        showToast('Contraseña inválida', 'Ingresa al menos 3 caracteres.', 'error');
+        return;
+      }
+      const user = securityState.users.find(u => u.id === userId);
+      if (!user) return;
+      user.pass = newPass;
+      await persistSecurityState();
+      renderTasksBoard();
+      showToast('Contraseña Restablecida', `Nueva clave asignada a ${user.name} y sincronizada en la nube.`, 'success');
+    };
+
+    function getScopeCandidates(scopeType) {
+      if (scopeType === 'cliente') {
+        return getUniqueClientsList().map(c => ({
+          code: c.key,
+          label: `${c.name} (${c.nit})`,
+          sub: `NIT / Cód: ${c.nit}`
+        }));
+      }
+      if (scopeType === 'asesor') {
+        const set = new Set(rawItems.map(i => i.nom_ven).filter(Boolean));
+        return Array.from(set).sort().map(v => ({ code: v, label: v, sub: 'Asesor Comercial' }));
+      }
+      if (scopeType === 'ciudad') {
+        const set = new Set(rawItems.map(i => i.ciudad_ter).filter(Boolean));
+        return Array.from(set).sort().map(c => ({ code: c, label: c, sub: 'Ciudad / Plaza' }));
+      }
+      if (scopeType === 'centro_costo') {
+        const set = new Set(rawItems.map(i => i.nom_cc).filter(Boolean));
+        return Array.from(set).sort().map(cc => ({ code: cc, label: cc, sub: 'Centro de Costo' }));
+      }
+      if (scopeType === 'tramo_mora') {
+        return [
+          { code: 'mora1_60', label: 'Mora Temprana (1 - 60 días)', sub: 'Tramo 30d + 60d' },
+          { code: 'd30', label: 'Mora 1 - 30 días', sub: 'Vencimiento reciente' },
+          { code: 'd60', label: 'Mora 31 - 60 días', sub: 'Segundo tramo' },
+          { code: 'd90', label: 'Mora 61 - 90 días', sub: 'Mora media' },
+          { code: 'd120', label: 'Mora 91 - 120 días', sub: 'Pre-crítica' },
+          { code: 'mas120', label: 'Mora Crítica (+120 días)', sub: 'Cobro prioritario' }
+        ];
+      }
+      return [];
+    }
+
+    function updateTaskScopePreview() {
+      const previewEl = document.getElementById('task-scope-preview-val');
+      if (!previewEl) return;
+      const scopeType = document.getElementById('task-scope-type').value;
+      const rawVal = document.getElementById('task-scope-value').value.trim();
+      const val = selectedTaskScopeCode || rawVal;
+      if (!val) {
+        previewEl.textContent = 'Selecciona o escribe un criterio';
+        return;
+      }
+      const tempTask = { scopeType, scopeValue: val };
+      const matches = rawItems.map(getEffectiveItem).filter(it => itemMatchesTaskScope(it, tempTask));
+      const totalSaldo = matches.reduce((acc, it) => acc + it.netSaldo, 0);
+      previewEl.textContent = `${matches.length.toLocaleString('es-CO')} obligaciones · ${formatCOP(totalSaldo)}`;
+    }
+
+    window.onTaskScopeTypeChange = function () {
+      selectedTaskScopeCode = '';
+      const inp = document.getElementById('task-scope-value');
+      if (inp) inp.value = '';
+      updateTaskScopePreview();
+      openTaskScopeDropdown();
+    };
+
+    window.openTaskScopeDropdown = function () {
+      const box = document.getElementById('task-scope-autocomplete');
+      const inp = document.getElementById('task-scope-value');
+      if (!box || !inp) return;
+      renderTaskScopeDropdown(selectedTaskScopeCode ? '' : inp.value);
+      box.classList.remove('hidden');
+    };
+
+    window.onTaskScopeInput = function (val) {
+      selectedTaskScopeCode = '';
+      renderTaskScopeDropdown(val);
+      updateTaskScopePreview();
+      const box = document.getElementById('task-scope-autocomplete');
+      if (box) box.classList.remove('hidden');
+    };
+
+    function renderTaskScopeDropdown(query) {
+      const box = document.getElementById('task-scope-autocomplete');
+      const scopeType = document.getElementById('task-scope-type').value;
+      const all = getScopeCandidates(scopeType);
+      const q = String(query || '').trim().toLowerCase();
+      const filtered = q
+        ? all.filter(o => o.label.toLowerCase().includes(q) || o.code.toLowerCase().includes(q))
+        : all;
+
+      const slice = filtered.slice(0, 50);
+      if (slice.length === 0) {
+        box.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-[#7D8CA8]">Sin coincidencias en el archivo .XLS</div>`;
+        return;
+      }
+      box.innerHTML = slice.map(o => `
+        <button type="button" onclick="selectTaskScopeOption('${escapeHtml(o.code)}', '${escapeHtml(o.label)}')"
+          class="w-full text-left px-3.5 py-2 text-xs hover:bg-[#004189] hover:text-white text-[#001E55] transition cursor-pointer flex items-center justify-between gap-2">
+          <span class="font-bold truncate">${escapeHtml(o.label)}</span>
+          <span class="text-[10px] opacity-75 shrink-0">${escapeHtml(o.sub)}</span>
+        </button>
+      `).join('');
+    }
+
+    window.selectTaskScopeOption = function (code, label) {
+      selectedTaskScopeCode = code;
+      const inp = document.getElementById('task-scope-value');
+      if (inp) inp.value = label;
+      const box = document.getElementById('task-scope-autocomplete');
+      if (box) box.classList.add('hidden');
+      updateTaskScopePreview();
+    };
+
     window.assignCollectionTask = async function () {
       if (currentSession.role !== 'owner' && currentSession.role !== 'jefe') return;
       const gestorId = document.getElementById('task-gestor-select').value;
       const scopeType = document.getElementById('task-scope-type').value;
-      const scopeValue = document.getElementById('task-scope-value').value.trim();
+      const rawInput = document.getElementById('task-scope-value').value.trim();
+      const scopeValue = selectedTaskScopeCode || rawInput;
+      const scopeLabel = rawInput || scopeValue;
       const title = document.getElementById('task-title').value.trim() || 'Gestión de cobro y acuerdo de pago';
       const dueDate = document.getElementById('task-due-date').value;
 
@@ -1363,8 +1523,8 @@
         showToast('Selecciona Gestor', 'Crea al menos un Gestor de Cartera primero.', 'error');
         return;
       }
-      if (scopeType !== 'mora120' && !scopeValue) {
-        showToast('Falta Criterio', 'Escribe el NIT, nombre de cliente, asesor o ciudad.', 'error');
+      if (!scopeValue) {
+        showToast('Falta Criterio', 'Selecciona o escribe el cliente, asesor, ciudad, sede o tramo.', 'error');
         return;
       }
 
@@ -1373,7 +1533,8 @@
         gestorId: gestor.id,
         gestorName: gestor.name,
         scopeType,
-        scopeValue: scopeType === 'mora120' ? '+120 Días' : scopeValue,
+        scopeValue,
+        scopeLabel,
         title,
         dueDate,
         assignedBy: currentSession.name,
@@ -1381,11 +1542,13 @@
         createdAt: new Date().toLocaleDateString('es-CO')
       });
 
+      selectedTaskScopeCode = '';
       document.getElementById('task-scope-value').value = '';
       document.getElementById('task-title').value = '';
+      updateTaskScopePreview();
       await persistSecurityState();
       renderTasksBoard();
-      showToast('Tarea Asignada', `Cartera asignada a ${gestor.name}.`, 'success');
+      showToast('Tarea Asignada y Sincronizada', `Cartera cargada al perfil de ${gestor.name}.`, 'success');
     };
 
     window.toggleTaskDone = async function (taskId) {
@@ -1407,10 +1570,19 @@
       const t = securityState.tasks.find(x => x.id === taskId);
       if (!t) return;
       resetAllFilters();
-      if (t.scopeType === 'ciudad') document.getElementById('filter-city').value = t.scopeValue.toUpperCase();
-      else if (t.scopeType === 'asesor') document.getElementById('filter-seller').value = t.scopeValue.toUpperCase();
-      else if (t.scopeType === 'mora120') document.getElementById('filter-aging').value = 'mas120';
-      else document.getElementById('filter-search').value = t.scopeValue;
+      if (t.scopeType === 'ciudad') {
+        document.getElementById('filter-city').value = t.scopeValue;
+      } else if (t.scopeType === 'asesor') {
+        document.getElementById('filter-seller').value = t.scopeValue;
+      } else if (t.scopeType === 'centro_costo') {
+        document.getElementById('filter-cost-center').value = t.scopeValue;
+      } else if (t.scopeType === 'tramo_mora' || t.scopeType === 'mora120') {
+        document.getElementById('filter-aging').value = t.scopeType === 'mora120' ? 'mas120' : t.scopeValue;
+      } else if (t.scopeType === 'cliente') {
+        const foundClient = getUniqueClientsList().find(c => c.key === t.scopeValue || c.nit === t.scopeValue);
+        if (foundClient) selectClientFilter(foundClient.key, `${foundClient.name} (${foundClient.nit})`);
+        else document.getElementById('filter-search').value = t.scopeValue;
+      }
 
       switchTab('items');
       applyFilters();
@@ -1418,12 +1590,25 @@
 
     function itemMatchesTaskScope(item, t) {
       const val = String(t.scopeValue || '').trim().toLowerCase();
+      if (!val) return false;
       if (t.scopeType === 'cliente') {
-        return item.codigo_ter.toLowerCase().includes(val) || item.nitter.toLowerCase().includes(val) || item.nombre_ter.toLowerCase().includes(val);
+        return item.codigo_ter.toLowerCase() === val ||
+               item.nitter.toLowerCase() === val ||
+               item.codigo_ter.toLowerCase().includes(val) ||
+               item.nitter.toLowerCase().includes(val) ||
+               item.nombre_ter.toLowerCase().includes(val);
       }
-      if (t.scopeType === 'asesor') return item.nom_ven.toLowerCase().includes(val);
-      if (t.scopeType === 'ciudad') return item.ciudad_ter.toLowerCase().includes(val);
-      if (t.scopeType === 'mora120') return item.eff_mas120 > 0 || item.mas120 > 0;
+      if (t.scopeType === 'asesor') return item.nom_ven.toLowerCase() === val || item.nom_ven.toLowerCase().includes(val);
+      if (t.scopeType === 'ciudad') return item.ciudad_ter.toLowerCase() === val || item.ciudad_ter.toLowerCase().includes(val);
+      if (t.scopeType === 'centro_costo') return item.nom_cc.toLowerCase() === val || item.nom_cc.toLowerCase().includes(val);
+      if (t.scopeType === 'mora120' || (t.scopeType === 'tramo_mora' && val === 'mas120')) return item.eff_mas120 > 0 || item.mas120 > 0;
+      if (t.scopeType === 'tramo_mora') {
+        if (val === 'mora1_60') return (item.eff_d30 + item.eff_d60) > 0;
+        if (val === 'd30') return item.eff_d30 > 0;
+        if (val === 'd60') return item.eff_d60 > 0;
+        if (val === 'd90') return item.eff_d90 > 0;
+        if (val === 'd120') return item.eff_d120 > 0;
+      }
       return false;
     }
 
@@ -1432,10 +1617,9 @@
       if (!g) return;
       const gTasks = securityState.tasks.filter(t => t.gestorId === gestorId);
       resetAllFilters();
-
       if (gTasks.length === 1) {
         openTaskPortfolio(gTasks[0].id);
-        showToast(`Auditoría: ${g.name}`, `Mostrando cartera asignada (${gTasks[0].scopeValue})`, 'info');
+        showToast(`Auditoría: ${g.name}`, `Mostrando cartera asignada (${gTasks[0].scopeLabel || gTasks[0].scopeValue})`, 'info');
       } else {
         switchTab('items');
         applyFilters();
@@ -1451,7 +1635,6 @@
       const effectiveAll = rawItems.map(getEffectiveItem);
       const todayIso = new Date().toISOString().slice(0, 10);
       let totalNotesToday = 0;
-
       effectiveAll.forEach(it => {
         (it.notes || []).forEach(n => {
           if (n.isoDate === todayIso) totalNotesToday++;
@@ -1461,7 +1644,7 @@
 
       const gestores = securityState.users.filter(u => u.role === 'gestor');
       if (gestores.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-[#7D8CA8]">Crea al menos un Gestor de Cartera para visualizar sus indicadores.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-[#7D8CA8]">No hay Gestores de Cartera creados todavía.</td></tr>`;
         return;
       }
 
@@ -1554,12 +1737,27 @@
 
       if (usersBox) {
         usersBox.innerHTML = securityState.users.map(u => `
-          <div class="flex items-center justify-between rounded-2xl bg-[#FAFAFC] border border-slate-200/80 px-3 py-2 text-xs">
-            <div>
-              <p class="font-extrabold text-[#001E55]">${escapeHtml(u.name)} <span class="text-[10px] font-bold text-[#004189]">(${u.role === 'jefe' ? 'Jefe Cartera' : 'Gestor'})</span></p>
-              <p class="text-[10px] text-[#7D8CA8]">Usuario: <strong>${escapeHtml(u.login)}</strong> · Clave: <strong>${escapeHtml(u.pass)}</strong></p>
+          <div class="rounded-2xl bg-[#FAFAFC] border border-slate-200/80 px-3 py-2 text-xs space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="font-extrabold text-[#001E55]">${escapeHtml(u.name)} <span class="text-[10px] font-bold text-[#004189]">(${u.role === 'jefe' ? 'Jefe Cartera' : 'Gestor'})</span></p>
+                <p class="text-[10px] text-[#7D8CA8]">Usuario: <strong>${escapeHtml(u.login)}</strong> · Clave: <strong>${escapeHtml(u.pass)}</strong></p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="promptResetUserPass('${u.id}')" class="rounded-full bg-[#004189]/10 hover:bg-[#004189] text-[#004189] hover:text-white px-2.5 py-1 text-[10px] font-bold transition cursor-pointer" title="Restablecer contraseña">
+                  Clave
+                </button>
+                <button onclick="deleteTeamUser('${u.id}')" class="text-slate-400 hover:text-red-600 p-1 cursor-pointer" title="Eliminar usuario">✕</button>
+              </div>
             </div>
-            <button onclick="deleteTeamUser('${u.id}')" class="text-slate-400 hover:text-red-600 p-1 cursor-pointer" title="Eliminar usuario">✕</button>
+            <div id="reset-pass-box-${u.id}" class="hidden flex items-center gap-1.5 pt-1.5 border-t border-slate-200/70">
+              <input id="reset-pass-input-${u.id}" type="text" placeholder="Nueva contraseña para ${escapeHtml(u.login)}"
+                class="flex-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#001E55] focus:border-[#004189] focus:outline-none" />
+              <button onclick="saveResetUserPass('${u.id}')"
+                class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 text-[10px] font-extrabold cursor-pointer">
+                Guardar
+              </button>
+            </div>
           </div>
         `).join('');
       }
@@ -1584,7 +1782,7 @@
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2">
               <span class="rounded-full bg-[#004189] text-white px-2.5 py-0.5 text-[10px] font-extrabold">${escapeHtml(t.gestorName)}</span>
-              <span class="rounded-full bg-slate-200/80 text-[#001E55] px-2.5 py-0.5 text-[10px] font-bold uppercase">${escapeHtml(t.scopeType)}: ${escapeHtml(t.scopeValue)}</span>
+              <span class="rounded-full bg-slate-200/80 text-[#001E55] px-2.5 py-0.5 text-[10px] font-bold uppercase">${escapeHtml(t.scopeType)}: ${escapeHtml(t.scopeLabel || t.scopeValue)}</span>
               ${t.dueDate ? `<span class="text-[10px] font-bold text-[#E42108]">Vence: ${escapeHtml(t.dueDate)}</span>` : ''}
             </div>
             <p class="text-xs font-extrabold text-[#001E55]">${escapeHtml(t.title)}</p>
@@ -1985,6 +2183,11 @@
       const list = document.getElementById('client-autocomplete-list');
       if (wrapper && list && !wrapper.contains(e.target)) {
         list.classList.add('hidden');
+      }
+      const taskWrapper = document.getElementById('task-scope-wrapper');
+      const taskList = document.getElementById('task-scope-autocomplete');
+      if (taskWrapper && taskList && !taskWrapper.contains(e.target)) {
+        taskList.classList.add('hidden');
       }
     });
 
