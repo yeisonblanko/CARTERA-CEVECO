@@ -1365,9 +1365,10 @@
         notes: []
       };
 
-      const paid = Math.min(item.saldo, Math.max(0, Number(mgmt.paidAmount) || 0));
-      const effectiveSaldo = Math.max(0, item.saldo - paid);
-      const ratio = item.saldo > 0 ? (effectiveSaldo / item.saldo) : 0;
+      const rawPaid = Math.max(0, Number(mgmt.paidAmount) || 0);
+      const paid = item.saldo > 0 ? Math.min(item.saldo, rawPaid) : 0;
+      const effectiveSaldo = item.saldo > 0 ? Math.max(0, item.saldo - paid) : item.saldo;
+      const ratio = item.saldo > 0 ? (effectiveSaldo / item.saldo) : 1;
 
       const status = effectiveSaldo === 0 && item.saldo > 0 ? 'Saldado' : (mgmt.status || 'Sin Gestión');
 
@@ -1419,6 +1420,13 @@
     function initializeLoadedPortfolio() {
       updateUIVisibility();
       if (rawItems.length === 0) return;
+
+      document.getElementById('global-filter-bar').classList.remove('hidden');
+      document.getElementById('main-nav-tabs').classList.remove('hidden');
+      ['filter-cencos', 'filter-seller', 'filter-client-search', 'filter-city', 'filter-account'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = false;
+      });
 
       document.getElementById('badge-record-count').textContent = `${rawItems.length.toLocaleString('es-CO')} ítems`;
       document.getElementById('header-file-meta').textContent = `${portfolioMeta.fileName || 'Cartera CEVECO'} · Act: ${portfolioMeta.loadedAt || 'Hoy'}`;
