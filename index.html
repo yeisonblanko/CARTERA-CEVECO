@@ -1649,10 +1649,23 @@
     }
 
     function repairItemBuckets(item) {
+      // Calculate overdue days from f_vencim if nro_dias came in as 0
+      if ((!item.nro_dias || item.nro_dias === 0) && item.f_vencim) {
+        const due = new Date(item.f_vencim + 'T00:00:00');
+        if (!isNaN(due.getTime())) {
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const diffDays = Math.floor((today - due) / 86400000);
+          item.nro_dias = diffDays;
+        }
+      }
+
+      const d = Number(item.nro_dias) || 0;
+      const s = Number(item.saldo) || 0;
       const sumBuckets = (item.sin_vencer || 0) + (item.d30 || 0) + (item.d60 || 0) + (item.d90 || 0) + (item.d120 || 0) + (item.mas120 || 0);
-      if (Math.abs(sumBuckets) < 1 && Math.abs(item.saldo || 0) > 0) {
-        const d = Number(item.nro_dias) || 0;
-        const s = Number(item.saldo) || 0;
+
+      // Re-bucket if buckets were empty OR if sin_vencer absorbed everything even though d > 0
+      if ((Math.abs(sumBuckets) < 1 && Math.abs(s) > 0) || (d > 0 && Math.abs(item.sin_vencer - s) < 1 && (item.d30 + item.d60 + item.d90 + item.d120 + item.mas120) === 0)) {
         item.sin_vencer = d <= 0 ? s : 0;
         item.d30 = (d >= 1 && d <= 30) ? s : 0;
         item.d60 = (d >= 31 && d <= 60) ? s : 0;
@@ -1680,14 +1693,14 @@
             pre_dcto: String(getColValue(r, ['pre_dcto', 'prefijo', 'tipo_dcto']) || '').trim(),
             nro_dcto: String(getColValue(r, ['nro_dcto', 'documento', 'factura', 'numero']) || '').trim(),
             f_emision: parseExcelDate(getColValue(r, ['f_emision', 'fecha_emision', 'emision'])),
-            f_vencim: parseExcelDate(getColValue(r, ['f_vencim', 'fecha_vencimiento', 'vencimiento'])),
-            nro_dias: parseInt(parseNumber(getColValue(r, ['nro_dias', 'dias', 'dias_mora', 'mora'])), 10) || 0,
-            sin_vencer: parseNumber(getColValue(r, ['sin_vencer', 'por_vencer', 'vigente', 'corriente', 'no_vencido'])),
-            d30: parseNumber(getColValue(r, ['d30', 'de_1_a_30', '1_30', 'mora_30', 'a_30', '30_dias'])),
-            d60: parseNumber(getColValue(r, ['d60', 'de_31_a_60', '31_60', 'mora_60', 'a_60', '60_dias'])),
-            d90: parseNumber(getColValue(r, ['d90', 'de_61_a_90', '61_90', 'mora_90', 'a_90', '90_dias'])),
-            d120: parseNumber(getColValue(r, ['d120', 'de_91_a_120', '91_120', 'mora_120', 'a_120', '120_dias'])),
-            mas120: parseNumber(getColValue(r, ['mas120', 'mas_de_120', 'mayor_120', '120_mas', 'mas_120'])),
+            f_vencim: parseExcelDate(getColValue(r, ['f_vencim', 'fecha_vencimiento', 'vencimiento', 'f_vence'])),
+            nro_dias: parseInt(parseNumber(getColValue(r, ['nro_dias', 'dias_ven', 'dias_vencidos', 'dias_mora', 'dias', 'mora'])), 10) || 0,
+            sin_vencer: parseNumber(getColValue(r, ['sin_vencer', 'por_vencer', 'vigente', 'corriente', 'no_vencido', '0'])),
+            d30: parseNumber(getColValue(r, ['d30', '30', 'de_0_a_30', 'de_1_a_30', '1_30', '0_30', 'mora_30', 'a_30', '30_dias'])),
+            d60: parseNumber(getColValue(r, ['d60', '60', 'de_31_a_60', '31_60', 'mora_60', 'a_60', '60_dias'])),
+            d90: parseNumber(getColValue(r, ['d90', '90', 'de_61_a_90', '61_90', 'mora_90', 'a_90', '90_dias'])),
+            d120: parseNumber(getColValue(r, ['d120', '120', 'de_91_a_120', '91_120', 'mora_120', 'a_120', '120_dias'])),
+            mas120: parseNumber(getColValue(r, ['mas120', 'mas_de_120', 'mayor_120', '120_mas', 'mas_120', 'mayor_a_120'])),
             saldo: parseNumber(getColValue(r, ['saldo', 'saldo_total', 'total', 'valor_saldo'])),
             cod_ven: String(getColValue(r, ['cod_ven', 'codigo_vendedor', 'cod_asesor']) || '').trim(),
             nom_ven: String(getColValue(r, ['nom_ven', 'vendedor', 'asesor', 'nombre_vendedor']) || 'SIN ASESOR').trim(),
@@ -2738,7 +2751,7 @@
           }
         }
         if (combined.length > 0) {
-          rawItems = combined;
+          rawItems = combined.map(repairItemBuckets);
           fileMetadata = meta || { name: 'Cartera Nube CEVECO', uploadedAt: new Date().toLocaleString('es-CO') };
           await idbSet('cartera_items', rawItems);
           await idbSet('file_metadata', fileMetadata);
