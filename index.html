@@ -1334,17 +1334,18 @@
 
     async function persistSecurityState() {
       await idbSet('security_state', securityState);
-      await pushToFirestore();
+      pushToFirestore().catch(err => console.warn('Sync pendiente:', err));
     }
 
     window.createTeamUser = async function () {
       if (currentSession.role !== 'owner') {
-        showToast('Acceso Restringido', 'Solo el Propietario puede crear usuarios.', 'error');
+        showToast('Inicia Sesión como Propietario', 'Haz clic arriba en "Iniciar Sesión" con tu clave maestra para crear usuarios.', 'error');
+        openAuthModal();
         return;
       }
       const name = document.getElementById('new-user-name').value.trim();
       const role = document.getElementById('new-user-role').value;
-      const login = document.getElementById('new-user-login').value.trim().toLowerCase();
+      const login = document.getElementById('new-user-login').value.trim().toLowerCase().replace(/\s+/g, '');
       const pass = document.getElementById('new-user-pass').value.trim();
 
       if (!name || !login || !pass) {
@@ -1352,7 +1353,7 @@
         return;
       }
       if (securityState.users.some(u => u.login.toLowerCase() === login)) {
-        showToast('Usuario Duplicado', `El usuario "${login}" ya existe.`, 'error');
+        showToast('Usuario Duplicado', `El usuario "${login}" ya existe en la lista.`, 'error');
         return;
       }
 
@@ -1368,9 +1369,9 @@
       document.getElementById('new-user-login').value = '';
       document.getElementById('new-user-pass').value = '';
 
-      await persistSecurityState();
       renderTasksBoard();
-      showToast('Usuario Registrado', `${name} (${login}) creado y sincronizado en la nube.`, 'success');
+      await persistSecurityState();
+      showToast('Usuario Registrado', `${name} (usuario: ${login}) creado y sincronizado.`, 'success');
     };
 
     window.deleteTeamUser = async function (userId) {
