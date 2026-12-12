@@ -308,33 +308,35 @@
     <!-- VIEW 1: EXECUTIVE DASHBOARD                                           -->
     <!-- ===================================================================== -->
     <section id="view-dashboard" class="hidden space-y-6 fade-in">
-      <!-- Primary KPI Cards -->
+      <!-- Primary KPI Cards (Interactive Drill-Down) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="rounded-3xl bg-white border border-slate-200/90 p-5 shadow-xs">
+        <div onclick="drillDownFromKpi('')" title="Haz clic para ver todas las obligaciones filtradas"
+          class="rounded-3xl bg-white border border-slate-200/90 hover:border-[#004189] hover:shadow-md p-5 shadow-xs transition cursor-pointer group">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[#7D8CA8]">Cartera Total Activa</span>
-            <span class="w-9 h-9 rounded-2xl bg-[#004189]/10 text-[#004189] flex items-center justify-center">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#7D8CA8] group-hover:text-[#004189] transition">Cartera Total Activa</span>
+            <span class="w-9 h-9 rounded-2xl bg-[#004189]/10 text-[#004189] flex items-center justify-center group-hover:bg-[#004189] group-hover:text-white transition">
               <i data-lucide="wallet" class="w-4 h-4"></i>
             </span>
           </div>
           <p id="kpi-total-saldo" class="text-2xl font-black text-[#001E55] mt-2">$ 0</p>
           <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100 text-[11px]">
-            <span class="font-bold text-[#004189]">100% del portafolio filtrado</span>
+            <span class="font-bold text-[#004189]">Ver detalle completo →</span>
             <span id="kpi-avg-client" class="text-[#7D8CA8] font-medium">Prom/Cli: $ 0</span>
           </div>
         </div>
 
-        <div class="rounded-3xl bg-white border border-slate-200/90 p-5 shadow-xs">
+        <div onclick="drillDownFromKpi('por_ven')" title="Haz clic para filtrar cartera Vigente / Por Vencer"
+          class="rounded-3xl bg-white border border-slate-200/90 hover:border-emerald-500 hover:shadow-md p-5 shadow-xs transition cursor-pointer group">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[#7D8CA8]">Vigente / Por Vencer</span>
-            <span class="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#7D8CA8] group-hover:text-emerald-700 transition">Vigente / Por Vencer</span>
+            <span class="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition">
               <i data-lucide="shield-check" class="w-4 h-4"></i>
             </span>
           </div>
           <p id="kpi-por-ven" class="text-2xl font-black text-[#001E55] mt-2">$ 0</p>
           <div class="mt-3 pt-2.5 border-t border-slate-100">
             <div class="flex items-center justify-between text-[11px] mb-1">
-              <span class="text-[#7D8CA8] font-medium">Índice de Sanidad</span>
+              <span class="text-[#7D8CA8] font-medium">Índice de Sanidad · Ver →</span>
               <span id="kpi-por-ven-pct" class="font-extrabold text-[#004189]">0%</span>
             </div>
             <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
@@ -343,24 +345,26 @@
           </div>
         </div>
 
-        <div class="rounded-3xl bg-white border border-slate-200/90 p-5 shadow-xs">
+        <div onclick="drillDownFromKpi('temprana')" title="Haz clic para filtrar Mora Temprana (1 a 60 días)"
+          class="rounded-3xl bg-white border border-slate-200/90 hover:border-amber-500 hover:shadow-md p-5 shadow-xs transition cursor-pointer group">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[#7D8CA8]">Mora Temprana (1-60 d)</span>
-            <span class="w-9 h-9 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#7D8CA8] group-hover:text-amber-700 transition">Mora Temprana (1-60 d)</span>
+            <span class="w-9 h-9 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-white transition">
               <i data-lucide="clock-alert" class="w-4 h-4"></i>
             </span>
           </div>
           <p id="kpi-mora-temprana" class="text-2xl font-black text-[#001E55] mt-2">$ 0</p>
           <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100 text-[11px]">
             <span id="kpi-mora-temprana-detail" class="text-[#7D8CA8] font-medium">30d: $ 0 | 60d: $ 0</span>
-            <span id="kpi-mora-temprana-pct" class="font-extrabold text-amber-600">0%</span>
+            <span id="kpi-mora-temprana-pct" class="font-extrabold text-amber-600">0% →</span>
           </div>
         </div>
 
-        <div class="rounded-3xl bg-white border border-slate-200/90 p-5 shadow-xs">
+        <div onclick="drillDownFromKpi('mas120')" title="Haz clic para filtrar Mora Crítica (+120 días)"
+          class="rounded-3xl bg-white border border-slate-200/90 hover:border-[#E42108] hover:shadow-md p-5 shadow-xs transition cursor-pointer group">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-[#7D8CA8]">Mora Crítica (+120 Días)</span>
-            <span class="w-9 h-9 rounded-2xl bg-[#E42108]/10 text-[#E42108] flex items-center justify-center">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#7D8CA8] group-hover:text-[#E42108] transition">Mora Crítica (+120 Días)</span>
+            <span class="w-9 h-9 rounded-2xl bg-[#E42108]/10 text-[#E42108] flex items-center justify-center group-hover:bg-[#E42108] group-hover:text-white transition">
               <i data-lucide="alert-octagon" class="w-4 h-4"></i>
             </span>
           </div>
@@ -368,7 +372,7 @@
           <div class="mt-3 pt-2.5 border-t border-slate-100">
             <div class="flex items-center justify-between text-[11px] mb-1">
               <span id="kpi-mora-media-detail" class="text-[#7D8CA8] font-medium">61 - 120d: $ 0</span>
-              <span id="kpi-mas120-pct" class="font-extrabold text-[#E42108]">0%</span>
+              <span id="kpi-mas120-pct" class="font-extrabold text-[#E42108]">0% →</span>
             </div>
             <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
               <div id="bar-mas120" class="h-full bg-[#E42108] rounded-full transition-all" style="width: 0%"></div>
@@ -379,7 +383,8 @@
 
       <!-- Secondary Operational KPIs -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="rounded-2xl bg-white border border-slate-200/90 px-4 py-3.5 flex items-center justify-between">
+        <div onclick="drillDownClientsMode()" title="Ver consolidado por clientes"
+          class="rounded-2xl bg-white border border-slate-200/90 hover:border-[#004189] px-4 py-3.5 flex items-center justify-between transition cursor-pointer">
           <div>
             <p class="text-[10px] font-bold uppercase tracking-wider text-[#7D8CA8]">Clientes Únicos</p>
             <p id="kpi-unique-clients" class="text-lg font-extrabold text-[#001E55] mt-0.5">0</p>
@@ -389,7 +394,8 @@
           </span>
         </div>
 
-        <div class="rounded-2xl bg-white border border-slate-200/90 px-4 py-3.5 flex items-center justify-between">
+        <div onclick="drillDownFromKpi('')" title="Ver todas las obligaciones"
+          class="rounded-2xl bg-white border border-slate-200/90 hover:border-[#004189] px-4 py-3.5 flex items-center justify-between transition cursor-pointer">
           <div>
             <p class="text-[10px] font-bold uppercase tracking-wider text-[#7D8CA8]">Obligaciones / Cuotas</p>
             <p id="kpi-doc-count" class="text-lg font-extrabold text-[#001E55] mt-0.5">0</p>
@@ -399,7 +405,8 @@
           </span>
         </div>
 
-        <div class="rounded-2xl bg-white border border-slate-200/90 px-4 py-3.5 flex items-center justify-between">
+        <div onclick="drillDownFromKpi('vencida')" title="Ver obligaciones vencidas"
+          class="rounded-2xl bg-white border border-slate-200/90 hover:border-[#E42108] px-4 py-3.5 flex items-center justify-between transition cursor-pointer">
           <div>
             <p class="text-[10px] font-bold uppercase tracking-wider text-[#7D8CA8]">Promedio Días Mora</p>
             <p id="kpi-avg-days" class="text-lg font-extrabold text-[#001E55] mt-0.5">0 días</p>
@@ -409,7 +416,8 @@
           </span>
         </div>
 
-        <div class="rounded-2xl bg-white border border-slate-200/90 px-4 py-3.5 flex items-center justify-between">
+        <div onclick="drillDownRecovered()" title="Ver obligaciones con abonos registrados"
+          class="rounded-2xl bg-white border border-slate-200/90 hover:border-emerald-500 px-4 py-3.5 flex items-center justify-between transition cursor-pointer">
           <div>
             <p class="text-[10px] font-bold uppercase tracking-wider text-[#7D8CA8]">Recaudo / Abonos App</p>
             <p id="kpi-recovered" class="text-lg font-extrabold text-emerald-600 mt-0.5">$ 0</p>
@@ -527,6 +535,7 @@
             <option value="">Todas las Edades</option>
             <option value="por_ven">Vigente / Por Vencer</option>
             <option value="vencida">Toda Cartera Vencida (&gt;0d)</option>
+            <option value="temprana">Mora Temprana (1 - 60 Días)</option>
             <option value="ven30">Mora 1 - 30 Días</option>
             <option value="ven60">Mora 31 - 60 Días</option>
             <option value="ven90">Mora 61 - 90 Días</option>
@@ -1583,6 +1592,7 @@
 
         if (aging === 'por_ven' && item.eff_por_ven <= 0) return false;
         if (aging === 'vencida' && (item.eff_ven30 + item.eff_ven60 + item.eff_ven90 + item.eff_ven120 + item.eff_mas120) <= 0) return false;
+        if (aging === 'temprana' && (item.eff_ven30 + item.eff_ven60) <= 0) return false;
         if (aging === 'ven30' && item.eff_ven30 <= 0) return false;
         if (aging === 'ven60' && item.eff_ven60 <= 0) return false;
         if (aging === 'ven90' && item.eff_ven90 <= 0) return false;
@@ -1667,557 +1677,25 @@
       if (tabName === 'tasks') renderTasksBoard();
     };
 
-    // =========================================================================
-    // 8. EXECUTIVE DASHBOARD KPIS & CHART.JS VISUALIZATIONS
-    // =========================================================================
-    function updateDashboardKPIs() {
-      let totalSaldo = 0, porVen = 0, ven30 = 0, ven60 = 0, ven90 = 0, ven120 = 0, mas120 = 0, recovered = 0;
-      let overdueDaysSum = 0, overdueCount = 0;
-      const uniqueClientSet = new Set();
-
-      filteredItems.forEach(it => {
-        totalSaldo += it.effectiveSaldo;
-        porVen += it.eff_por_ven;
-        ven30 += it.eff_ven30;
-        ven60 += it.eff_ven60;
-        ven90 += it.eff_ven90;
-        ven120 += it.eff_ven120;
-        mas120 += it.eff_mas120;
-        recovered += it.paidAmount;
-        uniqueClientSet.add(it.codigo_ter);
-        if (it.dias > 0 && it.effectiveSaldo > 0) {
-          overdueDaysSum += it.dias;
-          overdueCount++;
-        }
-      });
-
-      const moraTemprana = ven30 + ven60;
-      const moraMedia = ven90 + ven120;
-      const porVenPct = totalSaldo > 0 ? ((porVen / totalSaldo) * 100).toFixed(1) : '0.0';
-      const tempranaPct = totalSaldo > 0 ? ((moraTemprana / totalSaldo) * 100).toFixed(1) : '0.0';
-      const mas120Pct = totalSaldo > 0 ? ((mas120 / totalSaldo) * 100).toFixed(1) : '0.0';
-      const avgClient = uniqueClientSet.size > 0 ? totalSaldo / uniqueClientSet.size : 0;
-      const avgDays = overdueCount > 0 ? Math.round(overdueDaysSum / overdueCount) : 0;
-
-      document.getElementById('kpi-total-saldo').textContent = formatCOP(totalSaldo);
-      document.getElementById('kpi-avg-client').textContent = `Prom/Cli: ${formatCompactCOP(avgClient)}`;
-
-      document.getElementById('kpi-por-ven').textContent = formatCOP(porVen);
-      document.getElementById('kpi-por-ven-pct').textContent = `${porVenPct}%`;
-      document.getElementById('bar-por-ven').style.width = `${Math.min(100, Number(porVenPct))}%`;
-
-      document.getElementById('kpi-mora-temprana').textContent = formatCOP(moraTemprana);
-      document.getElementById('kpi-mora-temprana-detail').textContent = `30d: ${formatCompactCOP(ven30)} | 60d: ${formatCompactCOP(ven60)}`;
-      document.getElementById('kpi-mora-temprana-pct').textContent = `${tempranaPct}%`;
-
-      document.getElementById('kpi-mas120').textContent = formatCOP(mas120);
-      document.getElementById('kpi-mora-media-detail').textContent = `61 - 120d: ${formatCompactCOP(moraMedia)}`;
-      document.getElementById('kpi-mas120-pct').textContent = `${mas120Pct}%`;
-      document.getElementById('bar-mas120').style.width = `${Math.min(100, Number(mas120Pct))}%`;
-
-      document.getElementById('kpi-unique-clients').textContent = uniqueClientSet.size.toLocaleString('es-CO');
-      document.getElementById('kpi-doc-count').textContent = filteredItems.length.toLocaleString('es-CO');
-      document.getElementById('kpi-avg-days').textContent = `${avgDays} días`;
-      document.getElementById('kpi-recovered').textContent = formatCOP(recovered);
-    }
-
-    function updateCharts() {
-      if (rawItems.length === 0) return;
-
-      let porVen = 0, ven30 = 0, ven60 = 0, ven90 = 0, ven120 = 0, mas120 = 0;
-      const sellerAgg = new Map();
-      const cityAgg = new Map();
-      const issueMonthAgg = new Map();
-      const dueMonthAgg = new Map();
-
-      filteredItems.forEach(it => {
-        porVen += it.eff_por_ven;
-        ven30 += it.eff_ven30;
-        ven60 += it.eff_ven60;
-        ven90 += it.eff_ven90;
-        ven120 += it.eff_ven120;
-        mas120 += it.eff_mas120;
-
-        const overdue = it.eff_ven30 + it.eff_ven60 + it.eff_ven90 + it.eff_ven120 + it.eff_mas120;
-
-        if (!sellerAgg.has(it.nom_ven)) sellerAgg.set(it.nom_ven, { vig: 0, ven: 0 });
-        const sObj = sellerAgg.get(it.nom_ven);
-        sObj.vig += it.eff_por_ven;
-        sObj.ven += overdue;
-
-        cityAgg.set(it.ciudad_ter, (cityAgg.get(it.ciudad_ter) || 0) + it.effectiveSaldo);
-
-        if (it.fecha && it.fecha.length >= 7) {
-          const ym = it.fecha.slice(0, 7);
-          issueMonthAgg.set(ym, (issueMonthAgg.get(ym) || 0) + it.effectiveSaldo);
-        }
-        if (it.fecha_ven && it.fecha_ven.length >= 7) {
-          const ym = it.fecha_ven.slice(0, 7);
-          dueMonthAgg.set(ym, (dueMonthAgg.get(ym) || 0) + it.effectiveSaldo);
-        }
-      });
-
-      // 1. Aging Chart
-      const agingKeys = ['por_ven', 'ven30', 'ven60', 'ven90', 'ven120', 'mas120'];
-      const ctxAging = document.getElementById('chart-aging').getContext('2d');
-      if (charts.aging) charts.aging.destroy();
-      charts.aging = new Chart(ctxAging, {
-        type: 'bar',
-        data: {
-          labels: ['Por Vencer', '1-30 d', '31-60 d', '61-90 d', '91-120 d', '+120 d'],
-          datasets: [{
-            label: 'Saldo ($ COP)',
-            data: [porVen, ven30, ven60, ven90, ven120, mas120],
-            backgroundColor: ['#004189', '#38bdf8', '#f59e0b', '#fb923c', '#f87171', '#E42108'],
-            borderRadius: 8
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          onClick: (_, elements) => {
-            if (elements && elements.length > 0) {
-              const idx = elements[0].index;
-              document.getElementById('filter-aging').value = agingKeys[idx];
-              switchTab('items');
-              applyFilters();
-            }
-          },
-          plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: ctx => formatCOP(ctx.raw) } }
-          },
-          scales: {
-            y: { ticks: { callback: v => formatCompactCOP(v), font: { size: 10 } }, grid: { color: '#f1f5f9' } },
-            x: { ticks: { font: { size: 10, weight: '600' } }, grid: { display: false } }
-          }
-        }
-      });
-
-      // 2. Top 12 Sellers Stacked Bar
-      const topSellers = Array.from(sellerAgg.entries())
-        .map(([name, val]) => ({ name, ...val, total: val.vig + val.ven }))
-        .sort((a, b) => b.total - a.total)
-        .slice(0, 12);
-
-      const ctxSellers = document.getElementById('chart-sellers').getContext('2d');
-      if (charts.sellers) charts.sellers.destroy();
-      charts.sellers = new Chart(ctxSellers, {
-        type: 'bar',
-        data: {
-          labels: topSellers.map(s => s.name.split(' ').slice(0, 2).join(' ')),
-          datasets: [
-            { label: 'Vigente (Por Vencer)', data: topSellers.map(s => s.vig), backgroundColor: '#004189', borderRadius: 4 },
-            { label: 'Vencida', data: topSellers.map(s => s.ven), backgroundColor: '#E42108', borderRadius: 4 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10, weight: '600' } } },
-            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatCOP(ctx.raw)}` } }
-          },
-          scales: {
-            x: { stacked: true, ticks: { font: { size: 9 } }, grid: { display: false } },
-            y: { stacked: true, ticks: { callback: v => formatCompactCOP(v), font: { size: 10 } }, grid: { color: '#f1f5f9' } }
-          }
-        }
-      });
-
-      // 3. Timeline Chart
-      const allMonths = Array.from(new Set([...issueMonthAgg.keys(), ...dueMonthAgg.keys()])).sort().slice(-14);
-      const ctxTimeline = document.getElementById('chart-timeline').getContext('2d');
-      if (charts.timeline) charts.timeline.destroy();
-      charts.timeline = new Chart(ctxTimeline, {
-        type: 'line',
-        data: {
-          labels: allMonths,
-          datasets: [
-            {
-              label: 'Colocación (Fecha Doc)',
-              data: allMonths.map(m => issueMonthAgg.get(m) || 0),
-              borderColor: '#004189',
-              backgroundColor: 'rgba(0, 65, 137, 0.1)',
-              fill: true,
-              tension: 0.35
-            },
-            {
-              label: 'Proyección Vencimiento',
-              data: allMonths.map(m => dueMonthAgg.get(m) || 0),
-              borderColor: '#E42108',
-              backgroundColor: 'rgba(228, 33, 8, 0.08)',
-              fill: true,
-              tension: 0.35
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10, weight: '600' } } },
-            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${formatCOP(ctx.raw)}` } }
-          },
-          scales: {
-            y: { ticks: { callback: v => formatCompactCOP(v), font: { size: 10 } }, grid: { color: '#f1f5f9' } },
-            x: { ticks: { font: { size: 10 } }, grid: { display: false } }
-          }
-        }
-      });
-
-      // 4. Cities Doughnut Chart
-      const topCities = Array.from(cityAgg.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8);
-      const ctxCities = document.getElementById('chart-cities').getContext('2d');
-      if (charts.cities) charts.cities.destroy();
-      charts.cities = new Chart(ctxCities, {
-        type: 'doughnut',
-        data: {
-          labels: topCities.map(c => c[0]),
-          datasets: [{
-            data: topCities.map(c => c[1]),
-            backgroundColor: ['#001E55', '#004189', '#E42108', '#2563eb', '#0284c7', '#f59e0b', '#10b981', '#7D8CA8'],
-            borderWidth: 2,
-            borderColor: '#ffffff'
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '62%',
-          plugins: {
-            legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10, weight: '600' } } },
-            tooltip: { callbacks: { label: ctx => `${ctx.label}: ${formatCOP(ctx.raw)}` } }
-          }
-        }
-      });
-    }
-
-    // =========================================================================
-    // 9. ITEMS & CONSOLIDATED CLIENTS TABLE RENDERING
-    // =========================================================================
-    window.setGroupingMode = function (mode) {
-      groupingMode = mode;
-      currentPage = 1;
-      document.getElementById('mode-btn-docs').className = mode === 'docs'
-        ? 'rounded-xl px-3 py-1.5 bg-white text-[#001E55] shadow-xs transition cursor-pointer'
-        : 'rounded-xl px-3 py-1.5 text-slate-600 hover:text-[#001E55] transition cursor-pointer';
-      document.getElementById('mode-btn-clients').className = mode === 'clients'
-        ? 'rounded-xl px-3 py-1.5 bg-white text-[#001E55] shadow-xs transition cursor-pointer'
-        : 'rounded-xl px-3 py-1.5 text-slate-600 hover:text-[#001E55] transition cursor-pointer';
-      renderItemsTable();
-    };
-
-    function getStatusBadgeHtml(status) {
-      const map = {
-        'Sin Gestión': 'bg-slate-100 text-slate-600',
-        'Contactado': 'bg-blue-50 text-[#004189]',
-        'Compromiso de Pago': 'bg-amber-50 text-amber-700',
-        'Abono Parcial': 'bg-indigo-50 text-indigo-700',
-        'Saldado': 'bg-emerald-50 text-emerald-700',
-        'Cobro Jurídico': 'bg-red-50 text-[#E42108]'
-      };
-      return `<span class="inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold ${map[status] || map['Sin Gestión']}">${escapeHtml(status)}</span>`;
-    }
-
-    function renderItemsTable() {
-      const thead = document.getElementById('items-table-head');
-      const tbody = document.getElementById('items-table-body');
-      const dataset = groupingMode === 'docs' ? filteredItems : consolidatedClients;
-
-      const totalPages = Math.max(1, Math.ceil(dataset.length / pageSize));
-      if (currentPage > totalPages) currentPage = totalPages;
-      const startIdx = (currentPage - 1) * pageSize;
-      const pageRows = dataset.slice(startIdx, startIdx + pageSize);
-
-      document.getElementById('items-summary-pill').textContent =
-        groupingMode === 'docs'
-          ? `Mostrando ${pageRows.length} de ${filteredItems.length.toLocaleString('es-CO')} obligaciones`
-          : `Mostrando ${pageRows.length} de ${consolidatedClients.length.toLocaleString('es-CO')} clientes`;
-
-      document.getElementById('pagination-info').textContent = `Página ${currentPage} de ${totalPages}`;
-      document.getElementById('btn-prev-page').disabled = currentPage <= 1;
-      document.getElementById('btn-next-page').disabled = currentPage >= totalPages;
-
-      if (groupingMode === 'docs') {
-        thead.innerHTML = `
-          <tr>
-            <th class="py-3 px-4">Cliente / Tercero</th>
-            <th class="py-3 px-3">Documento</th>
-            <th class="py-3 px-3">Vencimiento</th>
-            <th class="py-3 px-3 text-center">Días</th>
-            <th class="py-3 px-3 text-right">Saldo Actual</th>
-            <th class="py-3 px-3">Asesor / Ciudad</th>
-            <th class="py-3 px-3 text-center">Estado Gestión</th>
-            <th class="py-3 px-4 text-right">Gestionar</th>
-          </tr>
-        `;
-
-        if (pageRows.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-[#7D8CA8] font-medium">No hay obligaciones que coincidan con los filtros seleccionados.</td></tr>`;
-          return;
-        }
-
-        tbody.innerHTML = pageRows.map(it => {
-          const diasBadge = it.dias > 120
-            ? `<span class="rounded-full bg-red-50 text-[#E42108] px-2 py-0.5 font-extrabold">+${it.dias}d</span>`
-            : it.dias > 0
-              ? `<span class="rounded-full bg-amber-50 text-amber-700 px-2 py-0.5 font-bold">${it.dias}d</span>`
-              : `<span class="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 font-bold">${it.dias}d</span>`;
-
-          return `
-            <tr class="hover:bg-blue-50/30 transition">
-              <td class="py-3 px-4">
-                <p class="font-bold text-[#001E55] truncate max-w-[230px]">${escapeHtml(it.nombre_ter)}</p>
-                <p class="text-[10px] text-[#7D8CA8]">NIT: ${escapeHtml(it.nitter)} · Tel: ${escapeHtml(it.tel_ter || '—')}</p>
-              </td>
-              <td class="py-3 px-3 font-mono font-bold text-[#004189]">
-                ${escapeHtml(it.pre_dcto ? `${it.pre_dcto}-${it.nro_dcto}` : it.nro_dcto)}
-              </td>
-              <td class="py-3 px-3 text-slate-600 font-medium">${escapeHtml(it.fecha_ven)}</td>
-              <td class="py-3 px-3 text-center">${diasBadge}</td>
-              <td class="py-3 px-3 text-right font-extrabold text-[#001E55]">
-                ${formatCOP(it.effectiveSaldo)}
-                ${it.paidAmount > 0 ? `<span class="block text-[10px] text-emerald-600 font-semibold">Abono: ${formatCompactCOP(it.paidAmount)}</span>` : ''}
-              </td>
-              <td class="py-3 px-3">
-                <p class="font-semibold text-slate-700 truncate max-w-[160px]">${escapeHtml(it.nom_ven)}</p>
-                <p class="text-[10px] text-[#7D8CA8]">${escapeHtml(it.ciudad_ter)}</p>
-              </td>
-              <td class="py-3 px-3 text-center">${getStatusBadgeHtml(it.status)}</td>
-              <td class="py-3 px-4 text-right">
-                <button onclick="openItemDrawer('${escapeHtml(it.stableKey)}')"
-                  class="rounded-xl bg-[#004189]/10 hover:bg-[#004189] text-[#004189] hover:text-white px-3 py-1.5 text-[11px] font-bold transition cursor-pointer">
-                  Gestionar
-                </button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      } else {
-        thead.innerHTML = `
-          <tr>
-            <th class="py-3 px-4">Cliente / Tercero</th>
-            <th class="py-3 px-3 text-center">Obligaciones</th>
-            <th class="py-3 px-3 text-right">Cartera Total</th>
-            <th class="py-3 px-3 text-right">Vigente</th>
-            <th class="py-3 px-3 text-right">Vencida</th>
-            <th class="py-3 px-3 text-center">Mora Máx</th>
-            <th class="py-3 px-4 text-right">Ver Detalle</th>
-          </tr>
-        `;
-
-        tbody.innerHTML = pageRows.map(c => `
-          <tr class="hover:bg-blue-50/30 transition">
-            <td class="py-3 px-4">
-              <p class="font-bold text-[#001E55]">${escapeHtml(c.nombre_ter)}</p>
-              <p class="text-[10px] text-[#7D8CA8]">NIT: ${escapeHtml(c.nitter)} · ${escapeHtml(c.ciudad_ter)}</p>
-            </td>
-            <td class="py-3 px-3 text-center font-bold text-[#004189]">${c.docCount}</td>
-            <td class="py-3 px-3 text-right font-extrabold text-[#001E55]">${formatCOP(c.totalSaldo)}</td>
-            <td class="py-3 px-3 text-right font-semibold text-emerald-700">${formatCOP(c.vigente)}</td>
-            <td class="py-3 px-3 text-right font-bold text-[#E42108]">${formatCOP(c.vencida)}</td>
-            <td class="py-3 px-3 text-center font-bold">${c.maxDias}d</td>
-            <td class="py-3 px-4 text-right">
-              <button onclick="filterBySpecificClient('${escapeHtml(c.codigo_ter)}', '${escapeHtml(`${c.nombre_ter} (${c.nitter})`)}')"
-                class="rounded-xl bg-[#004189] text-white px-3 py-1.5 text-[11px] font-bold cursor-pointer">
-                Ver Facturas
-              </button>
-            </td>
-          </tr>
-        `).join('');
-      }
-    }
-
-    window.filterBySpecificClient = function (code, label) {
+    window.drillDownFromKpi = function (agingCode) {
+      document.getElementById('filter-aging').value = agingCode || '';
+      document.getElementById('filter-status').value = '';
       setGroupingMode('docs');
-      selectClientFromSearch(code, label);
-    };
-
-    window.changePageSize = function () {
-      pageSize = Number(document.getElementById('page-size-select').value) || 50;
-      currentPage = 1;
-      renderItemsTable();
-    };
-    window.prevPage = function () { if (currentPage > 1) { currentPage--; renderItemsTable(); } };
-    window.nextPage = function () { currentPage++; renderItemsTable(); };
-
-    // =========================================================================
-    // 10. ITEM MANAGEMENT DRAWER (WITH ROLE GUARD)
-    // =========================================================================
-    window.openItemDrawer = function (stableKey) {
-      const raw = rawItems.find(i => i.stableKey === stableKey);
-      if (!raw) return;
-      activeDrawerKey = stableKey;
-      const it = getEffectiveItem(raw);
-
-      document.getElementById('drawer-doc-badge').textContent = it.pre_dcto ? `${it.pre_dcto}-${it.nro_dcto}` : it.nro_dcto;
-      document.getElementById('drawer-client-name').textContent = it.nombre_ter;
-      document.getElementById('drawer-client-nit').textContent = `NIT/CC: ${it.nitter} · Cód: ${it.codigo_ter}`;
-
-      document.getElementById('drawer-orig-saldo').textContent = formatCOP(it.saldo);
-      document.getElementById('drawer-paid-saldo').textContent = formatCOP(it.paidAmount);
-      document.getElementById('drawer-curr-saldo').textContent = formatCOP(it.effectiveSaldo);
-
-      document.getElementById('drawer-contact-phone').textContent = `Tel: ${it.tel_ter || 'Sin teléfono'} · ${it.ciudad_ter}`;
-      document.getElementById('drawer-contact-address').textContent = it.dir_ter || 'Sin dirección registrada';
-      document.getElementById('drawer-seller-name').textContent = `Asesor: ${it.nom_ven}`;
-
-      const cleanPhone = String(it.tel_ter || '').replace(/\D/g, '');
-      const waPhone = cleanPhone.length === 10 ? `57${cleanPhone}` : cleanPhone;
-      const waText = encodeURIComponent(`Hola ${it.nombre_ter}, te saludamos de CEVECO respecto a tu obligación ${it.pre_dcto}-${it.nro_dcto} con saldo actual de ${formatCOP(it.effectiveSaldo)}.`);
-      document.getElementById('drawer-whatsapp-btn').href = waPhone ? `https://wa.me/${waPhone}?text=${waText}` : '#';
-
-      document.getElementById('drawer-status-select').value = it.status;
-      document.getElementById('drawer-promise-date').value = it.promiseDate || '';
-      document.getElementById('drawer-payment-input').value = '';
-      document.getElementById('drawer-note-input').value = '';
-
-      // Jefe de Cartera cannot enter collection data (only Propietario & Gestor)
-      const canCollect = currentSession.role === 'owner' || currentSession.role === 'gestor';
-      document.getElementById('drawer-readonly-notice').classList.toggle('hidden', canCollect);
-      document.getElementById('drawer-status-select').disabled = !canCollect;
-      document.getElementById('drawer-promise-date').disabled = !canCollect;
-      document.getElementById('drawer-payment-input').disabled = !canCollect;
-      document.getElementById('drawer-note-input').disabled = !canCollect;
-      document.getElementById('drawer-save-btn').classList.toggle('hidden', !canCollect);
-
-      renderDrawerHistory(it.notes);
-      document.getElementById('item-drawer-backdrop').classList.remove('hidden');
-    };
-
-    function renderDrawerHistory(notes) {
-      const box = document.getElementById('drawer-history-list');
-      if (!notes || notes.length === 0) {
-        box.innerHTML = `<p class="text-[11px] text-[#7D8CA8] italic">Aún no hay gestiones registradas para este documento.</p>`;
-        return;
-      }
-      box.innerHTML = notes.slice().reverse().map(n => `
-        <div class="rounded-2xl bg-[#FAFAFC] border border-slate-200/80 p-3 text-xs">
-          <div class="flex items-center justify-between text-[10px] text-[#7D8CA8] font-bold">
-            <span>${escapeHtml(n.author || 'Equipo CEVECO')} · ${escapeHtml(n.status || '')}</span>
-            <span>${escapeHtml(n.date || '')}</span>
-          </div>
-          ${n.payment > 0 ? `<p class="text-emerald-700 font-extrabold mt-1">Abono registrado: ${formatCOP(n.payment)}</p>` : ''}
-          ${n.text ? `<p class="text-[#001E55] mt-1">${escapeHtml(n.text)}</p>` : ''}
-        </div>
-      `).join('');
-    }
-
-    window.fillFullBalance = function () {
-      if (!activeDrawerKey) return;
-      const raw = rawItems.find(i => i.stableKey === activeDrawerKey);
-      if (!raw) return;
-      const it = getEffectiveItem(raw);
-      document.getElementById('drawer-payment-input').value = it.effectiveSaldo;
-      document.getElementById('drawer-status-select').value = 'Saldado';
-    };
-
-    window.saveItemManagement = async function () {
-      if (!activeDrawerKey) return;
-      if (currentSession.role === 'jefe') {
-        showToast('Acción No Permitida', 'El Jefe de Cartera solo asigna tareas a los Gestores.', 'error');
-        return;
-      }
-
-      const raw = rawItems.find(i => i.stableKey === activeDrawerKey);
-      if (!raw) return;
-
-      const prev = managementMap[activeDrawerKey] || { status: 'Sin Gestión', paidAmount: 0, promiseDate: '', notes: [] };
-      const newStatus = document.getElementById('drawer-status-select').value;
-      const promiseDate = document.getElementById('drawer-promise-date').value;
-      const addPayment = Math.max(0, parseFloat(document.getElementById('drawer-payment-input').value) || 0);
-      const noteText = document.getElementById('drawer-note-input').value.trim();
-
-      const updatedPaid = Math.min(raw.saldo, (Number(prev.paidAmount) || 0) + addPayment);
-      const finalStatus = updatedPaid >= raw.saldo && raw.saldo > 0 ? 'Saldado' : newStatus;
-
-      const updatedNotes = [...(prev.notes || [])];
-      if (addPayment > 0 || noteText || finalStatus !== prev.status) {
-        updatedNotes.push({
-          date: new Date().toLocaleString('es-CO'),
-          author: `${currentSession.name} (${currentSession.role.toUpperCase()})`,
-          status: finalStatus,
-          payment: addPayment,
-          text: noteText
-        });
-      }
-
-      managementMap[activeDrawerKey] = {
-        status: finalStatus,
-        paidAmount: updatedPaid,
-        promiseDate,
-        notes: updatedNotes
-      };
-
-      await idbSet('management_map', managementMap);
-      await syncToCloudNow(false);
-
+      switchTab('items');
       applyFilters();
-      openItemDrawer(activeDrawerKey);
-      showToast('Gestión Guardada', 'El cobro quedó grabado y sincronizado en línea.', 'success');
     };
 
-    window.closeItemDrawer = function (e) {
-      if (e.target.id === 'item-drawer-backdrop') forceCloseDrawer();
-    };
-    window.forceCloseDrawer = function () {
-      document.getElementById('item-drawer-backdrop').classList.add('hidden');
-      activeDrawerKey = null;
-    };
-
-    // =========================================================================
-    // 11. SELLERS RANKING TABLE
-    // =========================================================================
-    window.renderSellersTable = function () {
-      const q = (document.getElementById('seller-rank-search')?.value || '').trim().toLowerCase();
-      const map = new Map();
-
-      filteredItems.forEach(it => {
-        if (!map.has(it.nom_ven)) {
-          map.set(it.nom_ven, { name: it.nom_ven, clients: new Set(), total: 0, vig: 0, ven: 0, mas120: 0 });
-        }
-        const s = map.get(it.nom_ven);
-        s.clients.add(it.codigo_ter);
-        s.total += it.effectiveSaldo;
-        s.vig += it.eff_por_ven;
-        const ov = it.eff_ven30 + it.eff_ven60 + it.eff_ven90 + it.eff_ven120 + it.eff_mas120;
-        s.ven += ov;
-        s.mas120 += it.eff_mas120;
-      });
-
-      const list = Array.from(map.values())
-        .filter(s => !q || s.name.toLowerCase().includes(q))
-        .sort((a, b) => b.total - a.total);
-
-      const tbody = document.getElementById('sellers-table-body');
-      tbody.innerHTML = list.map((s, idx) => {
-        const health = s.total > 0 ? ((s.vig / s.total) * 100).toFixed(1) : '100.0';
-        return `
-          <tr class="hover:bg-blue-50/30 transition">
-            <td class="py-3 px-3 font-bold text-[#7D8CA8]">${idx + 1}</td>
-            <td class="py-3 px-3 font-extrabold text-[#001E55]">${escapeHtml(s.name)}</td>
-            <td class="py-3 px-3 text-center font-semibold">${s.clients.size}</td>
-            <td class="py-3 px-3 text-right font-extrabold text-[#001E55]">${formatCOP(s.total)}</td>
-            <td class="py-3 px-3 text-right font-semibold text-[#004189]">${formatCOP(s.vig)}</td>
-            <td class="py-3 px-3 text-right font-bold text-[#E42108]">${formatCOP(s.ven)}</td>
-            <td class="py-3 px-3 text-right text-slate-600">${formatCOP(s.mas120)}</td>
-            <td class="py-3 px-3 text-center">
-              <span class="rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${Number(health) >= 70 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${health}%</span>
-            </td>
-            <td class="py-3 px-3 text-right">
-              <button onclick="filterBySellerAndGo('${escapeHtml(s.name)}')"
-                class="rounded-xl bg-[#004189]/10 hover:bg-[#004189] text-[#004189] hover:text-white px-3 py-1 text-[11px] font-bold transition cursor-pointer">
-                Filtrar
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+    window.drillDownClientsMode = function () {
+      document.getElementById('filter-aging').value = '';
+      setGroupingMode('clients');
+      switchTab('items');
+      applyFilters();
     };
 
-    window.filterBySellerAndGo = function (sellerName) {
-      document.getElementById('filter-seller').value = sellerName;
+    window.drillDownRecovered = function () {
+      document.getElementById('filter-aging').value = '';
+      document.getElementById('filter-status').value = 'Abono Parcial';
+      setGroupingMode('docs');
       switchTab('items');
       applyFilters();
     };
