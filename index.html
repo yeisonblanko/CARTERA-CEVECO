@@ -1618,7 +1618,28 @@
         const dateObj = new Date(utcDays * 86400 * 1000);
         if (!isNaN(dateObj.getTime())) return dateObj.toISOString().split('T')[0];
       }
-      return String(val).trim().split(' ')[0];
+      const str = String(val).trim().split(' ')[0];
+      // Support DD/MM/YYYY or DD-MM-YYYY -> YYYY-MM-DD
+      const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+      if (dmy) {
+        const day = dmy[1].padStart(2, '0');
+        const month = dmy[2].padStart(2, '0');
+        const year = dmy[3].length === 2 ? '20' + dmy[3] : dmy[3];
+        return `${year}-${month}-${day}`;
+      }
+      return str;
+    }
+
+    function parseAnyDateToObj(dateStr) {
+      if (!dateStr) return null;
+      const clean = parseExcelDate(dateStr);
+      const ymd = clean.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (ymd) {
+        const dt = new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]));
+        return isNaN(dt.getTime()) ? null : dt;
+      }
+      const dt = new Date(clean);
+      return isNaN(dt.getTime()) ? null : dt;
     }
 
     function buildStableKey(row) {
@@ -1629,7 +1650,7 @@
       return `${nit}__${pre}-${num}__${cta}`;
     }
 
-    function getColValue(row, candidates) {
+    function getColValue(row, candidates, regexFallback = null) {
       if (!row || typeof row !== 'object') return undefined;
       for (const c of candidates) {
         if (row[c] !== undefined && row[c] !== null && row[c] !== '') return row[c];
@@ -1645,14 +1666,24 @@
           return normalizedKeys[cleanC];
         }
       }
+      if (regexFallback) {
+        for (const k of Object.keys(normalizedKeys)) {
+          if (regexFallback.test(k) && normalizedKeys[k] !== undefined && normalizedKeys[k] !== null && normalizedKeys[k] !== '') {
+            return normalizedKeys[k];
+          }
+        }
+      }
       return undefined;
     }
 
     function repairItemBuckets(item) {
+      if (item.f_vencim) item.f_vencim = parseExcelDate(item.f_vencim);
+      if (item.f_emision) item.f_emision = parseExcelDate(item.f_emision);
+
       // Calculate overdue days from f_vencim if nro_dias came in as 0
       if ((!item.nro_dias || item.nro_dias === 0) && item.f_vencim) {
-        const due = new Date(item.f_vencim + 'T00:00:00');
-        if (!isNaN(due.getTime())) {
+        const due = parseAnyDateToObj(item.f_vencim);
+        if (due) {
           const today = new Date();
           today.setHours(0, 0, 0, 0);
           const diffDays = Math.floor((today - due) / 86400000);
@@ -1694,13 +1725,13 @@
             nro_dcto: String(getColValue(r, ['nro_dcto', 'documento', 'factura', 'numero']) || '').trim(),
             f_emision: parseExcelDate(getColValue(r, ['f_emision', 'fecha_emision', 'emision'])),
             f_vencim: parseExcelDate(getColValue(r, ['f_vencim', 'fecha_vencimiento', 'vencimiento', 'f_vence'])),
-            nro_dias: parseInt(parseNumber(getColValue(r, ['nro_dias', 'dias_ven', 'dias_vencidos', 'dias_mora', 'dias', 'mora'])), 10) || 0,
-            sin_vencer: parseNumber(getColValue(r, ['sin_vencer', 'por_vencer', 'vigente', 'corriente', 'no_vencido', '0'])),
-            d30: parseNumber(getColValue(r, ['d30', '30', 'de_0_a_30', 'de_1_a_30', '1_30', '0_30', 'mora_30', 'a_30', '30_dias'])),
-            d60: parseNumber(getColValue(r, ['d60', '60', 'de_31_a_60', '31_60', 'mora_60', 'a_60', '60_dias'])),
-            d90: parseNumber(getColValue(r, ['d90', '90', 'de_61_a_90', '61_90', 'mora_90', 'a_90', '90_dias'])),
-            d120: parseNumber(getColValue(r, ['d120', '120', 'de_91_a_120', '91_120', 'mora_120', 'a_120', '120_dias'])),
-            mas120: parseNumber(getColValue(r, ['mas120', 'mas_de_120', 'mayor_120', '120_mas', 'mas_120', 'mayor_a_120'])),
+            nro_dias: parseInt(parseNumber(getColValue(r, ['nro_dias', 'dias_ven', 'dias_vencidos', 'dias_mora', 'dias', 'mora'], /dias/)), 10) || 0,
+            sin_vencer: parseNumber(getColValue(r, ['sin_vencer', 'por_vencer', 'vigente', 'corriente', 'no_vencido', '0'], /(sinvencer|porvencer|vigente)/)),
+            d30: parseNumber(getColValue(r, ['d30', '30', 'v30', 's30', 'c30', 'de_0_a_30', 'de_1_a_30', '1_30', '0_30', 'mora_30', 'a_30', '30_dias'], /^[a-z]{0,4}30$/)),
+            d60: parseNumber(getColValue(r, ['d60', '60', 'v60', 's60', 'c60', 'de_31_a_60', '31_60', 'mora_60', 'a_60', '60_dias'], /^[a-z]{0,4}60$/)),
+            d90: parseNumber(getColValue(r, ['d90', '90', 'v90', 's90', 'c90', 'de_61_a_90', '61_90', 'mora_90', 'a_90', '90_dias'], /^[a-z]{0,4}90$/)),
+            d120: parseNumber(getColValue(r, ['d120', '120', 'v120', 's120', 'c120', 'de_91_a_120', '91_120', 'mora_120', 'a_120', '120_dias'], /^[a-z]{0,4}120$/)),
+            mas120: parseNumber(getColValue(r, ['mas120', 'mas_de_120', 'mayor_120', '120_mas', 'mas_120', 'mayor_a_120'], /(mas120|mayor120|120mas)/)),
             saldo: parseNumber(getColValue(r, ['saldo', 'saldo_total', 'total', 'valor_saldo'])),
             cod_ven: String(getColValue(r, ['cod_ven', 'codigo_vendedor', 'cod_asesor']) || '').trim(),
             nom_ven: String(getColValue(r, ['nom_ven', 'vendedor', 'asesor', 'nombre_vendedor']) || 'SIN ASESOR').trim(),
@@ -1714,6 +1745,19 @@
           item.stableKey = count === 0 ? baseKey : `${baseKey}#${count}`;
           return item;
         });
+    }
+
+    function extractRowsFromSheet(sheet) {
+      const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+      let headerRowIndex = 0;
+      for (let i = 0; i < Math.min(15, matrix.length); i++) {
+        const rowStr = (matrix[i] || []).map(c => String(c).toLowerCase()).join('|');
+        if (rowStr.includes('nombre_ter') || rowStr.includes('nro_dcto') || (rowStr.includes('saldo') && (rowStr.includes('cliente') || rowStr.includes('nit')))) {
+          headerRowIndex = i;
+          break;
+        }
+      }
+      return XLSX.utils.sheet_to_json(sheet, { range: headerRowIndex, defval: '' });
     }
 
     document.getElementById('xls-file-input').addEventListener('change', async (e) => {
@@ -1730,7 +1774,7 @@
         const buffer = await file.arrayBuffer();
         const workbook = XLSX.read(buffer, { type: 'array' });
         const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-        const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+        const jsonRows = extractRowsFromSheet(firstSheet);
 
         const normalized = normalizeRows(jsonRows);
         if (normalized.length === 0) {
