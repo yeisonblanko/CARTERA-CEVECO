@@ -397,6 +397,18 @@
             </div>
 
           </div>
+
+          <!-- Banner Activo de Auditoría de Gestor -->
+          <div id="audit-gestor-banner" class="hidden mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex items-center gap-2 rounded-full bg-[#004189]/10 border border-[#004189]/25 px-3.5 py-1 text-xs font-extrabold text-[#001E55]">
+              <span class="w-2 h-2 rounded-full bg-[#E42108] animate-pulse"></span>
+              <span id="audit-gestor-banner-text">Auditando cartera de: —</span>
+            </div>
+            <button type="button" onclick="clearAuditedGestor()"
+              class="inline-flex items-center gap-1 rounded-full bg-red-50 hover:bg-red-100 text-[#E42108] px-3 py-1 text-[11px] font-extrabold transition cursor-pointer">
+              ✕ Salir de auditoría
+            </button>
+          </div>
         </div>
       </section>
 
@@ -1305,6 +1317,7 @@
     let selectedTaskScopeCode = '';
     let selectedItemKeys = new Set();
     let activeDeepFocus = 'total';
+    let auditedGestorId = null;
 
     let currentTab = 'dashboard';
     let tableGroupMode = 'items';
@@ -2019,14 +2032,19 @@
       if (!g) return;
       const gTasks = securityState.tasks.filter(t => t.gestorId === gestorId);
       resetAllFilters();
-      if (gTasks.length === 1) {
-        openTaskPortfolio(gTasks[0].id);
-        showToast(`Auditoría: ${g.name}`, `Mostrando cartera asignada (${gTasks[0].scopeLabel || gTasks[0].scopeValue})`, 'info');
-      } else {
-        switchTab('items');
-        applyFilters();
-        showToast(`Auditoría: ${g.name}`, `${gTasks.length} asignaciones activas en seguimiento.`, 'info');
-      }
+      auditedGestorId = gestorId;
+      switchTab('items');
+      applyFilters();
+      showToast(
+        `Auditoría: ${g.name}`,
+        `Mostrando únicamente las ${filteredItems.length.toLocaleString('es-CO')} obligaciones de sus ${gTasks.length} asignaciones.`,
+        'info'
+      );
+    };
+
+    window.clearAuditedGestor = function () {
+      auditedGestorId = null;
+      applyFilters();
     };
 
     function renderGestoresMetrics() {
@@ -2600,6 +2618,7 @@
     });
 
     window.resetAllFilters = function () {
+      auditedGestorId = null;
       document.getElementById('filter-cost-center').value = 'ALL';
       document.getElementById('filter-seller').value = 'ALL';
       selectedClientCode = 'ALL';
@@ -2668,10 +2687,17 @@
         ? securityState.tasks.filter(t => t.gestorId === currentSession.userId)
         : [];
 
+      const auditedTasks = auditedGestorId
+        ? securityState.tasks.filter(t => t.gestorId === auditedGestorId)
+        : [];
+
       const effectiveAll = rawItems.map(getEffectiveItem);
 
       filteredItems = effectiveAll.filter(item => {
         if (gestorTasks.length > 0 && !gestorTasks.some(t => itemMatchesTaskScope(item, t))) return false;
+        if (auditedGestorId) {
+          if (auditedTasks.length === 0 || !auditedTasks.some(t => itemMatchesTaskScope(item, t))) return false;
+        }
         if (cc !== 'ALL' && item.nom_cc !== cc) return false;
         if (seller !== 'ALL' && item.nom_ven !== seller) return false;
         if (selectedClientCode !== 'ALL') {
@@ -2696,6 +2722,19 @@
         }
         return true;
       });
+
+      const auditBanner = document.getElementById('audit-gestor-banner');
+      const auditBannerText = document.getElementById('audit-gestor-banner-text');
+      if (auditBanner && auditBannerText) {
+        if (auditedGestorId) {
+          const auditedUser = securityState.users.find(u => u.id === auditedGestorId);
+          const gName = auditedUser ? auditedUser.name : 'Gestor';
+          auditBannerText.textContent = `Auditando cartera de: ${gName} (${filteredItems.length.toLocaleString('es-CO')} obligaciones en ${auditedTasks.length} asignaciones)`;
+          auditBanner.classList.remove('hidden');
+        } else {
+          auditBanner.classList.add('hidden');
+        }
+      }
 
       currentPage = 1;
       document.getElementById('tab-items-badge').textContent = filteredItems.length.toLocaleString('es-CO');
@@ -3414,7 +3453,14 @@
       document.getElementById('drawer-seller').textContent = eff.nom_ven;
       document.getElementById('drawer-cc').textContent = eff.nom_cc;
       document.getElementById('drawer-dates').textContent = `${eff.f_emision || '—'} → ${eff.f_vencim || '—'}`;
-      document.getElementById('drawer-days').textContent = `${eff.nro_dias} días`;
+      const drawerDaysEl = document.getElementById('drawer-days');
+      if (eff.nro_dias > 0) {
+        drawerDaysEl.textContent = `${eff.nro_dias} días`;
+        drawerDaysEl.className = 'font-extrabold text-[#E42108]';
+      } else {
+        drawerDaysEl.textContent = `${eff.nro_dias} días (Al día)`;
+        drawerDaysEl.className = 'font-extrabold text-emerald-600';
+      }
 
       document.getElementById('drawer-status-select').value = eff.status;
       document.getElementById('drawer-payment-input').value = '';
