@@ -730,7 +730,7 @@
 <body>
 
   <!-- =========================================================
-       0. PANTALLA DE INICIO DE SESIÓN INTEGRADA (3 ROLES + ACCESO DIRECTO)
+       0. PANTALLA DE INICIO DE SESIÓN INTEGRADA (3 ROLES)
   ========================================================= -->
   <section id="login-gate-screen" class="ceveco-gradient">
     <div class="login-pattern"></div>
@@ -748,7 +748,7 @@
             Control Estratégico de Cartera <span style="text-decoration: underline; text-decoration-color: #E42108; text-decoration-thickness: 4px; text-underline-offset: 4px;">CEVECO</span>
           </h1>
           <p style="font-size: 12px; color: #DBEAFE; margin-top: 12px; line-height: 1.55;">
-            Sincronización en vivo con Firebase, conservación inmutable de abonos y gestiones al actualizar archivos <strong>.XLS / .XLSX</strong>, asignación de tareas, análisis profundo e informe histórico de 5 años.
+            Conservación inmutable de abonos y gestiones al actualizar archivos <strong>.XLS / .XLSX</strong>, asignación de tareas, análisis profundo e informe histórico de 5 años.
           </p>
         </div>
 
@@ -793,10 +793,7 @@
           <div>
             <div class="flex items-center justify-between" style="margin-bottom: 4px;">
               <label class="form-label" style="margin-bottom: 0;">Contraseña</label>
-              <button type="button" onclick="openPasswordResetModal()"
-                style="background:none; border:none; font-size:11px; font-weight:700; color:#E42108; cursor:pointer;">
-                ¿Restablecer contraseña?
-              </button>
+              <span style="font-size:10px; font-weight:700; color:#7D8CA8;">Gestionada exclusivamente por Propietario</span>
             </div>
             <input id="gate-password" type="password" required
               placeholder="Ingresa tu contraseña"
@@ -806,14 +803,15 @@
           <div id="gate-error-box" class="hidden" style="border-radius:14px; background:#FEF2F2; border:1px solid #FECACA; padding:10px 14px; font-size:12px; font-weight:700; color:#E42108;"></div>
 
           <div class="flex flex-wrap gap-2" style="padding-top: 4px;">
-            <button type="submit" class="btn btn-primary" style="flex: 1; padding: 11px 18px;">
+            <button type="submit" class="btn btn-primary w-full" style="padding: 11px 18px;">
               Ingresar al Sistema →
-            </button>
-            <button type="button" onclick="enterAsPublicViewer()" class="btn btn-outline" style="padding: 11px 18px;">
-              Solo Consulta
             </button>
           </div>
         </form>
+
+        <p style="margin-top: 18px; text-align: center; font-size: 11px; color: #7D8CA8; font-weight: 600;">
+          Desarrollado por Yeison Alejandro Blanco · 2027
+        </p>
       </div>
     </div>
   </section>
@@ -853,7 +851,7 @@
             <button onclick="openAuthModal()" id="btn-role-session" class="btn btn-outline">
               <span style="width:8px; height:8px; border-radius:99px; background:#10B981;"></span>
               <span id="role-session-label">Iniciar Sesión</span>
-              <span id="role-session-pill" class="badge badge-navy" style="font-size:9px;">INVITADO</span>
+              <span id="role-session-pill" class="badge badge-navy" style="font-size:9px;">USUARIO</span>
             </button>
 
             <!-- Logout Button -->
@@ -914,7 +912,7 @@
             <span id="tab-tasks-badge" class="badge badge-red" style="padding:1px 7px;">0</span>
           </button>
 
-          <button onclick="switchTab('users')" data-tab="users" id="tab-btn-users" class="tab-btn">
+          <button onclick="switchTab('users')" data-tab="users" id="tab-btn-users" class="tab-btn hidden">
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
             </svg>
@@ -1537,58 +1535,75 @@
       </section>
 
       <!-- =========================================================
-           VIEW 4: GESTIÓN DE USUARIOS Y RESTABLECIMIENTO DE CLAVES
+           VIEW 4: GESTIÓN DE USUARIOS Y RESTABLECIMIENTO DE CLAVES (SOLO PROPIETARIO)
       ========================================================= -->
       <section id="view-users" class="hidden space-y-5 fade-up">
         <div class="grid-12">
-          <div class="col-span-5 card space-y-4">
-            <div class="flex items-center justify-between">
-              <div>
-                <h3 style="font-size: 16px; font-weight: 900; color: #001E55;">Crear Nuevo Usuario del Equipo</h3>
-                <p style="font-size: 12px; color: #7D8CA8;">Registra Propietario, Jefe de Cartera o Gestor de Cobranza</p>
+          <div class="col-span-5 space-y-5">
+            <div class="card space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 style="font-size: 16px; font-weight: 900; color: #001E55;">Crear Nuevo Usuario del Equipo</h3>
+                  <p style="font-size: 12px; color: #7D8CA8;">Registra Jefe de Cartera o Gestor de Cobranza</p>
+                </div>
+                <span class="badge badge-red">Solo Propietario</span>
               </div>
-              <span class="badge badge-red">Admin</span>
+
+              <form id="create-user-form" onsubmit="handleCreateUserSubmit(event)" class="space-y-3">
+                <div>
+                  <label class="form-label-caps">Nombre Completo</label>
+                  <input id="new-user-name" type="text" required placeholder="Ej. VIVIAN CASTILLO" class="input-box" />
+                </div>
+
+                <div class="grid-2">
+                  <div>
+                    <label class="form-label-caps">Rol en Cartera</label>
+                    <select id="new-user-role" class="select-box">
+                      <option value="gestor">Gestor de Cartera (Cobros)</option>
+                      <option value="jefe">Jefe de Cartera (Asignar)</option>
+                      <option value="owner">Propietario (Control Total)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label-caps">Usuario Acceso</label>
+                    <input id="new-user-login" type="text" required placeholder="Ej. vivian" class="input-box" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="form-label-caps">Contraseña Inicial</label>
+                  <input id="new-user-pass" type="text" required placeholder="Clave de ingreso" class="input-box" />
+                </div>
+
+                <div id="create-user-feedback" class="hidden" style="border-radius:14px; padding:10px 14px; font-size:12px; font-weight:700;"></div>
+
+                <button type="submit" class="btn btn-primary w-full" style="padding: 11px;">
+                  + Registrar Usuario y Sincronizar en Nube
+                </button>
+              </form>
             </div>
 
-            <form id="create-user-form" onsubmit="handleCreateUserSubmit(event)" class="space-y-3">
-              <div>
-                <label class="form-label-caps">Nombre Completo</label>
-                <input id="new-user-name" type="text" required placeholder="Ej. VIVIAN CASTILLO" class="input-box" />
-              </div>
-
-              <div class="grid-2">
+            <!-- Tarjeta exclusiva para que el Propietario cambie su propia contraseña -->
+            <div class="card space-y-3">
+              <div class="flex items-center justify-between">
                 <div>
-                  <label class="form-label-caps">Rol en Cartera</label>
-                  <select id="new-user-role" class="select-box">
-                    <option value="gestor">Gestor de Cartera (Cobros)</option>
-                    <option value="jefe">Jefe de Cartera (Asignar)</option>
-                    <option value="owner">Propietario (Control Total)</option>
-                  </select>
+                  <h3 style="font-size: 15px; font-weight: 900; color: #001E55;">Contraseña del Propietario</h3>
+                  <p style="font-size: 11px; color: #7D8CA8;">Actualiza la clave maestra de acceso (usuario: propietario)</p>
                 </div>
-                <div>
-                  <label class="form-label-caps">Usuario Acceso</label>
-                  <input id="new-user-login" type="text" required placeholder="Ej. vivian" class="input-box" />
-                </div>
+                <span class="badge badge-navy">Propietario</span>
               </div>
-
-              <div>
-                <label class="form-label-caps">Contraseña Inicial</label>
-                <input id="new-user-pass" type="text" required placeholder="Clave de ingreso" class="input-box" />
-              </div>
-
-              <div id="create-user-feedback" class="hidden" style="border-radius:14px; padding:10px 14px; font-size:12px; font-weight:700;"></div>
-
-              <button type="submit" class="btn btn-primary w-full" style="padding: 11px;">
-                + Registrar Usuario y Sincronizar en Nube
-              </button>
-            </form>
+              <form onsubmit="handleOwnerSelfPassChange(event)" class="flex items-center gap-2">
+                <input id="owner-self-new-pass" type="text" required minlength="3" placeholder="Nueva clave Propietario" class="input-box" />
+                <button type="submit" class="btn btn-emerald">Actualizar</button>
+              </form>
+            </div>
           </div>
 
           <div class="col-span-7 card space-y-4">
             <div class="flex items-center justify-between">
               <div>
                 <h3 style="font-size: 16px; font-weight: 900; color: #001E55;">Usuarios Activos & Control de Contraseñas</h3>
-                <p style="font-size: 12px; color: #7D8CA8;">Restablece contraseñas o revoca accesos en tiempo real</p>
+                <p style="font-size: 12px; color: #7D8CA8;">Exclusivo del Propietario: restablece contraseñas o revoca accesos en tiempo real</p>
               </div>
               <span id="team-users-count-badge" class="badge badge-soft-blue" style="font-size: 12px; padding: 4px 12px;">0 usuarios</span>
             </div>
@@ -1851,6 +1866,12 @@
       </section>
 
     </main>
+
+    <footer style="border-top: 1px solid var(--border-light); background: rgba(255, 255, 255, 0.85); padding: 14px 20px; text-align: center;">
+      <p style="font-size: 11px; color: #7D8CA8; font-weight: 600;">
+        Desarrollado por Yeison Alejandro Blanco · 2027
+      </p>
+    </footer>
   </div>
 
   <!-- =========================================================
@@ -1976,36 +1997,6 @@
       </button>
     </div>
   </aside>
-
-  <!-- =========================================================
-       MODAL DE RESTABLECIMIENTO DE CONTRASEÑA
-  ========================================================= -->
-  <div id="password-reset-modal" class="hidden modal-backdrop">
-    <div class="modal-card space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 style="font-size: 16px; font-weight: 900; color: #001E55;">Restablecer Contraseña</h3>
-          <p style="font-size: 12px; color: #7D8CA8;">Actualiza la contraseña de un usuario del equipo o del Propietario</p>
-        </div>
-        <button onclick="closePasswordResetModal()" style="border:none; background:none; font-size:16px; color:#64748B; cursor:pointer;">✕</button>
-      </div>
-
-      <form onsubmit="handlePasswordResetSubmit(event)" class="space-y-3">
-        <div>
-          <label class="form-label">Usuario (ej. propietario, jefe, gestor1)</label>
-          <input id="reset-modal-username" type="text" required placeholder="Usuario de acceso" class="input-box" />
-        </div>
-        <div>
-          <label class="form-label">Nueva Contraseña</label>
-          <input id="reset-modal-newpass" type="text" required minlength="3" placeholder="Nueva clave" class="input-box" />
-        </div>
-        <div id="reset-modal-feedback" class="hidden" style="border-radius:14px; padding:10px 12px; font-size:12px; font-weight:700;"></div>
-        <button type="submit" class="btn btn-primary w-full" style="padding: 11px;">
-          Actualizar & Sincronizar Clave
-        </button>
-      </form>
-    </div>
-  </div>
 
   <!-- =========================================================
        FIREBASE CLOUD SYNC MODAL
@@ -2202,7 +2193,7 @@
     }
 
     // =========================================================
-    // PANTALLA DE LOGIN, ROLES Y GESTIÓN DE USUARIOS
+    // PANTALLA DE LOGIN, ROLES Y GESTIÓN DE USUARIOS (SOLO PROPIETARIO)
     // =========================================================
     function renderQuickProfilesGrid() {
       const grid = document.getElementById('quick-profiles-grid');
@@ -2289,7 +2280,7 @@
       });
 
       if (!found) {
-        err.textContent = 'Usuario o contraseña incorrectos. Verifica tus datos o usa "¿Restablecer contraseña?".';
+        err.textContent = 'Usuario o contraseña incorrectos. Solicita el restablecimiento al Propietario.';
         err.classList.remove('hidden');
         return;
       }
@@ -2297,11 +2288,11 @@
       completeLogin({ role: found.role, userId: found.id, name: found.name });
     };
 
-    window.enterAsPublicViewer = function () {
-      completeLogin({ role: 'guest', userId: 'guest', name: 'Consulta Pública' });
-    };
-
     function completeLogin(sessionObj) {
+      if (!sessionObj || !['owner', 'jefe', 'gestor'].includes(sessionObj.role)) {
+        logoutSession();
+        return;
+      }
       currentSession = sessionObj;
       localStorage.setItem('ceveco_session_v1', JSON.stringify(currentSession));
       document.getElementById('login-gate-screen').classList.add('hidden');
@@ -2337,16 +2328,21 @@
       const isOwner = currentSession.role === 'owner';
       const isJefe = currentSession.role === 'jefe';
 
-      const pillLabels = { owner: 'PROPIETARIO', jefe: 'JEFE CARTERA', gestor: 'GESTOR', guest: 'CONSULTA' };
+      const pillLabels = { owner: 'PROPIETARIO', jefe: 'JEFE CARTERA', gestor: 'GESTOR' };
       roleLabel.textContent = currentSession.name;
       rolePill.textContent = pillLabels[currentSession.role] || 'USUARIO';
 
       uploadLabel.classList.toggle('hidden', !(isOwner || isJefe));
       emptyUploadBtn.classList.toggle('hidden', !(isOwner || isJefe));
       clearBtn.classList.toggle('hidden', !isOwner);
-      if (usersTabBtn) usersTabBtn.classList.toggle('hidden', !isOwner && !isJefe);
+      // Usuarios y contraseñas visible ÚNICAMENTE para el Propietario
+      if (usersTabBtn) usersTabBtn.classList.toggle('hidden', !isOwner);
       if (assignCard) assignCard.classList.toggle('hidden', !(isOwner || isJefe));
       if (bulkBar) bulkBar.classList.toggle('hidden', !(isOwner || isJefe));
+
+      if (!isOwner && currentTab === 'users') {
+        currentTab = 'dashboard';
+      }
     }
 
     window.openAuthModal = function () { logoutSession(); };
@@ -2361,56 +2357,22 @@
       renderQuickProfilesGrid();
     };
 
-    window.openPasswordResetModal = function () {
-      document.getElementById('reset-modal-username').value = document.getElementById('gate-username').value.trim();
-      document.getElementById('reset-modal-newpass').value = '';
-      document.getElementById('reset-modal-feedback').classList.add('hidden');
-      document.getElementById('password-reset-modal').classList.remove('hidden');
-    };
-
-    window.closePasswordResetModal = function () {
-      document.getElementById('password-reset-modal').classList.add('hidden');
-    };
-
-    window.handlePasswordResetSubmit = async function (e) {
+    window.handleOwnerSelfPassChange = async function (e) {
       e.preventDefault();
-      const uname = document.getElementById('reset-modal-username').value.trim().toLowerCase();
-      const newPass = document.getElementById('reset-modal-newpass').value.trim();
-      const fb = document.getElementById('reset-modal-feedback');
-
-      if (uname === 'propietario' || uname === 'owner') {
-        securityState.ownerPin = newPass;
-        await persistSecurityState();
-        document.getElementById('gate-username').value = 'propietario';
-        document.getElementById('gate-password').value = newPass;
-        fb.textContent = 'Contraseña de Propietario actualizada y sincronizada en la nube.';
-        fb.style.background = '#ECFDF5';
-        fb.style.color = '#065F46';
-        fb.style.border = '1px solid #A7F3D0';
-        fb.classList.remove('hidden');
+      if (!currentSession || currentSession.role !== 'owner') {
+        showToast('Acceso Denegado', 'Solo el Propietario puede modificar contraseñas.', 'error');
         return;
       }
-
-      const idx = securityState.users.findIndex(u => String(u.login || '').toLowerCase() === uname);
-      if (idx === -1) {
-        fb.textContent = `No se encontró el usuario "${uname}".`;
-        fb.style.background = '#FEF2F2';
-        fb.style.color = '#E42108';
-        fb.style.border = '1px solid #FECACA';
-        fb.classList.remove('hidden');
+      const inp = document.getElementById('owner-self-new-pass');
+      const newPass = inp ? inp.value.trim() : '';
+      if (!newPass || newPass.length < 3) {
+        showToast('Clave inválida', 'Ingresa al menos 3 caracteres.', 'error');
         return;
       }
-
-      securityState.users[idx].pass = newPass;
+      securityState.ownerPin = newPass;
+      if (inp) inp.value = '';
       await persistSecurityState();
-      renderTasksBoard();
-      document.getElementById('gate-username').value = securityState.users[idx].login;
-      document.getElementById('gate-password').value = newPass;
-      fb.textContent = `Contraseña actualizada para ${securityState.users[idx].name}.`;
-      fb.style.background = '#ECFDF5';
-      fb.style.color = '#065F46';
-      fb.style.border = '1px solid #A7F3D0';
-      fb.classList.remove('hidden');
+      showToast('Contraseña Actualizada', 'La contraseña del Propietario fue actualizada y sincronizada.', 'success');
     };
 
     async function persistSecurityState() {
@@ -2438,6 +2400,10 @@
     };
 
     window.createTeamUser = async function () {
+      if (!currentSession || currentSession.role !== 'owner') {
+        showToast('Acceso Denegado', 'Solo el Propietario puede crear usuarios y asignar contraseñas.', 'error');
+        return;
+      }
       try {
         if (!securityState || !Array.isArray(securityState.users)) {
           securityState = JSON.parse(JSON.stringify(DEFAULT_SECURITY_STATE));
@@ -2488,7 +2454,10 @@
     };
 
     window.deleteTeamUser = async function (userId) {
-      if (!currentSession || (currentSession.role !== 'owner' && currentSession.role !== 'jefe')) return;
+      if (!currentSession || currentSession.role !== 'owner') {
+        showToast('Acceso Denegado', 'Solo el Propietario puede eliminar usuarios.', 'error');
+        return;
+      }
       securityState.users = securityState.users.filter(u => u.id !== userId);
       await persistSecurityState();
       renderTasksBoard();
@@ -2497,13 +2466,19 @@
     };
 
     window.promptResetUserPass = function (userId) {
-      if (!currentSession || (currentSession.role !== 'owner' && currentSession.role !== 'jefe')) return;
+      if (!currentSession || currentSession.role !== 'owner') {
+        showToast('Acceso Denegado', 'Solo el Propietario puede modificar contraseñas.', 'error');
+        return;
+      }
       const box = document.getElementById(`reset-pass-box-${userId}`);
       if (box) box.classList.toggle('hidden');
     };
 
     window.saveResetUserPass = async function (userId) {
-      if (!currentSession || (currentSession.role !== 'owner' && currentSession.role !== 'jefe')) return;
+      if (!currentSession || currentSession.role !== 'owner') {
+        showToast('Acceso Denegado', 'Solo el Propietario puede modificar contraseñas.', 'error');
+        return;
+      }
       const input = document.getElementById(`reset-pass-input-${userId}`);
       const newPass = input ? input.value.trim() : '';
       if (!newPass || newPass.length < 3) {
@@ -2928,26 +2903,32 @@
       if (gestorSelect) gestorSelect.innerHTML = gestorOptionsHtml;
       if (bulkGestorSelect) bulkGestorSelect.innerHTML = gestorOptionsHtml;
 
+      const isOwner = currentSession && currentSession.role === 'owner';
+
       if (usersBox) {
-        const roleLabels = { owner: 'Propietario', jefe: 'Jefe Cartera', gestor: 'Gestor' };
-        usersBox.innerHTML = securityState.users.map(u => `
-          <div style="border-radius:16px; background:var(--bg-subtle); border:1px solid var(--border-light); padding:12px 16px; font-size:12px;" class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <p style="font-weight:800; color:#001E55;">${escapeHtml(u.name)} <span class="badge badge-soft-blue" style="margin-left:4px;">${roleLabels[u.role] || u.role}</span></p>
-                <p style="font-size:11px; color:#7D8CA8; margin-top:2px; font-family:monospace;">Usuario: <strong>${escapeHtml(u.login)}</strong> · Clave: <strong>${escapeHtml(u.pass)}</strong></p>
+        if (!isOwner) {
+          usersBox.innerHTML = `<div style="border-radius:16px; background:#FEF2F2; border:1px solid #FECACA; padding:20px; text-align:center; font-size:12px; font-weight:700; color:#E42108;">Acceso exclusivo del Propietario para administrar usuarios y contraseñas.</div>`;
+        } else {
+          const roleLabels = { owner: 'Propietario', jefe: 'Jefe Cartera', gestor: 'Gestor' };
+          usersBox.innerHTML = securityState.users.map(u => `
+            <div style="border-radius:16px; background:var(--bg-subtle); border:1px solid var(--border-light); padding:12px 16px; font-size:12px;" class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p style="font-weight:800; color:#001E55;">${escapeHtml(u.name)} <span class="badge badge-soft-blue" style="margin-left:4px;">${roleLabels[u.role] || u.role}</span></p>
+                  <p style="font-size:11px; color:#7D8CA8; margin-top:2px; font-family:monospace;">Usuario: <strong>${escapeHtml(u.login)}</strong> · Clave: <strong>${escapeHtml(u.pass)}</strong></p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="promptResetUserPass('${u.id}')" class="btn btn-soft-blue btn-sm">Restablecer Clave</button>
+                  <button onclick="deleteTeamUser('${u.id}')" style="border:none; background:none; color:#94A3B8; cursor:pointer; font-size:14px;" title="Eliminar usuario">✕</button>
+                </div>
               </div>
-              <div class="flex items-center gap-2">
-                <button onclick="promptResetUserPass('${u.id}')" class="btn btn-soft-blue btn-sm">Restablecer Clave</button>
-                <button onclick="deleteTeamUser('${u.id}')" style="border:none; background:none; color:#94A3B8; cursor:pointer; font-size:14px;" title="Eliminar usuario">✕</button>
+              <div id="reset-pass-box-${u.id}" class="hidden flex items-center gap-2" style="padding-top:8px; border-top:1px solid var(--border-light);">
+                <input id="reset-pass-input-${u.id}" type="text" placeholder="Nueva contraseña para ${escapeHtml(u.login)}" class="input-box" />
+                <button onclick="saveResetUserPass('${u.id}')" class="btn btn-emerald btn-sm">Guardar</button>
               </div>
             </div>
-            <div id="reset-pass-box-${u.id}" class="hidden flex items-center gap-2" style="padding-top:8px; border-top:1px solid var(--border-light);">
-              <input id="reset-pass-input-${u.id}" type="text" placeholder="Nueva contraseña para ${escapeHtml(u.login)}" class="input-box" />
-              <button onclick="saveResetUserPass('${u.id}')" class="btn btn-emerald btn-sm">Guardar</button>
-            </div>
-          </div>
-        `).join('');
+          `).join('');
+        }
       }
 
       const visibleTasks = currentSession && currentSession.role === 'gestor'
@@ -3407,6 +3388,9 @@
     };
 
     window.switchTab = function (tabName) {
+      if (tabName === 'users' && (!currentSession || currentSession.role !== 'owner')) {
+        tabName = 'dashboard';
+      }
       currentTab = tabName;
       ['dashboard', 'items', 'tasks', 'users', 'sellers', 'fiveyears', 'exports'].forEach(t => {
         const view = document.getElementById(`view-${t}`);
@@ -4214,7 +4198,7 @@
       const tpl = document.getElementById('drawer-msg-template').value;
       const docLabel = `${eff.pre_dcto ? eff.pre_dcto + '-' : ''}${eff.nro_dcto}`;
       const saldoStr = formatCOP(eff.netSaldo);
-      const senderName = currentSession && currentSession.role !== 'guest' ? currentSession.name : 'Departamento de Cartera CEVECO';
+      const senderName = currentSession ? currentSession.name : 'Departamento de Cartera CEVECO';
 
       let msg = '';
       if (tpl === 'recordatorio') {
@@ -4237,7 +4221,7 @@
         date: new Date().toLocaleString('es-CO'),
         isoDate: new Date().toISOString().slice(0, 10),
         by: currentSession ? currentSession.name : 'Equipo CEVECO',
-        byUserId: currentSession ? currentSession.userId : 'guest',
+        byUserId: currentSession ? currentSession.userId : 'owner',
         paidDelta: 0,
         text: `Mensaje enviado vía ${channelLabel} (${targetInfo}) · Estado: ${nextStatus}`
       });
@@ -4246,7 +4230,7 @@
         ...prev,
         status: nextStatus,
         lastManagedBy: currentSession ? currentSession.name : 'Equipo CEVECO',
-        lastManagedById: currentSession ? currentSession.userId : 'guest',
+        lastManagedById: currentSession ? currentSession.userId : 'owner',
         notes,
         updatedAt: Date.now()
       };
@@ -4425,15 +4409,20 @@
         filename = 'CEVECO_Resumen_Asesores.xlsx';
         const sMap = new Map();
         filteredItems.forEach(it => {
-          if (!sMap.has(it.nom_ven)) sMap.set(it.nom_ven, { Asesor: it.nom_ven, Vigente: 0, Mora_1_120: 0, Mora_Mas_120: 0, Saldo_Total: 0, Abonos_App: 0 });
+          if (!sMap.has(it.nom_ven)) sMap.set(it.nom_ven, { Asesor: it.nom_ven, Vigente: 0, Mora_1_120: 0, Mora_Mas120: 0, Abonos_App: 0, Saldo_Total: 0 });
           const s = sMap.get(it.nom_ven);
           s.Vigente += it.eff_sin_vencer;
           s.Mora_1_120 += (it.eff_d30 + it.eff_d60 + it.eff_d90 + it.eff_d120);
-          s.Mora_Mas_120 += it.eff_mas120;
-          s.Saldo_Total += it.netSaldo;
+          s.Mora_Mas120 += it.eff_mas120;
           s.Abonos_App += it.paidAmount;
+          s.Saldo_Total += it.netSaldo;
         });
-        rows = Array.from(sMap.values());
+        rows = Array.from(sMap.values()).sort((a, b) => b.Saldo_Total - a.Saldo_Total);
+      }
+
+      if (rows.length === 0) {
+        showToast('Sin registros', 'No hay registros que cumplan el criterio del corte.', 'info');
+        return;
       }
 
       const ws = XLSX.utils.json_to_sheet(rows);
@@ -4447,18 +4436,22 @@
     // INFORME INTERACTIVO COMPORTAMIENTO ÚLTIMOS 5 AÑOS
     // =========================================================
     function extractItemYear(item) {
-      const candidateDates = [item.f_emision, item.f_vencim];
-      for (const rawD of candidateDates) {
-        if (!rawD) continue;
-        const m = String(rawD).match(/((?:19|20)\d{2})/);
+      const candidates = [item.f_emision, item.f_vencim];
+      for (const dStr of candidates) {
+        if (!dStr) continue;
+        const m = String(dStr).match(/\b(20\d{2}|19\d{2})\b/);
         if (m) {
-          const yr = parseInt(m[1], 10);
-          if (yr >= 2000 && yr <= 2100) return yr;
+          const y = parseInt(m[1], 10);
+          if (y >= 2000 && y <= 2100) return y;
         }
       }
-      const approxDays = Math.max(0, Number(item.nro_dias) || 0);
-      const refDate = new Date(Date.now() - approxDays * 86400000);
-      return refDate.getFullYear();
+      return new Date().getFullYear();
+    }
+
+    function getLastFiveYearsList() {
+      const yearsFound = rawItems.map(extractItemYear).filter(y => y >= 2000 && y <= 2100);
+      const maxYear = yearsFound.length > 0 ? Math.max(...yearsFound) : new Date().getFullYear();
+      return [maxYear - 4, maxYear - 3, maxYear - 2, maxYear - 1, maxYear];
     }
 
     async function recordPortfolioSnapshot(sourceFileName) {
@@ -4477,14 +4470,15 @@
       });
 
       const now = new Date();
-      const isoDate = now.toISOString().slice(0, 10);
-      const label = `${now.toLocaleDateString('es-CO')} · ${sourceFileName || 'Corte .XLS'}`;
+      const periodKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const label = `${now.toLocaleDateString('es-CO', { month: 'short', year: 'numeric' }).toUpperCase()}`;
+
       const snap = {
-        id: 'snap_' + Date.now(),
-        isoDate,
-        year: now.getFullYear(),
+        periodKey,
         label,
-        fileName: sourceFileName || 'Cartera .XLS',
+        year: now.getFullYear(),
+        fileName: sourceFileName || fileMetadata.name || 'Cartera .XLS',
+        updatedAt: now.toLocaleString('es-CO'),
         docs: effectiveAll.length,
         clients: clients.size,
         total,
@@ -4494,148 +4488,34 @@
         critica
       };
 
-      const existingIdx = portfolioSnapshots.findIndex(s => s.isoDate === isoDate && s.fileName === snap.fileName);
-      if (existingIdx >= 0) portfolioSnapshots[existingIdx] = snap;
+      const idx = portfolioSnapshots.findIndex(s => s.periodKey === periodKey);
+      if (idx >= 0) portfolioSnapshots[idx] = snap;
       else portfolioSnapshots.push(snap);
 
-      if (portfolioSnapshots.length > 25) {
-        portfolioSnapshots = portfolioSnapshots.slice(-25);
-      }
+      portfolioSnapshots.sort((a, b) => a.periodKey.localeCompare(b.periodKey));
+      if (portfolioSnapshots.length > 60) portfolioSnapshots = portfolioSnapshots.slice(-60);
       await idbSet('portfolio_snapshots', portfolioSnapshots);
-    }
-
-    function computeFiveYearsSeries() {
-      const itemsWithoutYearFilter = getBaseItemsWithoutYearFilter();
-      if (fiveYearsMode === 'snapshots' && portfolioSnapshots.length > 0) {
-        const recentSnaps = portfolioSnapshots.slice(-5);
-        return {
-          series: recentSnaps.map(s => ({
-            key: s.id,
-            label: s.label.length > 26 ? s.label.slice(0, 25) + '…' : s.label,
-            fullLabel: s.label,
-            yearNum: s.year,
-            docs: s.docs,
-            clients: s.clients,
-            total: s.total,
-            vigente: s.vigente,
-            temprana: s.temprana,
-            media: s.media,
-            critica: s.critica
-          })),
-          rangeText: `${recentSnaps.length} Cortes .XLS`,
-          outsideDocs: 0
-        };
-      }
-
-      const yearMap = new Map();
-      itemsWithoutYearFilter.forEach(it => {
-        const yr = extractItemYear(it);
-        if (!yearMap.has(yr)) {
-          yearMap.set(yr, {
-            yearNum: yr,
-            docs: 0,
-            clientsSet: new Set(),
-            total: 0,
-            vigente: 0,
-            temprana: 0,
-            media: 0,
-            critica: 0
-          });
-        }
-        const b = yearMap.get(yr);
-        b.docs++;
-        b.clientsSet.add(it.codigo_ter || it.nombre_ter);
-        b.total += it.netSaldo;
-        b.vigente += it.eff_sin_vencer;
-        b.temprana += (it.eff_d30 + it.eff_d60);
-        b.media += (it.eff_d90 + it.eff_d120);
-        b.critica += it.eff_mas120;
-      });
-
-      const allYears = Array.from(yearMap.keys()).sort((a, b) => a - b);
-      const maxYear = allYears.length > 0 ? allYears[allYears.length - 1] : new Date().getFullYear();
-      const targetYears = [maxYear - 4, maxYear - 3, maxYear - 2, maxYear - 1, maxYear];
-
-      let outsideDocs = 0;
-      yearMap.forEach((val, yr) => {
-        if (!targetYears.includes(yr)) outsideDocs += val.docs;
-      });
-
-      const series = targetYears.map(yr => {
-        const found = yearMap.get(yr);
-        return {
-          key: String(yr),
-          label: String(yr),
-          fullLabel: `Año ${yr}`,
-          yearNum: yr,
-          docs: found ? found.docs : 0,
-          clients: found ? found.clientsSet.size : 0,
-          total: found ? found.total : 0,
-          vigente: found ? found.vigente : 0,
-          temprana: found ? found.temprana : 0,
-          media: found ? found.media : 0,
-          critica: found ? found.critica : 0
-        };
-      });
-
-      return {
-        series,
-        rangeText: `${targetYears[0]} - ${targetYears[4]}`,
-        outsideDocs
-      };
-    }
-
-    function getBaseItemsWithoutYearFilter() {
-      const cc = document.getElementById('filter-cost-center').value;
-      const seller = document.getElementById('filter-seller').value;
-      const city = document.getElementById('filter-city').value;
-      const account = document.getElementById('filter-account').value;
-      const gestorTasks = currentSession && currentSession.role === 'gestor'
-        ? securityState.tasks.filter(t => t.gestorId === currentSession.userId)
-        : [];
-      const auditedTasks = auditedGestorId
-        ? securityState.tasks.filter(t => t.gestorId === auditedGestorId)
-        : [];
-
-      return rawItems.map(getEffectiveItem).filter(item => {
-        if (gestorTasks.length > 0 && !gestorTasks.some(t => itemMatchesTaskScope(item, t))) return false;
-        if (auditedGestorId) {
-          if (auditedTasks.length === 0 || !auditedTasks.some(t => itemMatchesTaskScope(item, t))) return false;
-        }
-        if (cc !== 'ALL' && item.nom_cc !== cc) return false;
-        if (seller !== 'ALL' && item.nom_ven !== seller) return false;
-        if (selectedClientCode !== 'ALL') {
-          const itemClientKey = item.codigo_ter || item.nitter || item.nombre_ter;
-          if (itemClientKey !== selectedClientCode) return false;
-        }
-        if (city !== 'ALL' && item.ciudad_ter !== city) return false;
-        if (account !== 'ALL' && item.nom_cta !== account) return false;
-        return true;
-      });
     }
 
     window.setFiveYearsFocus = function (focus) {
       fiveYearsFocus = focus;
       const sel = document.getElementById('fiveyears-focus-select');
       if (sel) sel.value = focus;
-
-      ['total', 'vigente', 'temprana', 'critica'].forEach(k => {
-        const card = document.getElementById(`fy-kpi-${k}`);
-        if (card) card.classList.toggle('card-selected-ring', k === focus);
-      });
       renderFiveYearsReport();
     };
 
     window.setFiveYearsMode = function (mode) {
       fiveYearsMode = mode;
+      const sel = document.getElementById('fiveyears-mode-select');
+      if (sel) sel.value = mode;
       renderFiveYearsReport();
     };
 
-    window.filterByCohortYear = function (yr) {
-      selectedYearFilter = Number(yr);
+    window.filterByCohortYear = function (yearVal) {
+      selectedYearFilter = Number(yearVal);
       switchTab('items');
       applyFilters();
-      showToast(`Filtro Año ${yr}`, `Mostrando las obligaciones emitidas/vencidas en ${yr}.`, 'info');
+      showToast(`Cosecha Año ${selectedYearFilter}`, `Mostrando ${filteredItems.length.toLocaleString('es-CO')} obligaciones emitidas en ${selectedYearFilter}.`, 'info');
     };
 
     window.clearYearFilter = function () {
@@ -4643,155 +4523,241 @@
       applyFilters();
     };
 
-    function calcQuinquennialVariation(series, field) {
-      const nonZero = series.filter(r => r[field] > 0);
-      if (nonZero.length < 2) return null;
-      const first = nonZero[0][field];
-      const last = nonZero[nonZero.length - 1][field];
-      if (!first) return null;
-      return ((last - first) / first) * 100;
-    }
-
-    function renderFiveYearsReport() {
-      const viewEl = document.getElementById('view-fiveyears');
-      if (!viewEl) return;
-
-      const { series, rangeText, outsideDocs } = computeFiveYearsSeries();
-      const rangeBadge = document.getElementById('fiveyears-range-badge');
-      const tabBadge = document.getElementById('tab-fiveyears-badge');
-      const syncBadge = document.getElementById('fiveyears-sync-badge');
-      if (rangeBadge) rangeBadge.textContent = rangeText;
-      if (tabBadge) tabBadge.textContent = rangeText;
-      if (syncBadge) {
-        syncBadge.textContent = fileMetadata.name
-          ? `Sincronizado: ${fileMetadata.name}`
-          : 'Actualizado con último .XLS';
+    function computeFiveYearsRows() {
+      if (fiveYearsMode === 'snapshots') {
+        const snaps = portfolioSnapshots.length > 0 ? portfolioSnapshots.slice(-12) : [];
+        return {
+          rows: snaps.map(s => ({
+            key: s.periodKey,
+            yearNum: s.year,
+            label: `${s.label}`,
+            subLabel: s.fileName,
+            docs: s.docs,
+            clients: s.clients,
+            total: s.total,
+            vigente: s.vigente,
+            temprana: s.temprana,
+            media: s.media,
+            critica: s.critica,
+            isSnapshot: true
+          })),
+          outsideCount: 0,
+          outsideSaldo: 0,
+          rangeText: snaps.length ? `${snaps[0].label} → ${snaps[snaps.length - 1].label}` : 'Cortes Cargados'
+        };
       }
 
-      const outsideEl = document.getElementById('fy-outside-range-note');
-      if (outsideEl) {
-        if (outsideDocs > 0 && fiveYearsMode === 'cohort') {
-          outsideEl.textContent = `${outsideDocs.toLocaleString('es-CO')} ítems anteriores a ${series[0].yearNum}`;
-          outsideEl.classList.remove('hidden');
+      const years = getLastFiveYearsList();
+      const map = new Map();
+      years.forEach(y => {
+        map.set(y, {
+          key: String(y),
+          yearNum: y,
+          label: `Año ${y}`,
+          subLabel: `Cosecha ${y}`,
+          docs: 0,
+          clientsSet: new Set(),
+          total: 0,
+          vigente: 0,
+          temprana: 0,
+          media: 0,
+          critica: 0,
+          isSnapshot: false
+        });
+      });
+
+      let outsideCount = 0;
+      let outsideSaldo = 0;
+
+      filteredItems.forEach(it => {
+        const y = extractItemYear(it);
+        if (map.has(y)) {
+          const b = map.get(y);
+          b.docs++;
+          b.clientsSet.add(it.codigo_ter || it.nombre_ter);
+          b.total += it.netSaldo;
+          b.vigente += it.eff_sin_vencer;
+          b.temprana += (it.eff_d30 + it.eff_d60);
+          b.media += (it.eff_d90 + it.eff_d120);
+          b.critica += it.eff_mas120;
         } else {
-          outsideEl.classList.add('hidden');
-        }
-      }
-
-      const sumTotal = series.reduce((a, r) => a + r.total, 0);
-      const sumVigente = series.reduce((a, r) => a + r.vigente, 0);
-      const sumTemprana = series.reduce((a, r) => a + r.temprana, 0);
-      const sumCritica = series.reduce((a, r) => a + r.critica, 0);
-      const safeSum = sumTotal > 0 ? sumTotal : 1;
-
-      document.getElementById('fy-val-total').textContent = formatCOP(sumTotal);
-      document.getElementById('fy-val-vigente').textContent = formatCOP(sumVigente);
-      document.getElementById('fy-val-temprana').textContent = formatCOP(sumTemprana);
-      document.getElementById('fy-val-critica').textContent = formatCOP(sumCritica);
-
-      document.getElementById('fy-pct-total').textContent = '100.0%';
-      document.getElementById('fy-pct-vigente').textContent = `${((sumVigente / safeSum) * 100).toFixed(1)}%`;
-      document.getElementById('fy-pct-temprana').textContent = `${((sumTemprana / safeSum) * 100).toFixed(1)}%`;
-      document.getElementById('fy-pct-critica').textContent = `${((sumCritica / safeSum) * 100).toFixed(1)}%`;
-
-      const varMap = {
-        total: calcQuinquennialVariation(series, 'total'),
-        vigente: calcQuinquennialVariation(series, 'vigente'),
-        temprana: calcQuinquennialVariation(series, 'temprana'),
-        critica: calcQuinquennialVariation(series, 'critica')
-      };
-      ['total', 'vigente', 'temprana', 'critica'].forEach(k => {
-        const el = document.getElementById(`fy-var-${k}`);
-        if (!el) return;
-        const v = varMap[k];
-        if (v === null) {
-          el.textContent = 'Base 5A';
-        } else {
-          const sign = v > 0 ? '+' : '';
-          el.textContent = `${sign}${v.toFixed(1)}% 5A`;
+          outsideCount++;
+          outsideSaldo += it.netSaldo;
         }
       });
 
-      renderFiveYearsCharts(series);
-      renderFiveYearsTable(series);
+      const rows = years.map(y => {
+        const b = map.get(y);
+        return {
+          ...b,
+          clients: b.clientsSet.size
+        };
+      });
+
+      return {
+        rows,
+        outsideCount,
+        outsideSaldo,
+        rangeText: `${years[0]} - ${years[years.length - 1]}`
+      };
     }
 
-    function renderFiveYearsCharts(series) {
-      const mainCanvas = document.getElementById('chart-fiveyears-main');
-      const stackCanvas = document.getElementById('chart-fiveyears-stacked');
-      if (!mainCanvas || !stackCanvas) return;
+    function renderFiveYearsReport() {
+      const container = document.getElementById('view-fiveyears');
+      if (!container) return;
 
-      const labels = series.map(s => s.label);
-      const allDatasets = [
-        {
-          key: 'total',
-          type: 'line',
-          label: 'Cartera Total Activa',
-          data: series.map(s => s.total),
-          borderColor: '#001E55',
-          backgroundColor: '#001E55',
-          borderWidth: 3,
-          pointRadius: 5,
-          tension: 0.25,
-          order: 0
-        },
-        {
-          key: 'vigente',
-          type: 'bar',
-          label: 'Vigente / Por Vencer',
-          data: series.map(s => s.vigente),
-          backgroundColor: '#004189',
-          borderRadius: 8,
-          order: 1
-        },
-        {
-          key: 'temprana',
-          type: 'bar',
-          label: 'Mora Temprana (1-60d)',
-          data: series.map(s => s.temprana),
-          backgroundColor: '#F59E0B',
-          borderRadius: 8,
-          order: 2
-        },
-        {
-          key: 'critica',
-          type: 'bar',
-          label: 'Mora Crítica (+120d)',
-          data: series.map(s => s.critica),
-          backgroundColor: '#E42108',
-          borderRadius: 8,
-          order: 3
+      const { rows, outsideCount, outsideSaldo, rangeText } = computeFiveYearsRows();
+      const rangeBadge = document.getElementById('fiveyears-range-badge');
+      const syncBadge = document.getElementById('fiveyears-sync-badge');
+      const tabBadge = document.getElementById('tab-fiveyears-badge');
+
+      if (rangeBadge) rangeBadge.textContent = rangeText;
+      if (tabBadge) tabBadge.textContent = rangeText;
+      if (syncBadge && fileMetadata.uploadedAt) {
+        syncBadge.textContent = `Actualizado: ${fileMetadata.uploadedAt}`;
+      }
+
+      ['total', 'vigente', 'temprana', 'critica'].forEach(k => {
+        const card = document.getElementById(`fy-kpi-${k}`);
+        if (card) card.classList.toggle('card-selected-ring', fiveYearsFocus === k);
+      });
+
+      const sumTotal = rows.reduce((a, r) => a + r.total, 0);
+      const sumVigente = rows.reduce((a, r) => a + r.vigente, 0);
+      const sumTemprana = rows.reduce((a, r) => a + r.temprana, 0);
+      const sumCritica = rows.reduce((a, r) => a + r.critica, 0);
+      const safeSumTotal = sumTotal > 0 ? sumTotal : 1;
+
+      const nonEmptyRows = rows.filter(r => r.total > 0);
+      const firstRow = nonEmptyRows.length >= 2 ? nonEmptyRows[0] : (rows[0] || { total: 0, vigente: 0, temprana: 0, critica: 0 });
+      const lastRow = nonEmptyRows.length >= 2 ? nonEmptyRows[nonEmptyRows.length - 1] : (rows[rows.length - 1] || { total: 0, vigente: 0, temprana: 0, critica: 0 });
+
+      const calcDelta = (startVal, endVal) => {
+        if (!startVal || startVal === 0) return endVal > 0 ? '+100.0%' : '0.0%';
+        const pct = ((endVal - startVal) / Math.abs(startVal)) * 100;
+        return `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`;
+      };
+
+      document.getElementById('fy-val-total').textContent = formatCOP(sumTotal);
+      document.getElementById('fy-var-total').textContent = `${calcDelta(firstRow.total, lastRow.total)} vs inicio`;
+      document.getElementById('fy-pct-total').textContent = `100.0% (${rows.reduce((a, r) => a + r.docs, 0)} docs)`;
+
+      document.getElementById('fy-val-vigente').textContent = formatCOP(sumVigente);
+      document.getElementById('fy-var-vigente').textContent = `${calcDelta(firstRow.vigente, lastRow.vigente)} vs inicio`;
+      document.getElementById('fy-pct-vigente').textContent = `${((sumVigente / safeSumTotal) * 100).toFixed(1)}%`;
+
+      document.getElementById('fy-val-temprana').textContent = formatCOP(sumTemprana);
+      document.getElementById('fy-var-temprana').textContent = `${calcDelta(firstRow.temprana, lastRow.temprana)} vs inicio`;
+      document.getElementById('fy-pct-temprana').textContent = `${((sumTemprana / safeSumTotal) * 100).toFixed(1)}%`;
+
+      document.getElementById('fy-val-critica').textContent = formatCOP(sumCritica);
+      document.getElementById('fy-var-critica').textContent = `${calcDelta(firstRow.critica, lastRow.critica)} vs inicio`;
+      document.getElementById('fy-pct-critica').textContent = `${((sumCritica / safeSumTotal) * 100).toFixed(1)}%`;
+
+      const outsideNote = document.getElementById('fy-outside-range-note');
+      if (outsideNote) {
+        if (outsideCount > 0 && fiveYearsMode === 'cohort') {
+          outsideNote.textContent = `+ ${outsideCount} obligaciones anteriores a ${rows[0].yearNum} (${formatCompactCOP(outsideSaldo)})`;
+          outsideNote.classList.remove('hidden');
+        } else {
+          outsideNote.classList.add('hidden');
         }
+      }
+
+      const tbody = document.getElementById('fiveyears-table-body');
+      if (tbody) {
+        tbody.innerHTML = rows.map((r, idx) => {
+          const prev = idx > 0 ? rows[idx - 1] : null;
+          let yoyHtml = '<span style="font-size:10px; color:#7D8CA8;">Base</span>';
+          if (prev && prev.total > 0) {
+            const diffPct = ((r.total - prev.total) / prev.total) * 100;
+            const badgeCls = diffPct > 5 ? 'badge-amber' : diffPct < -5 ? 'badge-emerald' : 'badge-slate';
+            yoyHtml = `<span class="badge ${badgeCls}">${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}%</span>`;
+          }
+
+          const pctVig = r.total > 0 ? ((r.vigente / r.total) * 100).toFixed(1) : '0.0';
+          const pctTemp = r.total > 0 ? ((r.temprana / r.total) * 100).toFixed(1) : '0.0';
+          const pctCrit = r.total > 0 ? ((r.critica / r.total) * 100).toFixed(1) : '0.0';
+
+          return `
+            <tr>
+              <td>
+                <p style="font-weight:900; color:#001E55;">${escapeHtml(r.label)}</p>
+                <p style="font-size:10px; color:#7D8CA8;">${escapeHtml(r.subLabel)}</p>
+              </td>
+              <td class="text-center" style="font-weight:700; color:#004189;">${r.docs.toLocaleString('es-CO')}</td>
+              <td class="text-center" style="font-weight:600; color:#4E5E7C;">${r.clients.toLocaleString('es-CO')}</td>
+              <td class="text-right tabular-nums" style="font-weight:900; color:#001E55;">${formatCOP(r.total)}</td>
+              <td class="text-right tabular-nums">
+                <p style="font-weight:700; color:#059669;">${formatCOP(r.vigente)}</p>
+                <p style="font-size:10px; color:#7D8CA8;">${pctVig}%</p>
+              </td>
+              <td class="text-right tabular-nums">
+                <p style="font-weight:700; color:#D97706;">${formatCOP(r.temprana)}</p>
+                <p style="font-size:10px; color:#7D8CA8;">${pctTemp}%</p>
+              </td>
+              <td class="text-right tabular-nums" style="font-weight:600; color:#4E5E7C;">${formatCOP(r.media)}</td>
+              <td class="text-right tabular-nums">
+                <p style="font-weight:800; color:#E42108;">${formatCOP(r.critica)}</p>
+                <p style="font-size:10px; color:#7D8CA8;">${pctCrit}%</p>
+              </td>
+              <td class="text-center">${yoyHtml}</td>
+              <td class="text-right">
+                ${!r.isSnapshot && r.docs > 0
+                  ? `<button onclick="filterByCohortYear(${r.yearNum})" class="btn btn-soft-blue btn-sm">Ver ${r.yearNum}</button>`
+                  : `<span style="font-size:10px; color:#7D8CA8;">—</span>`}
+              </td>
+            </tr>
+          `;
+        }).join('') + `
+          <tr style="background:#EFF6FF; font-weight:900;">
+            <td style="color:#001E55;">TOTAL QUINQUENIO (${rangeText})</td>
+            <td class="text-center" style="color:#004189;">${rows.reduce((a, r) => a + r.docs, 0).toLocaleString('es-CO')}</td>
+            <td class="text-center" style="color:#4E5E7C;">—</td>
+            <td class="text-right tabular-nums" style="color:#001E55;">${formatCOP(sumTotal)}</td>
+            <td class="text-right tabular-nums" style="color:#059669;">${formatCOP(sumVigente)}</td>
+            <td class="text-right tabular-nums" style="color:#D97706;">${formatCOP(sumTemprana)}</td>
+            <td class="text-right tabular-nums" style="color:#4E5E7C;">${formatCOP(rows.reduce((a, r) => a + r.media, 0))}</td>
+            <td class="text-right tabular-nums" style="color:#E42108;">${formatCOP(sumCritica)}</td>
+            <td class="text-center">—</td>
+            <td class="text-right">—</td>
+          </tr>
+        `;
+      }
+
+      const mainCanvas = document.getElementById('chart-fiveyears-main');
+      const stackedCanvas = document.getElementById('chart-fiveyears-stacked');
+      if (!mainCanvas || !stackedCanvas) return;
+
+      const allDatasets = [
+        { key: 'total', label: 'Cartera Total Activa', data: rows.map(r => r.total), backgroundColor: '#001E55', borderRadius: 8 },
+        { key: 'vigente', label: 'Vigente / Por Vencer', data: rows.map(r => r.vigente), backgroundColor: '#059669', borderRadius: 8 },
+        { key: 'temprana', label: 'Mora Temprana (1-60d)', data: rows.map(r => r.temprana), backgroundColor: '#F59E0B', borderRadius: 8 },
+        { key: 'critica', label: 'Mora Crítica (+120d)', data: rows.map(r => r.critica), backgroundColor: '#E42108', borderRadius: 8 }
       ];
 
       const visibleDatasets = fiveYearsFocus === 'all'
         ? allDatasets
-        : allDatasets.filter(d => d.key === fiveYearsFocus).map(d => ({ ...d, type: 'bar' }));
-
-      const titleMap = {
-        all: 'Evolución Quinquenal: Cartera Total, Vigente, Mora Temprana y Crítica ($ COP)',
-        total: 'Comportamiento Últimos 5 Años · Cartera Total Activa ($ COP)',
-        vigente: 'Comportamiento Últimos 5 Años · Vigente / Por Vencer ($ COP)',
-        temprana: 'Comportamiento Últimos 5 Años · Mora Temprana 1-60d ($ COP)',
-        critica: 'Comportamiento Últimos 5 Años · Mora Crítica +120d ($ COP)'
-      };
-      const chartTitleEl = document.getElementById('fy-main-chart-title');
-      if (chartTitleEl) chartTitleEl.textContent = titleMap[fiveYearsFocus] || titleMap.all;
+        : allDatasets.filter(ds => ds.key === fiveYearsFocus);
 
       if (charts.fyMain) charts.fyMain.destroy();
       charts.fyMain = new Chart(mainCanvas.getContext('2d'), {
-        data: { labels, datasets: visibleDatasets },
+        type: 'bar',
+        data: {
+          labels: rows.map(r => r.label),
+          datasets: visibleDatasets
+        },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           onClick: (_, elements) => {
             if (elements.length > 0 && fiveYearsMode === 'cohort') {
-              const row = series[elements[0].index];
-              if (row && row.docs > 0) filterByCohortYear(row.yearNum);
+              const target = rows[elements[0].index];
+              if (target && target.docs > 0) filterByCohortYear(target.yearNum);
             }
           },
           plugins: {
-            legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } },
+            legend: { position: 'top', labels: { boxWidth: 11, font: { size: 10, weight: 'bold' } } },
             tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatCOP(ctx.raw)}` } }
           },
           scales: {
@@ -4801,127 +4767,86 @@
         }
       });
 
-      const pctVigente = series.map(s => s.total > 0 ? Number(((s.vigente / s.total) * 100).toFixed(1)) : 0);
-      const pctTemprana = series.map(s => s.total > 0 ? Number(((s.temprana / s.total) * 100).toFixed(1)) : 0);
-      const pctMedia = series.map(s => s.total > 0 ? Number(((s.media / s.total) * 100).toFixed(1)) : 0);
-      const pctCritica = series.map(s => s.total > 0 ? Number(((s.critica / s.total) * 100).toFixed(1)) : 0);
-
       if (charts.fyStacked) charts.fyStacked.destroy();
-      charts.fyStacked = new Chart(stackCanvas.getContext('2d'), {
+      charts.fyStacked = new Chart(stackedCanvas.getContext('2d'), {
         type: 'bar',
         data: {
-          labels,
+          labels: rows.map(r => r.label),
           datasets: [
-            { label: '% Vigente', data: pctVigente, backgroundColor: '#004189', borderRadius: 4 },
-            { label: '% Mora 1-60d', data: pctTemprana, backgroundColor: '#F59E0B', borderRadius: 4 },
-            { label: '% Mora 61-120d', data: pctMedia, backgroundColor: '#F97316', borderRadius: 4 },
-            { label: '% Mora +120d', data: pctCritica, backgroundColor: '#E42108', borderRadius: 4 }
+            {
+              label: '% Vigente / Por Vencer',
+              data: rows.map(r => r.total > 0 ? Number(((r.vigente / r.total) * 100).toFixed(1)) : 0),
+              backgroundColor: '#004189',
+              borderRadius: 6
+            },
+            {
+              label: '% Mora Temprana (1-60d)',
+              data: rows.map(r => r.total > 0 ? Number(((r.temprana / r.total) * 100).toFixed(1)) : 0),
+              backgroundColor: '#F59E0B',
+              borderRadius: 6
+            },
+            {
+              label: '% Mora Media (61-120d)',
+              data: rows.map(r => r.total > 0 ? Number(((r.media / r.total) * 100).toFixed(1)) : 0),
+              backgroundColor: '#F97316',
+              borderRadius: 6
+            },
+            {
+              label: '% Mora Crítica (+120d)',
+              data: rows.map(r => r.total > 0 ? Number(((r.critica / r.total) * 100).toFixed(1)) : 0),
+              backgroundColor: '#E42108',
+              borderRadius: 6
+            }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } },
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } },
             tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw}%` } }
           },
           scales: {
-            x: { stacked: true, ticks: { font: { size: 11, weight: 'bold' } }, grid: { display: false } },
-            y: { stacked: true, max: 100, ticks: { callback: (v) => `${v}%`, font: { size: 10 } }, grid: { color: '#F1F5F9' } }
+            x: { stacked: true, ticks: { font: { size: 10, weight: 'bold' } }, grid: { display: false } },
+            y: { stacked: true, max: 100, ticks: { callback: (v) => v + '%', font: { size: 10 } }, grid: { color: '#F1F5F9' } }
           }
         }
       });
     }
 
-    function renderFiveYearsTable(series) {
-      const tbody = document.getElementById('fiveyears-table-body');
-      if (!tbody) return;
-
-      tbody.innerHTML = series.map((row, idx) => {
-        const safeTot = row.total > 0 ? row.total : 1;
-        const pVig = row.total > 0 ? ((row.vigente / safeTot) * 100).toFixed(1) : '0.0';
-        const pTemp = row.total > 0 ? ((row.temprana / safeTot) * 100).toFixed(1) : '0.0';
-        const pCrit = row.total > 0 ? ((row.critica / safeTot) * 100).toFixed(1) : '0.0';
-
-        let varBadge = `<span style="color:#7D8CA8; font-weight:600;">—</span>`;
-        if (idx > 0 && series[idx - 1].total > 0 && row.total > 0) {
-          const diff = ((row.total - series[idx - 1].total) / series[idx - 1].total) * 100;
-          const sign = diff > 0 ? '+' : '';
-          const cls = diff >= 0 ? 'badge-soft-blue' : 'badge-emerald';
-          varBadge = `<span class="badge ${cls} tabular-nums">${sign}${diff.toFixed(1)}%</span>`;
-        }
-
-        const actionBtn = fiveYearsMode === 'cohort' && row.docs > 0
-          ? `<button type="button" onclick="filterByCohortYear(${row.yearNum})" class="btn btn-soft-blue btn-sm">
-               Ver Ítems ${row.yearNum}
-             </button>`
-          : `<span style="font-size:10px; color:#7D8CA8;">${row.docs > 0 ? 'Corte activo' : 'Sin docs'}</span>`;
-
-        return `
-          <tr>
-            <td><p style="font-weight:900; color:#001E55;">${escapeHtml(row.fullLabel)}</p></td>
-            <td class="text-center tabular-nums" style="font-weight:700; color:#004189;">${row.docs.toLocaleString('es-CO')}</td>
-            <td class="text-center tabular-nums" style="font-weight:600; color:#4E5E7C;">${row.clients.toLocaleString('es-CO')}</td>
-            <td class="text-right tabular-nums" style="font-weight:900; color:#001E55; white-space:nowrap;">${formatCOP(row.total)}</td>
-            <td class="text-right tabular-nums" style="white-space:nowrap;">
-              <p style="font-weight:700; color:#059669;">${formatCOP(row.vigente)}</p>
-              <p style="font-size:10px; color:#7D8CA8;">${pVig}%</p>
-            </td>
-            <td class="text-right tabular-nums" style="white-space:nowrap;">
-              <p style="font-weight:700; color:#D97706;">${formatCOP(row.temprana)}</p>
-              <p style="font-size:10px; color:#7D8CA8;">${pTemp}%</p>
-            </td>
-            <td class="text-right tabular-nums" style="font-weight:600; color:#C2410C; white-space:nowrap;">${formatCOP(row.media)}</td>
-            <td class="text-right tabular-nums" style="white-space:nowrap;">
-              <p style="font-weight:800; color:#E42108;">${formatCOP(row.critica)}</p>
-              <p style="font-size:10px; color:#7D8CA8;">${pCrit}%</p>
-            </td>
-            <td class="text-center">${varBadge}</td>
-            <td class="text-right" style="white-space:nowrap;">${actionBtn}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
     window.exportFiveYearsReport = function () {
-      const { series } = computeFiveYearsSeries();
-      if (!series || series.length === 0) {
-        showToast('Sin datos', 'Carga un archivo .XLS primero.', 'error');
+      const { rows, rangeText } = computeFiveYearsRows();
+      if (!rows || rows.length === 0) {
+        showToast('Sin datos', 'Carga un archivo .XLS para exportar el informe de 5 años.', 'error');
         return;
       }
-
-      const rows = series.map(r => {
-        const safeTot = r.total > 0 ? r.total : 1;
-        return {
-          'Periodo / Año': r.fullLabel,
-          'Obligaciones': r.docs,
-          'Clientes Únicos': r.clients,
-          'Cartera Total Activa ($)': Math.round(r.total),
-          'Vigente / Por Vencer ($)': Math.round(r.vigente),
-          '% Vigente': Number(((r.vigente / safeTot) * 100).toFixed(2)),
-          'Mora Temprana 1-60d ($)': Math.round(r.temprana),
-          '% Mora Temprana': Number(((r.temprana / safeTot) * 100).toFixed(2)),
-          'Mora Media 61-120d ($)': Math.round(r.media),
-          'Mora Crítica +120d ($)': Math.round(r.critica),
-          '% Mora Crítica': Number(((r.critica / safeTot) * 100).toFixed(2))
-        };
-      });
-
-      const ws = XLSX.utils.json_to_sheet(rows);
+      const excelRows = rows.map(r => ({
+        Periodo: r.label,
+        Obligaciones: r.docs,
+        Clientes_Unicos: r.clients,
+        Cartera_Total_Activa: r.total,
+        Vigente_Por_Vencer: r.vigente,
+        Pct_Sanidad: r.total > 0 ? Number(((r.vigente / r.total) * 100).toFixed(2)) : 0,
+        Mora_Temprana_1_60d: r.temprana,
+        Mora_Media_61_120d: r.media,
+        Mora_Critica_Mas120d: r.critica,
+        Pct_Mora_Critica: r.total > 0 ? Number(((r.critica / r.total) * 100).toFixed(2)) : 0
+      }));
+      const ws = XLSX.utils.json_to_sheet(excelRows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Comportamiento_5_Anos');
-      XLSX.writeFile(wb, 'CEVECO_Comportamiento_Ultimos_5_Anos.xlsx');
-      showToast('Exportación 5 Años Lista', 'Archivo CEVECO_Comportamiento_Ultimos_5_Anos.xlsx descargado.', 'success');
+      XLSX.writeFile(wb, `CEVECO_Informe_5_Anos_${rangeText.replace(/\s+/g, '')}.xlsx`);
+      showToast('Informe Exportado', `Archivo Excel descargado (${rangeText}).`, 'success');
     };
 
     // =========================================================
-    // FIREBASE REAL-TIME COLLABORATIVE CLOUD SYNC
+    // SINCRONIZACIÓN FIREBASE EN TIEMPO REAL
     // =========================================================
     window.openCloudModal = function () {
-      const saved = JSON.parse(localStorage.getItem('ceveco_fb_config') || 'null') || DEFAULT_CEVECO_FIREBASE;
-      document.getElementById('fb-api-key').value = saved.apiKey;
-      document.getElementById('fb-project-id').value = saved.projectId;
-      document.getElementById('fb-app-id').value = saved.appId;
+      const saved = JSON.parse(localStorage.getItem('ceveco_firebase_cfg') || 'null') || DEFAULT_CEVECO_FIREBASE;
+      document.getElementById('fb-api-key').value = saved.apiKey || '';
+      document.getElementById('fb-project-id').value = saved.projectId || '';
+      document.getElementById('fb-app-id').value = saved.appId || '';
       document.getElementById('fb-workspace').value = saved.workspace || 'ceveco-principal';
       document.getElementById('cloud-modal').classList.remove('hidden');
     };
@@ -4930,204 +4855,244 @@
       document.getElementById('cloud-modal').classList.add('hidden');
     };
 
-    window.connectFirebaseSync = function () {
-      const cfg = {
-        apiKey: document.getElementById('fb-api-key').value.trim() || DEFAULT_CEVECO_FIREBASE.apiKey,
-        projectId: document.getElementById('fb-project-id').value.trim() || DEFAULT_CEVECO_FIREBASE.projectId,
-        appId: document.getElementById('fb-app-id').value.trim() || DEFAULT_CEVECO_FIREBASE.appId,
-        workspace: document.getElementById('fb-workspace').value.trim() || 'ceveco-principal'
-      };
-      localStorage.setItem('ceveco_fb_config', JSON.stringify(cfg));
-      initFirebaseListener(cfg);
-      closeCloudModal();
-    };
-
-    function initFirebaseListener(cfg) {
-      try {
-        if (typeof firebase === 'undefined') return;
-        const appName = `ceveco-${cfg.projectId}`;
-        const existing = firebase.apps.find(a => a.name === appName);
-        const app = existing || firebase.initializeApp({ apiKey: cfg.apiKey, projectId: cfg.projectId, appId: cfg.appId }, appName);
-        firestoreDb = firebase.firestore(app);
-
-        if (firestoreUnsubscribe) firestoreUnsubscribe();
-
-        const wsName = cfg.workspace || 'ceveco-principal';
-        const docRef = firestoreDb.collection('ceveco_cartera').doc(wsName);
-
-        document.getElementById('cloud-dot').style.background = '#10B981';
-        document.getElementById('cloud-label').textContent = `En Línea (${wsName})`;
-
-        firestoreUnsubscribe = docRef.onSnapshot(async (snap) => {
-          if (!snap.exists || isRemoteSyncing) return;
-          const data = snap.data() || {};
-
-          if (data.securityState) {
-            securityState = {
-              ownerPin: data.securityState.ownerPin || '79115152',
-              users: Array.isArray(data.securityState.users) ? data.securityState.users : DEFAULT_SECURITY_STATE.users,
-              tasks: Array.isArray(data.securityState.tasks) ? data.securityState.tasks : []
-            };
-            await idbSet('security_state', securityState);
-            renderQuickProfilesGrid();
-            renderTasksBoard();
-          }
-
-          if (data.managementMap) {
-            managementMap = { ...managementMap, ...data.managementMap };
-            await idbSet('management_map', managementMap);
-          }
-
-          if (Array.isArray(data.portfolioSnapshots) && data.portfolioSnapshots.length > 0) {
-            portfolioSnapshots = data.portfolioSnapshots;
-            await idbSet('portfolio_snapshots', portfolioSnapshots);
-          }
-
-          const remoteUploadedAt = data.fileMetadata && data.fileMetadata.uploadedAt;
-          if (remoteUploadedAt && remoteUploadedAt !== fileMetadata.uploadedAt && data.chunkCount > 0) {
-            await pullPortfolioChunksFromCloud(wsName, data.chunkCount, data.fileMetadata);
-          } else if (rawItems.length > 0) {
-            applyFilters();
-          }
-        }, (err) => {
-          console.warn('Firestore snapshot warning:', err);
-          document.getElementById('cloud-dot').style.background = '#F59E0B';
-          document.getElementById('cloud-label').textContent = 'Modo Local (Sin Red)';
-        });
-      } catch (e) {
-        console.error('Firebase init error:', e);
+    function updateCloudBadge(connected, labelText) {
+      const dot = document.getElementById('cloud-dot');
+      const label = document.getElementById('cloud-label');
+      if (connected) {
+        dot.style.background = '#10B981';
+        label.textContent = labelText || 'En Línea (ceveco-principal)';
+      } else {
+        dot.style.background = '#F59E0B';
+        label.textContent = labelText || 'Modo Local (Reconectando)';
       }
     }
 
-    async function pullPortfolioChunksFromCloud(wsName, chunkCount, meta) {
-      try {
-        const promises = [];
-        for (let i = 0; i < chunkCount; i++) {
-          promises.push(firestoreDb.collection('ceveco_cartera').doc(`${wsName}_chunk_${i}`).get());
-        }
-        const snaps = await Promise.all(promises);
-        let merged = [];
-        snaps.forEach(s => {
-          if (s.exists && Array.isArray(s.data().items)) merged = merged.concat(s.data().items);
-        });
-        if (merged.length > 0) {
-          rawItems = merged.map(repairItemBuckets);
-          fileMetadata = meta;
-          await idbSet('cartera_items', rawItems);
-          await idbSet('file_metadata', fileMetadata);
-          initializeWorkspace();
-          showToast('Cartera Sincronizada', `${rawItems.length.toLocaleString('es-CO')} ítems descargados de la nube CEVECO.`, 'success');
-        }
-      } catch (e) {
-        console.error('Error pulling chunks:', e);
-      }
+    function getWorkspaceDocRef() {
+      const saved = JSON.parse(localStorage.getItem('ceveco_firebase_cfg') || 'null') || DEFAULT_CEVECO_FIREBASE;
+      const room = (saved.workspace || 'ceveco-principal').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+      return firestoreDb.collection('ceveco_cartera_workspaces').doc(room);
     }
-
-    window.forceCloudPull = async function () {
-      const cfg = JSON.parse(localStorage.getItem('ceveco_fb_config') || 'null') || DEFAULT_CEVECO_FIREBASE;
-      const wsName = cfg.workspace || 'ceveco-principal';
-      if (!firestoreDb) initFirebaseListener(cfg);
-      try {
-        const snap = await firestoreDb.collection('ceveco_cartera').doc(wsName).get();
-        if (snap.exists) {
-          const data = snap.data();
-          if (data.securityState) {
-            securityState = data.securityState;
-            await idbSet('security_state', securityState);
-          }
-          if (data.managementMap) {
-            managementMap = { ...managementMap, ...data.managementMap };
-            await idbSet('management_map', managementMap);
-          }
-          if (data.chunkCount > 0) {
-            await pullPortfolioChunksFromCloud(wsName, data.chunkCount, data.fileMetadata || { name: 'Nube CEVECO', uploadedAt: 'En línea' });
-          } else {
-            showToast('Nube Conectada', 'Permisos y gestiones sincronizados.', 'info');
-          }
-        }
-      } catch (e) {
-        showToast('Error al sincronizar', e.message, 'error');
-      }
-    };
 
     async function pushToFirestore() {
-      if (!firestoreDb) return;
-      const cfg = JSON.parse(localStorage.getItem('ceveco_fb_config') || 'null') || DEFAULT_CEVECO_FIREBASE;
-      const wsName = cfg.workspace || 'ceveco-principal';
-
+      if (!firestoreDb || isRemoteSyncing) return;
       try {
-        isRemoteSyncing = true;
-        const CHUNK_SIZE = 2000;
-        const chunkCount = rawItems.length > 0 ? Math.ceil(rawItems.length / CHUNK_SIZE) : 0;
+        const docRef = getWorkspaceDocRef();
+        const compactedItems = rawItems.map(i => [
+          i.cod_cta, i.nom_cta, i.codigo_ter, i.nitter, i.nombre_ter,
+          i.ciudad_ter, i.tel_ter, i.email_ter || '', i.pre_dcto, i.nro_dcto,
+          i.f_emision, i.f_vencim, i.nro_dias, i.sin_vencer,
+          i.d30, i.d60, i.d90, i.d120, i.mas120, i.saldo,
+          i.cod_ven, i.nom_ven, i.cod_cc, i.nom_cc, i.stableKey
+        ]);
 
-        for (let i = 0; i < chunkCount; i++) {
-          const slice = rawItems.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
-          await firestoreDb.collection('ceveco_cartera').doc(`${wsName}_chunk_${i}`).set({ items: slice });
-        }
-
-        await firestoreDb.collection('ceveco_cartera').doc(wsName).set({
+        await docRef.set({
           managementMap,
           securityState,
           portfolioSnapshots,
           fileMetadata,
-          chunkCount,
-          updatedAt: Date.now()
+          compactedItemsJson: JSON.stringify(compactedItems),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
       } catch (err) {
-        console.warn('Firestore push error:', err);
-      } finally {
-        setTimeout(() => { isRemoteSyncing = false; }, 800);
+        console.warn('Error sincronizando con Firebase:', err);
+      }
+    }
+
+    function unpackCompactedItems(jsonStr) {
+      try {
+        const arr = JSON.parse(jsonStr);
+        if (!Array.isArray(arr)) return [];
+        return arr.map((r, idx) => {
+          const hasEmailCol = r.length >= 25;
+          const off = hasEmailCol ? 1 : 0;
+          const item = {
+            rowIndex: idx,
+            cod_cta: r[0] || '', nom_cta: r[1] || '', codigo_ter: r[2] || '', nitter: r[3] || '',
+            nombre_ter: r[4] || '', ciudad_ter: r[5] || '', tel_ter: r[6] || '',
+            email_ter: hasEmailCol ? (r[7] || '') : '',
+            pre_dcto: r[7 + off] || '', nro_dcto: r[8 + off] || '', f_emision: r[9 + off] || '', f_vencim: r[10 + off] || '',
+            nro_dias: Number(r[11 + off]) || 0, sin_vencer: Number(r[12 + off]) || 0, d30: Number(r[13 + off]) || 0,
+            d60: Number(r[14 + off]) || 0, d90: Number(r[15 + off]) || 0, d120: Number(r[16 + off]) || 0,
+            mas120: Number(r[17 + off]) || 0, saldo: Number(r[18 + off]) || 0, cod_ven: r[19 + off] || '',
+            nom_ven: r[20 + off] || '', cod_cc: r[21 + off] || '', nom_cc: r[22 + off] || '', stableKey: r[23 + off] || ''
+          };
+          return repairItemBuckets(item);
+        });
+      } catch (e) { return []; }
+    }
+
+    async function applyRemoteSnapshotData(data) {
+      if (!data) return;
+      isRemoteSyncing = true;
+      let needsRefresh = false;
+
+      if (data.securityState) {
+        securityState = {
+          ownerPin: data.securityState.ownerPin || '79115152',
+          users: Array.isArray(data.securityState.users) ? data.securityState.users : DEFAULT_SECURITY_STATE.users,
+          tasks: Array.isArray(data.securityState.tasks) ? data.securityState.tasks : []
+        };
+        await idbSet('security_state', securityState);
+        renderTasksBoard();
+        renderQuickProfilesGrid();
+      }
+
+      if (Array.isArray(data.portfolioSnapshots) && data.portfolioSnapshots.length > 0) {
+        portfolioSnapshots = data.portfolioSnapshots;
+        await idbSet('portfolio_snapshots', portfolioSnapshots);
+      }
+
+      if (data.managementMap) {
+        managementMap = { ...managementMap, ...data.managementMap };
+        await idbSet('management_map', managementMap);
+        needsRefresh = true;
+      }
+
+      if (data.compactedItemsJson && data.fileMetadata) {
+        const remoteFileTag = `${data.fileMetadata.name}_${data.fileMetadata.uploadedAt}`;
+        const localFileTag = `${fileMetadata.name}_${fileMetadata.uploadedAt}`;
+        if (remoteFileTag !== localFileTag || rawItems.length === 0) {
+          const unpacked = unpackCompactedItems(data.compactedItemsJson);
+          if (unpacked.length > 0) {
+            rawItems = unpacked;
+            fileMetadata = data.fileMetadata;
+            await idbSet('cartera_items', rawItems);
+            await idbSet('file_metadata', fileMetadata);
+            needsRefresh = true;
+          }
+        }
+      }
+
+      if (needsRefresh && rawItems.length > 0 && currentSession) {
+        initializeWorkspace();
+        if (activeDrawerKey) openCollectionDrawer(activeDrawerKey);
+      }
+      isRemoteSyncing = false;
+    }
+
+    window.forceCloudPull = async function () {
+      if (!firestoreDb) {
+        initFirebaseWithConfig(DEFAULT_CEVECO_FIREBASE);
+      }
+      if (!firestoreDb) {
+        showToast('Sin Conexión', 'Verifica tu acceso a internet.', 'error');
+        return;
+      }
+      try {
+        showToast('Sincronizando...', 'Consultando base compartida CEVECO en Firebase...', 'info');
+        const snap = await getWorkspaceDocRef().get();
+        if (snap.exists) {
+          await applyRemoteSnapshotData(snap.data());
+          showToast('Cartera Actualizada', `Datos sincronizados desde ceveco-principal (${rawItems.length} ítems).`, 'success');
+        } else {
+          showToast('Sala Lista', 'La sala ceveco-principal está conectada y lista para recibir el .XLS.', 'info');
+        }
+      } catch (err) {
+        showToast('Error al sincronizar', err.message || 'No se pudo leer Firebase.', 'error');
+      }
+    };
+
+    window.connectFirebaseSync = function () {
+      const apiKey = document.getElementById('fb-api-key').value.trim();
+      const projectId = document.getElementById('fb-project-id').value.trim();
+      const appId = document.getElementById('fb-app-id').value.trim();
+      const workspace = document.getElementById('fb-workspace').value.trim() || 'ceveco-principal';
+
+      if (!apiKey || !projectId || !appId) {
+        showToast('Faltan credenciales', 'Completa API Key, Project ID y App ID.', 'error');
+        return;
+      }
+
+      const cfg = { apiKey, projectId, appId, workspace };
+      localStorage.setItem('ceveco_firebase_cfg', JSON.stringify(cfg));
+      closeCloudModal();
+      initFirebaseWithConfig(cfg);
+      showToast('Firebase Conectado', `Sincronizando en vivo con sala "${workspace}".`, 'success');
+    };
+
+    function initFirebaseWithConfig(cfg) {
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp({
+            apiKey: cfg.apiKey,
+            authDomain: `${cfg.projectId}.firebaseapp.com`,
+            projectId: cfg.projectId,
+            appId: cfg.appId
+          });
+        }
+        firestoreDb = firebase.firestore();
+        updateCloudBadge(true, `En Línea (${cfg.workspace || 'ceveco-principal'})`);
+
+        if (firestoreUnsubscribe) firestoreUnsubscribe();
+        firestoreUnsubscribe = getWorkspaceDocRef().onSnapshot(async (snap) => {
+          if (!snap.exists) return;
+          await applyRemoteSnapshotData(snap.data());
+        }, (err) => {
+          console.warn('Snapshot Firebase:', err);
+          updateCloudBadge(false, 'Reconectando Nube...');
+        });
+      } catch (e) {
+        console.error(e);
+        updateCloudBadge(false, 'Error Nube');
       }
     }
 
     // =========================================================
-    // BOOTSTRAP ON LOAD
+    // BOOTSTRAP INICIAL DE LA APLICACIÓN
     // =========================================================
-    (async function boot() {
-      const savedSec = await idbGet('security_state');
-      let backupSec = null;
-      try {
-        backupSec = JSON.parse(localStorage.getItem('ceveco_security_backup_v1') || 'null');
-      } catch (e) {}
+    (async function bootApp() {
+      const [cachedItems, cachedMgmt, cachedMeta, cachedSec, cachedSnaps] = await Promise.all([
+        idbGet('cartera_items'),
+        idbGet('management_map'),
+        idbGet('file_metadata'),
+        idbGet('security_state'),
+        idbGet('portfolio_snapshots')
+      ]);
 
-      const chosenSec = savedSec || backupSec;
-      if (chosenSec) {
+      if (cachedMgmt && typeof cachedMgmt === 'object') managementMap = cachedMgmt;
+      if (cachedMeta && typeof cachedMeta === 'object') fileMetadata = cachedMeta;
+      if (Array.isArray(cachedSnaps)) portfolioSnapshots = cachedSnaps;
+      if (cachedSec && typeof cachedSec === 'object') {
         securityState = {
-          ownerPin: chosenSec.ownerPin || '79115152',
-          users: Array.isArray(chosenSec.users) && chosenSec.users.length > 0 ? chosenSec.users : DEFAULT_SECURITY_STATE.users,
-          tasks: Array.isArray(chosenSec.tasks) ? chosenSec.tasks : []
+          ownerPin: cachedSec.ownerPin || '79115152',
+          users: Array.isArray(cachedSec.users) ? cachedSec.users : DEFAULT_SECURITY_STATE.users,
+          tasks: Array.isArray(cachedSec.tasks) ? cachedSec.tasks : []
         };
+      } else {
+        try {
+          const lsSec = JSON.parse(localStorage.getItem('ceveco_security_backup_v1') || 'null');
+          if (lsSec && Array.isArray(lsSec.users)) securityState = lsSec;
+        } catch (e) {}
       }
 
-      const savedMgmt = await idbGet('management_map');
-      if (savedMgmt && typeof savedMgmt === 'object') managementMap = savedMgmt;
-
-      const savedSnaps = await idbGet('portfolio_snapshots');
-      if (Array.isArray(savedSnaps)) portfolioSnapshots = savedSnaps;
-
-      const savedItems = await idbGet('cartera_items');
-      const savedMeta = await idbGet('file_metadata');
-
-      if (Array.isArray(savedItems) && savedItems.length > 0) {
-        rawItems = savedItems.map(repairItemBuckets);
-        fileMetadata = savedMeta || { name: 'Cartera Guardada', uploadedAt: 'En memoria' };
-        if (portfolioSnapshots.length === 0) {
-          await recordPortfolioSnapshot(fileMetadata.name);
-        }
+      if (Array.isArray(cachedItems) && cachedItems.length > 0) {
+        rawItems = cachedItems.map(repairItemBuckets);
       }
 
       renderQuickProfilesGrid();
 
-      const fbCfg = JSON.parse(localStorage.getItem('ceveco_fb_config') || 'null') || DEFAULT_CEVECO_FIREBASE;
-      initFirebaseListener(fbCfg);
-
-      const savedSession = JSON.parse(localStorage.getItem('ceveco_session_v1') || 'null');
-      if (savedSession && savedSession.role) {
-        completeLogin(savedSession);
-      } else {
-        document.getElementById('login-gate-screen').classList.remove('hidden');
-        document.getElementById('main-app-shell').classList.add('hidden');
+      const savedSession = localStorage.getItem('ceveco_session_v1');
+      if (savedSession) {
+        try {
+          const parsedSess = JSON.parse(savedSession);
+          if (parsedSess && ['owner', 'jefe', 'gestor'].includes(parsedSess.role)) {
+            currentSession = parsedSess;
+            document.getElementById('login-gate-screen').classList.add('hidden');
+            document.getElementById('main-app-shell').classList.remove('hidden');
+            applySessionUI();
+            if (rawItems.length > 0) {
+              initializeWorkspace();
+            }
+          } else {
+            localStorage.removeItem('ceveco_session_v1');
+          }
+        } catch (e) {
+          localStorage.removeItem('ceveco_session_v1');
+        }
       }
+
+      const savedFb = JSON.parse(localStorage.getItem('ceveco_firebase_cfg') || 'null') || DEFAULT_CEVECO_FIREBASE;
+      initFirebaseWithConfig(savedFb);
     })();
   </script>
 </body>
