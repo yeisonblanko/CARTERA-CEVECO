@@ -2195,9 +2195,30 @@
     // =========================================================
     // PANTALLA DE LOGIN, ROLES Y GESTIÓN DE USUARIOS (SOLO PROPIETARIO)
     // =========================================================
+    function normalizeUsersList(rawList) {
+      const source = Array.isArray(rawList) && rawList.length > 0
+        ? rawList
+        : DEFAULT_SECURITY_STATE.users;
+      return source.map((u, idx) => {
+        const role = u && u.role ? u.role : (idx === 0 ? 'jefe' : 'gestor');
+        const safeLogin = String(
+          (u && (u.login || u.username || u.usuario)) ||
+          (role === 'jefe' ? 'jefe' : `gestor${idx}`)
+        ).trim().toLowerCase();
+        return {
+          id: (u && u.id) || `u_${role}_${idx + 1}`,
+          name: (u && (u.name || u.nombre)) || (role === 'jefe' ? 'Jefe de Cartera' : `Gestor Cartera ${idx}`),
+          login: safeLogin,
+          pass: String((u && (u.pass || u.password || u.clave)) || '123'),
+          role
+        };
+      });
+    }
+
     function renderQuickProfilesGrid() {
       const grid = document.getElementById('quick-profiles-grid');
       if (!grid) return;
+      securityState.users = normalizeUsersList(securityState.users);
       const firstJefe = securityState.users.find(u => u.role === 'jefe');
       const firstGestor = securityState.users.find(u => u.role === 'gestor');
 
@@ -2207,7 +2228,7 @@
           dotColor: '#004189',
           textColor: '#004189',
           name: 'Dir. General',
-          sub: 'Control Total + .XLS',
+          sub: 'usr: propietario',
           action: `quickFillGate('propietario')`
         },
         firstJefe ? {
@@ -2243,17 +2264,12 @@
     window.quickFillGate = function (loginKey) {
       const err = document.getElementById('gate-error-box');
       if (err) err.classList.add('hidden');
-      if (loginKey === 'propietario') {
-        document.getElementById('gate-username').value = 'propietario';
-        document.getElementById('gate-password').value = securityState.ownerPin || '79115152';
-        completeLogin({ role: 'owner', userId: 'owner', name: 'Propietario' });
-        return;
-      }
-      const u = securityState.users.find(x => String(x.login || '').toLowerCase() === String(loginKey).toLowerCase());
-      if (u) {
-        document.getElementById('gate-username').value = u.login;
-        document.getElementById('gate-password').value = u.pass;
-        completeLogin({ role: u.role, userId: u.id, name: u.name });
+      const userInp = document.getElementById('gate-username');
+      const passInp = document.getElementById('gate-password');
+      if (userInp) userInp.value = String(loginKey || '').trim();
+      if (passInp) {
+        passInp.value = '';
+        passInp.focus();
       }
     };
 
@@ -4842,8 +4858,28 @@
     // =========================================================
     // SINCRONIZACIÓN FIREBASE EN TIEMPO REAL
     // =========================================================
+    function getValidFirebaseConfig() {
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem('ceveco_firebase_cfg') || 'null');
+      } catch (e) {
+        saved = null;
+      }
+      if (!saved || !saved.apiKey || !saved.projectId || !saved.appId) {
+        localStorage.removeItem('ceveco_firebase_cfg');
+        localStorage.removeItem('ceveco_fb_config');
+        return { ...DEFAULT_CEVECO_FIREBASE };
+      }
+      return {
+        apiKey: String(saved.apiKey).trim(),
+        projectId: String(saved.projectId).trim(),
+        appId: String(saved.appId).trim(),
+        workspace: String(saved.workspace || 'ceveco-principal').trim() || 'ceveco-principal'
+      };
+    }
+
     window.openCloudModal = function () {
-      const saved = JSON.parse(localStorage.getItem('ceveco_firebase_cfg') || 'null') || DEFAULT_CEVECO_FIREBASE;
+      const saved = getValidFirebaseConfig();
       document.getElementById('fb-api-key').value = saved.apiKey || '';
       document.getElementById('fb-project-id').value = saved.projectId || '';
       document.getElementById('fb-app-id').value = saved.appId || '';
@@ -4856,19 +4892,30 @@
     };
 
     function updateCloudBadge(connected, labelText) {
+      const btn = document.getElementById('btn-cloud-status');
       const dot = document.getElementById('cloud-dot');
       const label = document.getElementById('cloud-label');
       if (connected) {
+        if (btn) {
+          btn.style.background = '#ECFDF5';
+          btn.style.borderColor = '#A7F3D0';
+          btn.style.color = '#065F46';
+        }
         dot.style.background = '#10B981';
         label.textContent = labelText || 'En Línea (ceveco-principal)';
       } else {
+        if (btn) {
+          btn.style.background = '#FFFBEB';
+          btn.style.borderColor = '#FDE68A';
+          btn.style.color = '#92400E';
+        }
         dot.style.background = '#F59E0B';
         label.textContent = labelText || 'Modo Local (Reconectando)';
       }
     }
 
     function getWorkspaceDocRef() {
-      const saved = JSON.parse(localStorage.getItem('ceveco_firebase_cfg') || 'null') || DEFAULT_CEVECO_FIREBASE;
+      const saved = getValidFirebaseConfig();
       const room = (saved.workspace || 'ceveco-principal').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
       return firestoreDb.collection('ceveco_cartera_workspaces').doc(room);
     }
@@ -4929,7 +4976,7 @@
       if (data.securityState) {
         securityState = {
           ownerPin: data.securityState.ownerPin || '79115152',
-          users: Array.isArray(data.securityState.users) ? data.securityState.users : DEFAULT_SECURITY_STATE.users,
+          users: normalizeUsersList(data.securityState.users),
           tasks: Array.isArray(data.securityState.tasks) ? data.securityState.tasks : []
         };
         await idbSet('security_state', securityState);
@@ -4972,20 +5019,22 @@
 
     window.forceCloudPull = async function () {
       if (!firestoreDb) {
-        initFirebaseWithConfig(DEFAULT_CEVECO_FIREBASE);
+        initFirebaseListener(getValidFirebaseConfig());
       }
       if (!firestoreDb) {
-        showToast('Sin Conexión', 'Verifica tu acceso a internet.', 'error');
+        showToast('Conectando Nube...', 'Esperando inicialización de Firebase...', 'info');
         return;
       }
       try {
+        const wsName = getValidFirebaseConfig().workspace || 'ceveco-principal';
         showToast('Sincronizando...', 'Consultando base compartida CEVECO en Firebase...', 'info');
         const snap = await getWorkspaceDocRef().get();
+        updateCloudBadge(true, `En Línea (${wsName})`);
         if (snap.exists) {
           await applyRemoteSnapshotData(snap.data());
-          showToast('Cartera Actualizada', `Datos sincronizados desde ceveco-principal (${rawItems.length} ítems).`, 'success');
+          showToast('Cartera Actualizada', `Datos sincronizados desde ${wsName} (${rawItems.length} ítems).`, 'success');
         } else {
-          showToast('Sala Lista', 'La sala ceveco-principal está conectada y lista para recibir el .XLS.', 'info');
+          showToast('Sala Lista', `La sala ${wsName} está en línea y lista para recibir el .XLS.`, 'info');
         }
       } catch (err) {
         showToast('Error al sincronizar', err.message || 'No se pudo leer Firebase.', 'error');
@@ -5006,30 +5055,52 @@
       const cfg = { apiKey, projectId, appId, workspace };
       localStorage.setItem('ceveco_firebase_cfg', JSON.stringify(cfg));
       closeCloudModal();
-      initFirebaseWithConfig(cfg);
+      initFirebaseListener(cfg);
       showToast('Firebase Conectado', `Sincronizando en vivo con sala "${workspace}".`, 'success');
     };
 
-    function initFirebaseWithConfig(cfg) {
+    function initFirebaseListener(cfg) {
+      const safeCfg = (cfg && cfg.apiKey && cfg.projectId && cfg.appId) ? cfg : getValidFirebaseConfig();
+      const wsName = safeCfg.workspace || 'ceveco-principal';
+
+      if (typeof window.firebase === 'undefined') {
+        updateCloudBadge(false, 'Cargando Nube...');
+        setTimeout(() => initFirebaseListener(safeCfg), 300);
+        return;
+      }
+
       try {
-        if (!firebase.apps.length) {
-          firebase.initializeApp({
-            apiKey: cfg.apiKey,
-            authDomain: `${cfg.projectId}.firebaseapp.com`,
-            projectId: cfg.projectId,
-            appId: cfg.appId
-          });
+        const appName = `ceveco_app_${safeCfg.projectId}`;
+        let app = firebase.apps.find(a => a.name === appName);
+        if (!app) {
+          app = firebase.initializeApp({
+            apiKey: safeCfg.apiKey,
+            authDomain: `${safeCfg.projectId}.firebaseapp.com`,
+            projectId: safeCfg.projectId,
+            appId: safeCfg.appId
+          }, appName);
         }
-        firestoreDb = firebase.firestore();
-        updateCloudBadge(true, `En Línea (${cfg.workspace || 'ceveco-principal'})`);
+        firestoreDb = firebase.firestore(app);
+        updateCloudBadge(true, `En Línea (${wsName})`);
+
+        const docRef = getWorkspaceDocRef();
+        docRef.get().then(async (initialSnap) => {
+          updateCloudBadge(true, `En Línea (${wsName})`);
+          if (initialSnap.exists) {
+            await applyRemoteSnapshotData(initialSnap.data());
+          }
+        }).catch(() => {});
 
         if (firestoreUnsubscribe) firestoreUnsubscribe();
-        firestoreUnsubscribe = getWorkspaceDocRef().onSnapshot(async (snap) => {
-          if (!snap.exists) return;
-          await applyRemoteSnapshotData(snap.data());
+        firestoreUnsubscribe = docRef.onSnapshot(async (snap) => {
+          updateCloudBadge(true, `En Línea (${wsName})`);
+          if (snap.exists) {
+            await applyRemoteSnapshotData(snap.data());
+          }
         }, (err) => {
           console.warn('Snapshot Firebase:', err);
           updateCloudBadge(false, 'Reconectando Nube...');
+          setTimeout(() => initFirebaseListener(safeCfg), 3000);
         });
       } catch (e) {
         console.error(e);
@@ -5055,13 +5126,19 @@
       if (cachedSec && typeof cachedSec === 'object') {
         securityState = {
           ownerPin: cachedSec.ownerPin || '79115152',
-          users: Array.isArray(cachedSec.users) ? cachedSec.users : DEFAULT_SECURITY_STATE.users,
+          users: normalizeUsersList(cachedSec.users),
           tasks: Array.isArray(cachedSec.tasks) ? cachedSec.tasks : []
         };
       } else {
         try {
           const lsSec = JSON.parse(localStorage.getItem('ceveco_security_backup_v1') || 'null');
-          if (lsSec && Array.isArray(lsSec.users)) securityState = lsSec;
+          if (lsSec && Array.isArray(lsSec.users)) {
+            securityState = {
+              ownerPin: lsSec.ownerPin || '79115152',
+              users: normalizeUsersList(lsSec.users),
+              tasks: Array.isArray(lsSec.tasks) ? lsSec.tasks : []
+            };
+          }
         } catch (e) {}
       }
 
@@ -5091,8 +5168,8 @@
         }
       }
 
-      const savedFb = JSON.parse(localStorage.getItem('ceveco_firebase_cfg') || 'null') || DEFAULT_CEVECO_FIREBASE;
-      initFirebaseWithConfig(savedFb);
+      const savedFb = getValidFirebaseConfig();
+      initFirebaseListener(savedFb);
     })();
   </script>
 </body>
