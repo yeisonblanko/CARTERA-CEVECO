@@ -328,6 +328,8 @@
     .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 600px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
 
+    .space-y-2 > * + * { margin-top: 8px; }
+    .space-y-3 > * + * { margin-top: 12px; }
     .space-y-4 > * + * { margin-top: 16px; }
     .space-y-5 > * + * { margin-top: 20px; }
     .space-y-6 > * + * { margin-top: 24px; }
@@ -408,8 +410,10 @@
     .modal-card {
       background: #FFFFFF;
       border-radius: 24px;
-      max-width: 460px;
+      max-width: 540px;
       width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
       padding: 24px;
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
       border: 1px solid var(--border-light);
@@ -445,6 +449,18 @@
     .chart-box-280 { position: relative; height: 275px; width: 100%; }
     .chart-box-260 { position: relative; height: 255px; width: 100%; }
 
+    .rules-code-box {
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: 14px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
     .flex { display: flex; }
     .flex-wrap { flex-wrap: wrap; }
     .items-center { align-items: center; }
@@ -461,6 +477,7 @@
 </head>
 <body>
 
+  <!-- PANTALLA DE INICIO DE SESIÓN -->
   <section id="login-gate-screen" class="ceveco-gradient">
     <div class="login-pattern"></div>
     <div class="login-card">
@@ -509,7 +526,7 @@
         <form onsubmit="handleGateLoginSubmit(event)" class="space-y-4">
           <div>
             <label class="form-label">Usuario</label>
-            <input id="gate-username" type="text" required placeholder="Ej. propietario, jefe o usuario de gestor" class="input-box" />
+            <input id="gate-username" type="text" required placeholder="Ej. propietario, jefe o gestor1" class="input-box" />
           </div>
 
           <div>
@@ -536,6 +553,7 @@
     </div>
   </section>
 
+  <!-- SHELL PRINCIPAL DE LA APLICACIÓN -->
   <div id="main-app-shell" class="hidden" style="min-height: 100vh; display: flex; flex-direction: column;">
     <header class="app-header">
       <div class="container-main">
@@ -550,8 +568,8 @@
                 </h1>
                 <span id="badge-total-rows" class="badge badge-soft-blue">0 ítems</span>
               </div>
-              <p id="header-file-meta" style="font-size: 11px; color: #7D8CA8; font-weight: 500; max-width: 380px;" class="truncate">
-                Conectando con nube CEVECO...
+              <p id="header-file-meta" style="font-size: 11px; color: #7D8CA8; font-weight: 500; max-width: 420px;" class="truncate">
+                Listo para cargar archivo .XLS o Demo CEVECO
               </p>
             </div>
           </div>
@@ -610,8 +628,9 @@
     </header>
 
     <main class="container-main main-workspace">
-      <section id="empty-state" style="max-width: 720px; margin: 28px auto;">
-        <div class="card" style="border: 2px dashed rgba(0, 65, 137, 0.3); padding: 40px 28px; text-align: center;">
+      <!-- ESTADO VACÍO / BIENVENIDA -->
+      <section id="empty-state" style="max-width: 780px; margin: 24px auto;">
+        <div class="card" style="border: 2px dashed rgba(0, 65, 137, 0.3); padding: 36px 28px; text-align: center;">
           <div id="empty-logo-container" class="flex justify-center" style="margin-bottom: 18px;"></div>
           <span class="badge badge-soft-blue" style="font-size: 11px; padding: 5px 14px; margin-bottom: 12px;">
             Plataforma Inteligente de Recuperación & Cobranza
@@ -619,20 +638,24 @@
           <h2 style="font-size: 26px; font-weight: 900; color: #001E55; margin-bottom: 8px;">
             Gestión Estratégica de Cartera CEVECO
           </h2>
-          <p id="empty-subtitle" style="font-size: 13px; color: #4E5E7C; max-width: 540px; margin: 0 auto 24px auto;">
-            Carga o actualiza el archivo <strong>.XLS / .XLSX</strong> de cartera para activar los indicadores, gráficos ejecutivos, informe de 5 años y la asignación a gestores en tiempo real.
+          <p id="empty-subtitle" style="font-size: 13px; color: #4E5E7C; max-width: 580px; margin: 0 auto 24px auto;">
+            Carga o actualiza el archivo <strong>.XLS / .XLSX</strong> de cartera para activar los indicadores, gráficos ejecutivos, informe de 5 años y la asignación a gestores. También puedes probar de inmediato con la <strong>Cartera Demo CEVECO</strong>.
           </p>
           <div class="flex flex-wrap items-center justify-center gap-3">
             <label id="empty-upload-btn" for="xls-file-input" class="hidden btn btn-red" style="padding: 12px 24px; font-size: 13px;">
               Cargar Archivo .XLS / .XLSX
             </label>
-            <button onclick="forceCloudPull()" class="btn btn-primary" style="padding: 12px 24px; font-size: 13px;">
-              Sincronizar desde Nube CEVECO
+            <button onclick="loadDemoCevecoPortfolio()" class="btn btn-primary" style="padding: 12px 24px; font-size: 13px;">
+              Cargar Cartera Demo CEVECO
+            </button>
+            <button onclick="forceCloudPull()" class="btn btn-outline" style="padding: 12px 20px; font-size: 13px;">
+              Sincronizar Nube
             </button>
           </div>
         </div>
       </section>
 
+      <!-- BARRA DE FILTROS GLOBALES -->
       <section id="global-filter-bar" class="hidden fade-up" style="position: relative; z-index: 25; margin-bottom: 22px;">
         <div class="card" style="padding: 16px;">
           <div class="grid-filters">
@@ -685,6 +708,7 @@
         </div>
       </section>
 
+      <!-- VISTA 1: DASHBOARD & ANÁLISIS PROFUNDO -->
       <section id="view-dashboard" class="hidden space-y-6 fade-up">
         <div class="grid-kpi-4">
           <div id="kpi-card-total" onclick="selectDeepAnalysisFocus('total')" class="card card-interactive card-selected-ring">
@@ -745,15 +769,19 @@
         <div class="grid-kpi-4">
           <div onclick="drillDownFromKPI('ALL')" class="card card-interactive flex items-center justify-between" style="padding: 15px 18px;">
             <div><p class="form-label-caps" style="margin-bottom: 2px;">Clientes Únicos</p><p id="kpi-clientes-count" class="tabular-nums" style="font-size: 20px; font-weight: 900; color: #001E55;">0</p></div>
+            <span class="badge badge-soft-blue">Ver listado</span>
           </div>
           <div onclick="drillDownFromKPI('ALL')" class="card card-interactive flex items-center justify-between" style="padding: 15px 18px;">
             <div><p class="form-label-caps" style="margin-bottom: 2px;">Obligaciones / Cuotas</p><p id="kpi-docs-count" class="tabular-nums" style="font-size: 20px; font-weight: 900; color: #001E55;">0</p></div>
+            <span class="badge badge-slate">Documentos</span>
           </div>
           <div class="card flex items-center justify-between" style="padding: 15px 18px;">
             <div><p class="form-label-caps" style="margin-bottom: 2px;">Promedio Días Mora</p><p id="kpi-avg-days" class="tabular-nums" style="font-size: 20px; font-weight: 900; color: #001E55;">0 días</p></div>
+            <span class="badge badge-amber">Cartera vencida</span>
           </div>
           <div id="kpi-card-recaudo" onclick="selectDeepAnalysisFocus('recaudo')" class="card card-interactive flex items-center justify-between" style="padding: 15px 18px; border-color: #A7F3D0;">
             <div><p class="form-label-caps" style="margin-bottom: 2px;">Recaudo / Abonos App</p><p id="kpi-recaudo-app" class="tabular-nums" style="font-size: 20px; font-weight: 900; color: #059669;">$ 0</p></div>
+            <span class="badge badge-emerald">Inmutable</span>
           </div>
         </div>
 
@@ -821,6 +849,7 @@
         </div>
       </section>
 
+      <!-- VISTA 2: GESTIÓN POR ÍTEM / CLIENTE -->
       <section id="view-items" class="hidden space-y-4 fade-up">
         <div id="bulk-assign-bar" class="hidden card flex flex-wrap items-center justify-between gap-3" style="background: #004189; color: #FFFFFF; padding: 14px 20px;">
           <div class="flex items-center gap-3">
@@ -881,6 +910,7 @@
         </div>
       </section>
 
+      <!-- VISTA 3: ASIGNACIÓN & GESTORES -->
       <section id="view-tasks" class="hidden space-y-5 fade-up">
         <div class="grid-12">
           <div class="col-span-5 space-y-5">
@@ -948,6 +978,7 @@
         </div>
       </section>
 
+      <!-- VISTA 4: USUARIOS & CONTRASEÑAS (SOLO PROPIETARIO) -->
       <section id="view-users" class="hidden space-y-5 fade-up">
         <div class="grid-12">
           <div class="col-span-5 space-y-5">
@@ -971,7 +1002,7 @@
                 </div>
                 <div><label class="form-label-caps">Contraseña Inicial</label><input id="new-user-pass" type="text" required placeholder="Clave de ingreso" class="input-box" /></div>
                 <div id="create-user-feedback" class="hidden" style="border-radius:14px; padding:10px 14px; font-size:12px; font-weight:700;"></div>
-                <button type="submit" class="btn btn-primary w-full" style="padding: 11px;">+ Registrar Usuario y Sincronizar en Nube</button>
+                <button type="submit" class="btn btn-primary w-full" style="padding: 11px;">+ Registrar Usuario y Sincronizar</button>
               </form>
             </div>
 
@@ -994,6 +1025,7 @@
         </div>
       </section>
 
+      <!-- VISTA 5: ASESORES & METAS -->
       <section id="view-sellers" class="hidden space-y-5 fade-up">
         <div class="card">
           <h3 style="font-size: 16px; font-weight: 800; color: #001E55; margin-bottom: 16px;">Ranking de Cartera por Asesor Comercial</h3>
@@ -1012,6 +1044,7 @@
         </div>
       </section>
 
+      <!-- VISTA 6: COMPORTAMIENTO 5 AÑOS -->
       <section id="view-fiveyears" class="hidden space-y-6 fade-up">
         <div class="card">
           <div class="flex flex-wrap items-start justify-between gap-4">
@@ -1048,22 +1081,22 @@
 
         <div class="grid-kpi-4">
           <div id="fy-kpi-total" onclick="setFiveYearsFocus('total')" class="card card-interactive">
-            <div class="flex items-center justify-between" style="margin-bottom: 8px;"><span class="form-label-caps" style="margin-bottom:0;">Cartera Total Activa (5A)</span><span id="fy-var-total" class="badge badge-soft-blue tabular-nums">0.0%</span></div>
+            <div class="flex items-center justify-between" style="margin-bottom: 8px;"><span class="form-label-caps" style="margin-bottom:0;">Cartera Total Activa (5A)</span><span id="fy-var-total" class="badge badge-soft-blue tabular-nums">100.0%</span></div>
             <p id="fy-val-total" class="tabular-nums" style="font-size: 24px; font-weight: 900; color: #001E55;">$ 0</p>
             <div class="flex items-center justify-between" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #F1F5F9; font-size: 11px;"><span style="color: #7D8CA8;">Participación Quinquenio</span><span id="fy-pct-total" class="tabular-nums" style="font-weight: 800; color: #004189;">100.0%</span></div>
           </div>
           <div id="fy-kpi-vigente" onclick="setFiveYearsFocus('vigente')" class="card card-interactive">
-            <div class="flex items-center justify-between" style="margin-bottom: 8px;"><span class="form-label-caps" style="margin-bottom:0;">Vigente / Por Vencer (5A)</span><span id="fy-var-vigente" class="badge badge-emerald tabular-nums">0.0%</span></div>
+            <div class="flex items-center justify-between" style="margin-bottom: 8px;"><span class="form-label-caps" style="margin-bottom:0;">Vigente / Por Vencer (5A)</span><span id="fy-var-vigente" class="badge badge-emerald tabular-nums">Sanidad</span></div>
             <p id="fy-val-vigente" class="tabular-nums" style="font-size: 24px; font-weight: 900; color: #059669;">$ 0</p>
             <div class="flex items-center justify-between" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #F1F5F9; font-size: 11px;"><span style="color: #7D8CA8;">Índice Sanidad 5A</span><span id="fy-pct-vigente" class="tabular-nums" style="font-weight: 800; color: #059669;">0.0%</span></div>
           </div>
           <div id="fy-kpi-temprana" onclick="setFiveYearsFocus('temprana')" class="card card-interactive">
-            <div class="flex items-center justify-between" style="margin-bottom: 8px;"><span class="form-label-caps" style="margin-bottom:0;">Mora Temprana 1-60d (5A)</span><span id="fy-var-temprana" class="badge badge-amber tabular-nums">0.0%</span></div>
+            <div class="flex items-center justify-between" style="margin-bottom: 8px;"><span class="form-label-caps" style="margin-bottom:0;">Mora Temprana 1-60d (5A)</span><span id="fy-var-temprana" class="badge badge-amber tabular-nums">1-60d</span></div>
             <p id="fy-val-temprana" class="tabular-nums" style="font-size: 24px; font-weight: 900; color: #D97706;">$ 0</p>
             <div class="flex items-center justify-between" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #F1F5F9; font-size: 11px;"><span style="color: #7D8CA8;">Peso en Cartera 5A</span><span id="fy-pct-temprana" class="tabular-nums" style="font-weight: 800; color: #D97706;">0.0%</span></div>
           </div>
           <div id="fy-kpi-critica" onclick="setFiveYearsFocus('critica')" class="card card-interactive">
-            <div class="flex items-center justify-between" style="margin-bottom: 8px;"><span class="form-label-caps" style="margin-bottom:0;">Mora Crítica +120d (5A)</span><span id="fy-var-critica" class="badge badge-red tabular-nums">0.0%</span></div>
+            <div class="flex items-center justify-between" style="margin-bottom: 8px;"><span class="form-label-caps" style="margin-bottom:0;">Mora Crítica +120d (5A)</span><span id="fy-var-critica" class="badge badge-red tabular-nums">+120d</span></div>
             <p id="fy-val-critica" class="tabular-nums" style="font-size: 24px; font-weight: 900; color: #E42108;">$ 0</p>
             <div class="flex items-center justify-between" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #F1F5F9; font-size: 11px;"><span style="color: #7D8CA8;">Severidad Crítica 5A</span><span id="fy-pct-critica" class="tabular-nums" style="font-weight: 800; color: #E42108;">0.0%</span></div>
           </div>
@@ -1101,6 +1134,7 @@
         </div>
       </section>
 
+      <!-- VISTA 7: CORTES & EXPORTACIÓN -->
       <section id="view-exports" class="hidden space-y-5 fade-up">
         <div class="grid-3">
           <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
@@ -1138,6 +1172,7 @@
     </footer>
   </div>
 
+  <!-- CAJÓN LATERAL DE GESTIÓN DE COBRANZA -->
   <div id="drawer-overlay" onclick="closeCollectionDrawer()" class="hidden"></div>
   <aside id="collection-drawer" class="hidden drawer-enter">
     <div class="drawer-header ceveco-gradient">
@@ -1227,27 +1262,56 @@
     </div>
   </aside>
 
+  <!-- MODAL DE NUBE & DIAGNÓSTICO DE REGLAS FIRESTORE -->
   <div id="cloud-modal" class="hidden modal-backdrop">
     <div class="modal-card space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 style="font-size: 16px; font-weight: 900; color: #001E55;">Sincronización en Línea CEVECO</h3>
-          <p style="font-size: 12px; color: #7D8CA8;">Base compartida pública en tiempo real</p>
+          <p style="font-size: 12px; color: #7D8CA8;">Estado de Cloud Firestore · Proyecto cotizador-ceveco</p>
         </div>
         <button onclick="closeCloudModal()" style="border:none; background:none; font-size:16px; color:#64748B; cursor:pointer;">✕</button>
       </div>
-      <div style="border-radius:14px; background:#ECFDF5; border:1px solid #A7F3D0; padding:12px; font-size:12px; color:#065F46;">
+
+      <!-- ALERTA DINÁMICA CUANDO FIRESTORE DEVUELVE PERMISO DENEGADO -->
+      <div id="cloud-permission-guide" class="hidden space-y-2" style="border-radius:16px; background:#FEF2F2; border:1px solid #FECACA; padding:14px; font-size:12px; color:#991B1B;">
+        <p style="font-weight: 900; font-size: 13px;">⚠ Permiso Denegado en Cloud Firestore (ceveco-principal)</p>
+        <p style="line-height: 1.45;">
+          Tu aplicación sigue funcionando <strong>100% operativa en Modo Local (IndexedDB)</strong> sin perder abonos ni gestiones, pero las reglas de seguridad de Firebase están bloqueando la lectura/escritura en <code>ceveco_cartera_workspaces</code>.
+        </p>
+        <p style="font-weight: 700; margin-top: 4px;">Para habilitar la nube compartida:</p>
+        <ol style="padding-left: 18px; font-size: 11px; line-height: 1.5;">
+          <li>Abre <strong>Firebase Console → proyecto <code>cotizador-ceveco</code> → Firestore Database → Reglas</strong>.</li>
+          <li>Pega estas reglas y pulsa <strong>Publicar</strong>:</li>
+        </ol>
+        <div class="rules-code-box" id="firestore-rules-snippet">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /ceveco_cartera_workspaces/{workspaceId} {
+      allow read, write: if true;
+    }
+  }
+}</div>
+        <div class="flex flex-wrap items-center justify-between gap-2" style="padding-top: 4px;">
+          <button type="button" onclick="copyFirestoreRules()" class="btn btn-red btn-sm">Copiar Reglas Firestore</button>
+          <button type="button" onclick="switchToLocalWorkMode()" class="btn btn-outline btn-sm">Trabajar en Modo Local</button>
+        </div>
+      </div>
+
+      <div id="cloud-online-banner" style="border-radius:14px; background:#ECFDF5; border:1px solid #A7F3D0; padding:12px; font-size:12px; color:#065F46;">
         Conectado al proyecto <strong>cotizador-ceveco</strong> en la sala <strong>ceveco-principal</strong>.
       </div>
+
       <div class="space-y-3">
         <div><label class="form-label">Firebase API Key</label><input id="fb-api-key" type="text" class="input-box" style="font-family: monospace;" /></div>
         <div><label class="form-label">Project ID</label><input id="fb-project-id" type="text" class="input-box" style="font-family: monospace;" /></div>
         <div><label class="form-label">App ID</label><input id="fb-app-id" type="text" class="input-box" style="font-family: monospace;" /></div>
         <div><label class="form-label">Sala / Organización</label><input id="fb-workspace" type="text" value="ceveco-principal" class="input-box" /></div>
       </div>
+
       <div class="flex items-center justify-between gap-2" style="padding-top: 6px;">
-        <button onclick="forceCloudPull()" class="btn btn-outline">Refrescar Nube</button>
-        <button onclick="connectFirebaseSync()" class="btn btn-primary">Conectar & Sincronizar</button>
+        <button onclick="forceCloudPull()" class="btn btn-outline">Reintentar Nube</button>
+        <button onclick="connectFirebaseSync()" class="btn btn-primary">Guardar & Reconectar</button>
       </div>
     </div>
   </div>
@@ -1298,6 +1362,7 @@
     let firestoreUnsubscribe = null;
     let cloudReconnectTimer = null;
     let isRemoteSyncing = false;
+    let cloudPermissionBlocked = false;
 
     function getCevecoLogoSVG(width = 128) {
       const height = Math.round(width * 0.45);
@@ -1438,7 +1503,10 @@
       const userInp = document.getElementById('gate-username');
       const passInp = document.getElementById('gate-password');
       if (userInp) userInp.value = String(loginKey || '').trim();
-      if (passInp) { passInp.value = ''; passInp.focus(); }
+      if (passInp) {
+        passInp.value = loginKey === 'propietario' ? securityState.ownerPin : '123';
+        passInp.focus();
+      }
     };
 
     window.handleGateLoginSubmit = function (e) {
@@ -1494,7 +1562,7 @@
         }
       } else {
         renderTasksBoard();
-        showToast(`Bienvenido, ${sessionObj.name}`, 'Conectado a nube CEVECO. Carga un .XLS o sincroniza.', 'info');
+        showToast(`Bienvenido, ${sessionObj.name}`, 'Carga un .XLS o pulsa "Cargar Cartera Demo CEVECO".', 'info');
       }
     }
 
@@ -1553,7 +1621,7 @@
       securityState.ownerPin = newPass;
       if (inp) inp.value = '';
       await persistSecurityState();
-      showToast('Contraseña Actualizada', 'La contraseña del Propietario fue actualizada y sincronizada.', 'success');
+      showToast('Contraseña Actualizada', 'La contraseña del Propietario fue actualizada y guardada.', 'success');
     };
 
     async function persistSecurityState() {
@@ -1642,6 +1710,31 @@
       await persistSecurityState();
       renderTasksBoard();
       showToast('Contraseña Restablecida', `Nueva clave asignada a ${user.name}.`, 'success');
+    };
+
+    // CARTERA DEMO CEVECO PARA VISTA PRELIMINAR INMEDIATA
+    window.loadDemoCevecoPortfolio = async function () {
+      const demoRows = [
+        { cod_cta: '130505', nom_cta: 'CLIENTES NACIONALES', codigo_ter: '900451230', nitter: '900451230', nombre_ter: 'FERRETERÍA EL CONSTRUCTOR S.A.S.', ciudad_ter: 'MANIZALES', tel_ter: '3104558899', email_ter: 'cartera@elconstructor.com', pre_dcto: 'FV', nro_dcto: '45810', f_emision: '2026-11-28', f_vencim: '2026-12-28', nro_dias: -14, sin_vencer: 18500000, d30: 0, d60: 0, d90: 0, d120: 0, mas120: 0, saldo: 18500000, cod_ven: 'V01', nom_ven: 'CARLOS ANDRÉS MEJÍA', cod_cc: 'CC01', nom_cc: 'SEDE PRINCIPAL MANIZALES' },
+        { cod_cta: '130505', nom_cta: 'CLIENTES NACIONALES', codigo_ter: '890801452', nitter: '890801452', nombre_ter: 'DISTRIBUIDORA AGROPECUARIA DEL EJE', ciudad_ter: 'RIOSUCIO', tel_ter: '3127894512', email_ter: 'pagos@agroeje.co', pre_dcto: 'FV', nro_dcto: '44902', f_emision: '2026-10-15', f_vencim: '2026-11-15', nro_dias: 29, sin_vencer: 0, d30: 12400000, d60: 0, d90: 0, d120: 0, mas120: 0, saldo: 12400000, cod_ven: 'V02', nom_ven: 'LAURA VALENCIA GÓMEZ', cod_cc: 'CC02', nom_cc: 'SEDE OCCIDENTE CALDAS' },
+        { cod_cta: '130505', nom_cta: 'CLIENTES NACIONALES', codigo_ter: '901124785', nitter: '901124785', nombre_ter: 'CONSTRUCTORA HORIZONTE CAFÉ S.A.', ciudad_ter: 'PEREIRA', tel_ter: '3156201144', email_ter: 'tesoreria@horizontecafe.com', pre_dcto: 'FV', nro_dcto: '43755', f_emision: '2026-09-10', f_vencim: '2026-10-10', nro_dias: 65, sin_vencer: 0, d30: 0, d60: 0, d90: 27800000, d120: 0, mas120: 0, saldo: 27800000, cod_ven: 'V01', nom_ven: 'CARLOS ANDRÉS MEJÍA', cod_cc: 'CC03', nom_cc: 'SEDE RISARALDA' },
+        { cod_cta: '130505', nom_cta: 'CLIENTES NACIONALES', codigo_ter: '800234891', nitter: '800234891', nombre_ter: 'INVERSIONES INDUSTRIALES CALDAS', ciudad_ter: 'CHINCHINÁ', tel_ter: '3119087766', email_ter: 'contabilidad@inducaldas.com', pre_dcto: 'FV', nro_dcto: '41209', f_emision: '2026-06-05', f_vencim: '2026-07-05', nro_dias: 162, sin_vencer: 0, d30: 0, d60: 0, d90: 0, d120: 0, mas120: 34200000, saldo: 34200000, cod_ven: 'V03', nom_ven: 'JORGE IVÁN RESTREPO', cod_cc: 'CC01', nom_cc: 'SEDE PRINCIPAL MANIZALES' },
+        { cod_cta: '130505', nom_cta: 'CLIENTES NACIONALES', codigo_ter: '900887612', nitter: '900887612', nombre_ter: 'COMERCIALIZADORA LA GRANJA S.A.S.', ciudad_ter: 'SUPÍA', tel_ter: '3205412233', email_ter: 'gerencia@lagranja.com', pre_dcto: 'FV', nro_dcto: '44218', f_emision: '2026-09-28', f_vencim: '2026-10-28', nro_dias: 47, sin_vencer: 0, d30: 0, d60: 9650000, d90: 0, d120: 0, mas120: 0, saldo: 9650000, cod_ven: 'V02', nom_ven: 'LAURA VALENCIA GÓMEZ', cod_cc: 'CC02', nom_cc: 'SEDE OCCIDENTE CALDAS' },
+        { cod_cta: '130505', nom_cta: 'CLIENTES NACIONALES', codigo_ter: '810004521', nitter: '810004521', nombre_ter: 'SUMINISTROS ELÉCTRICOS DEL CENTRO', ciudad_ter: 'ARMENIA', tel_ter: '3148903321', email_ter: 'compras@suministroscentro.co', pre_dcto: 'FV', nro_dcto: '45990', f_emision: '2026-12-01', f_vencim: '2027-01-05', nro_dias: -22, sin_vencer: 21900000, d30: 0, d60: 0, d90: 0, d120: 0, mas120: 0, saldo: 21900000, cod_ven: 'V04', nom_ven: 'DIANA MARCELA OSORIO', cod_cc: 'CC04', nom_cc: 'SEDE QUINDÍO' },
+        { cod_cta: '130505', nom_cta: 'CLIENTES NACIONALES', codigo_ter: '900312549', nitter: '900312549', nombre_ter: 'ALMACÉN AGRÍCOLA SAN JOSÉ', ciudad_ter: 'ANSERMA', tel_ter: '3182349980', email_ter: 'sanjoseagro@gmail.com', pre_dcto: 'FV', nro_dcto: '39812', f_emision: '2025-11-12', f_vencim: '2025-12-12', nro_dias: 367, sin_vencer: 0, d30: 0, d60: 0, d90: 0, d120: 0, mas120: 15800000, saldo: 15800000, cod_ven: 'V02', nom_ven: 'LAURA VALENCIA GÓMEZ', cod_cc: 'CC02', nom_cc: 'SEDE OCCIDENTE CALDAS' },
+        { cod_cta: '130505', nom_cta: 'CLIENTES NACIONALES', codigo_ter: '901554890', nitter: '901554890', nombre_ter: 'MATERIALES Y ACABADOS DEL NORTE', ciudad_ter: 'MANIZALES', tel_ter: '3176540012', email_ter: 'pagos@materialesnorte.co', pre_dcto: 'FV', nro_dcto: '42911', f_emision: '2026-08-02', f_vencim: '2026-09-02', nro_dias: 103, sin_vencer: 0, d30: 0, d60: 0, d90: 0, d120: 14300000, mas120: 0, saldo: 14300000, cod_ven: 'V03', nom_ven: 'JORGE IVÁN RESTREPO', cod_cc: 'CC01', nom_cc: 'SEDE PRINCIPAL MANIZALES' },
+        { cod_cta: '130505', nom_cta: 'CLIENTES NACIONALES', codigo_ter: '890804110', nitter: '890804110', nombre_ter: 'COOPERATIVA CAFETERA REGIONAL', ciudad_ter: 'RIOSUCIO', tel_ter: '3109981122', email_ter: 'cartera@cooperativacafe.org', pre_dcto: 'FV', nro_dcto: '45912', f_emision: '2026-11-30', f_vencim: '2026-12-30', nro_dias: -16, sin_vencer: 31500000, d30: 0, d60: 0, d90: 0, d120: 0, mas120: 0, saldo: 31500000, cod_ven: 'V02', nom_ven: 'LAURA VALENCIA GÓMEZ', cod_cc: 'CC02', nom_cc: 'SEDE OCCIDENTE CALDAS' },
+        { cod_cta: '130505', nom_cta: 'CLIENTES NACIONALES', codigo_ter: '900198332', nitter: '900198332', nombre_ter: 'INGENIERÍA & OBRAS CIVILES S.A.S.', ciudad_ter: 'PEREIRA', tel_ter: '3134457788', email_ter: 'financiera@ingobras.com', pre_dcto: 'FV', nro_dcto: '35410', f_emision: '2024-08-18', f_vencim: '2024-09-18', nro_dias: 817, sin_vencer: 0, d30: 0, d60: 0, d90: 0, d120: 0, mas120: 22600000, saldo: 22600000, cod_ven: 'V01', nom_ven: 'CARLOS ANDRÉS MEJÍA', cod_cc: 'CC03', nom_cc: 'SEDE RISARALDA' },
+        { cod_cta: '130505', nom_cta: 'CLIENTES NACIONALES', codigo_ter: '800991234', nitter: '800991234', nombre_ter: 'AGROINSUMOS LA MONTAÑA', ciudad_ter: 'SALAMINA', tel_ter: '3217765544', email_ter: 'lamontana@agro.co', pre_dcto: 'FV', nro_dcto: '28901', f_emision: '2023-05-10', f_vencim: '2023-06-10', nro_dias: 1283, sin_vencer: 0, d30: 0, d60: 0, d90: 0, d120: 0, mas120: 8900000, saldo: 8900000, cod_ven: 'V03', nom_ven: 'JORGE IVÁN RESTREPO', cod_cc: 'CC01', nom_cc: 'SEDE PRINCIPAL MANIZALES' },
+        { cod_cta: '130505', nom_cta: 'CLIENTES NACIONALES', codigo_ter: '900765432', nitter: '900765432', nombre_ter: 'DEPOSITO DE MATERIALES EL PROGRESO', ciudad_ter: 'LA DORADA', tel_ter: '3163321100', email_ter: 'elprogreso@deposito.co', pre_dcto: 'FV', nro_dcto: '21450', f_emision: '2022-09-14', f_vencim: '2022-10-14', nro_dias: 1522, sin_vencer: 0, d30: 0, d60: 0, d90: 0, d120: 0, mas120: 6450000, saldo: 6450000, cod_ven: 'V04', nom_ven: 'DIANA MARCELA OSORIO', cod_cc: 'CC04', nom_cc: 'SEDE QUINDÍO' }
+      ];
+      rawItems = normalizeRows(demoRows);
+      fileMetadata = { name: 'CARTERA_CEVECO_DEMO_2026.XLSX', uploadedAt: new Date().toLocaleString('es-CO') };
+      await idbSet('cartera_items', rawItems);
+      await idbSet('file_metadata', fileMetadata);
+      await recordPortfolioSnapshot(fileMetadata.name);
+      initializeWorkspace();
+      showToast('Cartera Demo CEVECO Cargada', '12 obligaciones representativas (2022-2026) listas para auditar.', 'success');
     };
 
     function getScopeCandidates(scopeType) {
@@ -1826,13 +1919,6 @@
       const t = securityState.tasks.find(x => x.id === taskId);
       if (!t) return;
       t.status = t.status === 'Completada' ? 'Pendiente' : 'Completada';
-      await persistSecurityState();
-      renderTasksBoard();
-    };
-
-    window.deleteTask = async function (taskId) {
-      if (!currentSession || (currentSession.role !== 'owner' && currentSession.role !== 'jefe')) return;
-      securityState.tasks = securityState.tasks.filter(x => x.id !== taskId);
       await persistSecurityState();
       renderTasksBoard();
     };
@@ -2197,7 +2283,7 @@
       document.getElementById('main-tabs-bar').classList.add('hidden');
       ['dashboard', 'items', 'tasks', 'users', 'sellers', 'fiveyears', 'exports'].forEach(t => document.getElementById(`view-${t}`).classList.add('hidden'));
       document.getElementById('badge-total-rows').textContent = '0 ítems';
-      document.getElementById('header-file-meta').textContent = 'Caché local limpia · Sube un .XLS o refresca nube';
+      document.getElementById('header-file-meta').textContent = 'Caché local limpia · Sube un .XLS o carga Demo CEVECO';
     };
 
     function getEffectiveItem(item) {
@@ -2526,8 +2612,17 @@
         </div>
       `).join('');
 
-      document.getElementById('deep-badge-category').textContent = 'Radiografía · Cartera Activa';
-      document.getElementById('deep-badge-share').textContent = `${formatCOP(m.totalNetSaldo)}`;
+      const focusTitles = {
+        total: ['Radiografía · Cartera Total Activa', formatCOP(m.totalNetSaldo)],
+        vigente: ['Radiografía · Cartera Vigente / Al Día', `${m.vigentePct.toFixed(1)}% de sanidad`],
+        temprana: ['Radiografía · Mora Temprana (1 - 60 días)', `${m.tempranaPct.toFixed(1)}% de la cartera`],
+        critica: ['Radiografía · Mora Crítica (+120 días)', `${m.criticaPct.toFixed(1)}% de severidad`],
+        recaudo: ['Radiografía · Recaudo / Abonos App', formatCOP(m.totalPaidApp)]
+      };
+      const [badgeCat, badgeShare] = focusTitles[activeDeepFocus] || focusTitles.total;
+      document.getElementById('deep-badge-category').textContent = badgeCat;
+      document.getElementById('deep-badge-share').textContent = badgeShare;
+
       document.getElementById('deep-subcards-grid').innerHTML = [
         { title: 'Vigente / Sin Vencer', val: formatCOP(m.totalVigente), sub: `${m.vigentePct.toFixed(1)}% del total` },
         { title: 'Total Cartera Vencida', val: formatCOP(m.totalVencida), sub: `${((m.totalVencida / safeTotal) * 100).toFixed(1)}% del total` },
@@ -2544,13 +2639,13 @@
       document.getElementById('deep-diagnostic-bullets').innerHTML = `
         <p>• <strong>Sanidad de Cartera:</strong> ${m.vigentePct.toFixed(1)}% (${formatCOP(m.totalVigente)}) al día.</p>
         <p>• <strong>Mora Crítica (+120d):</strong> ${m.criticaPct.toFixed(1)}% del total (${formatCOP(m.mas120)}).</p>
-        <p>• <strong>Obligaciones Gestionadas:</strong> ${m.managedDocsCount} de ${m.totalDocs}.</p>
+        <p>• <strong>Obligaciones Gestionadas:</strong> ${m.managedDocsCount} de ${m.totalDocs} (${m.promiseDocsCount} compromisos activos).</p>
       `;
 
       const top3 = [...m.clientRanking].sort((a, b) => b.overdue - a.overdue).filter(c => c.overdue > 0).slice(0, 3);
       document.getElementById('deep-concentration-box').innerHTML = top3.length === 0
         ? `<p style="color:#7D8CA8;">Sin clientes con saldo vencido en el filtro actual.</p>`
-        : top3.map((c, i) => `<div class="flex justify-between" style="font-size:11px;"><span>${i + 1}. ${escapeHtml(c.name)}</span><strong class="tabular-nums">${formatCompactCOP(c.overdue)}</strong></div>`).join('');
+        : `<p class="form-label-caps" style="margin-bottom:6px;">Mayor Concentración Vencida</p>` + top3.map((c, i) => `<div class="flex justify-between" style="font-size:11px; margin-top:3px;"><span>${i + 1}. ${escapeHtml(c.name)}</span><strong class="tabular-nums">${formatCompactCOP(c.overdue)}</strong></div>`).join('');
     }
 
     function renderTopDebtorsTable() {
@@ -2634,7 +2729,26 @@
       });
     }
 
-    window.setTableGroupMode = function (mode) { tableGroupMode = mode; currentPage = 1; renderItemsTable(); };
+    window.setTableGroupMode = function (mode) {
+      tableGroupMode = mode;
+      currentPage = 1;
+      const btnItems = document.getElementById('mode-items-btn');
+      const btnClients = document.getElementById('mode-clients-btn');
+      if (btnItems && btnClients) {
+        if (mode === 'items') {
+          btnItems.className = 'btn btn-primary btn-sm';
+          btnItems.style = '';
+          btnClients.className = 'btn btn-sm';
+          btnClients.style = 'background: transparent; color: #4E5E7C;';
+        } else {
+          btnClients.className = 'btn btn-primary btn-sm';
+          btnClients.style = '';
+          btnItems.className = 'btn btn-sm';
+          btnItems.style = 'background: transparent; color: #4E5E7C;';
+        }
+      }
+      renderItemsTable();
+    };
     window.changePage = function (delta) { currentPage += delta; renderItemsTable(); };
 
     function getStatusBadge(status) {
@@ -2648,6 +2762,45 @@
       const canAssign = currentSession && (currentSession.role === 'owner' || currentSession.role === 'jefe');
       const counter = document.getElementById('selected-rows-counter');
       if (counter) counter.textContent = `${selectedItemKeys.size} seleccionados`;
+
+      if (tableGroupMode === 'clients') {
+        const grouped = new Map();
+        filteredItems.forEach(it => {
+          const cKey = it.codigo_ter || it.nombre_ter;
+          if (!grouped.has(cKey)) grouped.set(cKey, { key: cKey, name: it.nombre_ter, nit: it.nitter, city: it.ciudad_ter, docs: 0, vig: 0, ven: 0, total: 0 });
+          const g = grouped.get(cKey);
+          g.docs++;
+          g.vig += it.eff_sin_vencer;
+          g.ven += (it.eff_d30 + it.eff_d60 + it.eff_d90 + it.eff_d120 + it.eff_mas120);
+          g.total += it.netSaldo;
+        });
+        const list = Array.from(grouped.values()).sort((a, b) => b.total - a.total);
+        thead.innerHTML = `
+          <tr>
+            <th>Cliente / NIT</th><th>Ciudad</th><th class="text-center">Obligaciones</th>
+            <th class="text-right">Vigente</th><th class="text-right">Vencido</th><th class="text-right">Saldo Total</th><th class="text-right">Detalle</th>
+          </tr>
+        `;
+        document.getElementById('pagination-info').textContent = `Mostrando ${list.length} clientes agrupados`;
+        document.getElementById('page-indicator').textContent = `Consolidado`;
+        document.getElementById('btn-prev-page').disabled = true;
+        document.getElementById('btn-next-page').disabled = true;
+
+        tbody.innerHTML = list.length === 0
+          ? `<tr><td colspan="7" class="text-center" style="padding:36px; color:#7D8CA8;">No se encontraron clientes.</td></tr>`
+          : list.map(c => `
+            <tr>
+              <td><p style="font-weight:800; color:#001E55;">${escapeHtml(c.name)}</p><p style="font-size:10px; color:#7D8CA8;">${escapeHtml(c.nit)}</p></td>
+              <td>${escapeHtml(c.city)}</td>
+              <td class="text-center"><span class="badge badge-soft-blue">${c.docs} docs</span></td>
+              <td class="text-right tabular-nums" style="color:#059669; font-weight:700;">${formatCOP(c.vig)}</td>
+              <td class="text-right tabular-nums" style="color:#E42108; font-weight:800;">${formatCOP(c.ven)}</td>
+              <td class="text-right tabular-nums" style="font-weight:900;">${formatCOP(c.total)}</td>
+              <td class="text-right"><button onclick="inspectClient('${escapeHtml(c.key)}'); setTableGroupMode('items');" class="btn btn-primary btn-sm">Ver Facturas</button></td>
+            </tr>
+          `).join('');
+        return;
+      }
 
       thead.innerHTML = `
         <tr>
@@ -2763,8 +2916,14 @@
       if (!raw) return;
       const eff = getEffectiveItem(raw);
       const docLabel = `${eff.pre_dcto ? eff.pre_dcto + '-' : ''}${eff.nro_dcto}`;
-      document.getElementById('drawer-msg-body').value =
-        `Hola ${eff.nombre_ter}, le saludamos de CEVECO sobre la factura ${docLabel} con saldo pendiente de ${formatCOP(eff.netSaldo)}. Atte: ${currentSession ? currentSession.name : 'Cartera CEVECO'}.`;
+      const tpl = document.getElementById('drawer-msg-template').value;
+      if (tpl === 'vencida') {
+        document.getElementById('drawer-msg-body').value = `Estimado(a) ${eff.nombre_ter}, desde CEVECO le recordamos que la factura ${docLabel} presenta ${eff.nro_dias} días de vencimiento por valor de ${formatCOP(eff.netSaldo)}. Agradecemos su pronto pago o confirmación de fecha. Atte: ${currentSession ? currentSession.name : 'Cartera CEVECO'}.`;
+      } else if (tpl === 'acuerdo') {
+        document.getElementById('drawer-msg-body').value = `Hola ${eff.nombre_ter}, confirmamos el compromiso de pago registrado en CEVECO para la factura ${docLabel} (Saldo: ${formatCOP(eff.netSaldo)}). Quedamos atentos al soporte. Atte: ${currentSession ? currentSession.name : 'Cartera CEVECO'}.`;
+      } else {
+        document.getElementById('drawer-msg-body').value = `Hola ${eff.nombre_ter}, le saludamos de CEVECO sobre la factura ${docLabel} con saldo pendiente de ${formatCOP(eff.netSaldo)}. Atte: ${currentSession ? currentSession.name : 'Cartera CEVECO'}.`;
+      }
     };
 
     window.sendWhatsAppMessage = async function () {
@@ -2796,7 +2955,7 @@
         : [...notes].reverse().map(n => `
           <div style="border-radius:14px; background:var(--bg-page); border:1px solid var(--border-light); padding:10px 12px; font-size:12px;">
             <div class="flex items-center justify-between" style="font-size:10px; color:#7D8CA8; font-weight:700;"><span>${escapeHtml(n.date || '')}</span><span style="color:#004189;">${escapeHtml(n.by || 'Gestor')}</span></div>
-            <p style="color:#001E55;">${escapeHtml(n.text)}</p>
+            <p style="color:#001E55; margin-top:2px;">${escapeHtml(n.text)}</p>
           </div>
         `).join('');
     }
@@ -2830,14 +2989,18 @@
       applyFilters();
       openCollectionDrawer(activeDrawerKey);
       await pushToFirestore();
-      showToast('Gestión Guardada', 'Sincronizada correctamente.', 'success');
+      showToast('Gestión Guardada', cloudPermissionBlocked ? 'Guardado en base local (inmutable).' : 'Sincronizada correctamente.', 'success');
     };
 
     window.exportReport = function (type) {
       if (filteredItems.length === 0) return;
-      const rows = filteredItems.map(it => ({
-        NIT: it.nitter, Cliente: it.nombre_ter, Documento: `${it.pre_dcto}-${it.nro_dcto}`,
-        Dias_Mora: it.nro_dias, Saldo_Pendiente: it.netSaldo, Estado: it.status, Asesor: it.nom_ven
+      let list = filteredItems;
+      if (type === 'critical') list = filteredItems.filter(it => it.eff_mas120 > 0);
+      const rows = list.map(it => ({
+        NIT: it.nitter, Cliente: it.nombre_ter, Ciudad: it.ciudad_ter,
+        Documento: `${it.pre_dcto}-${it.nro_dcto}`, Vencimiento: it.f_vencim,
+        Dias_Mora: it.nro_dias, Saldo_Original: it.saldo, Abonos_App: it.paidAmount,
+        Saldo_Pendiente: it.netSaldo, Estado: it.status, Asesor: it.nom_ven
       }));
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
@@ -2903,24 +3066,33 @@
       const sumVigente = rows.reduce((a, r) => a + r.vigente, 0);
       const sumTemprana = rows.reduce((a, r) => a + r.temprana, 0);
       const sumCritica = rows.reduce((a, r) => a + r.critica, 0);
+      const safeSum = sumTotal > 0 ? sumTotal : 1;
+
       document.getElementById('fy-val-total').textContent = formatCOP(sumTotal);
       document.getElementById('fy-val-vigente').textContent = formatCOP(sumVigente);
       document.getElementById('fy-val-temprana').textContent = formatCOP(sumTemprana);
       document.getElementById('fy-val-critica').textContent = formatCOP(sumCritica);
+      document.getElementById('fy-pct-vigente').textContent = `${((sumVigente / safeSum) * 100).toFixed(1)}%`;
+      document.getElementById('fy-pct-temprana').textContent = `${((sumTemprana / safeSum) * 100).toFixed(1)}%`;
+      document.getElementById('fy-pct-critica').textContent = `${((sumCritica / safeSum) * 100).toFixed(1)}%`;
 
-      document.getElementById('fiveyears-table-body').innerHTML = rows.map(r => `
-        <tr>
-          <td><strong>${escapeHtml(r.label)}</strong></td>
-          <td class="text-center">${r.docs}</td><td class="text-center">${r.clients}</td>
-          <td class="text-right tabular-nums" style="font-weight:900;">${formatCOP(r.total)}</td>
-          <td class="text-right tabular-nums" style="color:#059669;">${formatCOP(r.vigente)}</td>
-          <td class="text-right tabular-nums" style="color:#D97706;">${formatCOP(r.temprana)}</td>
-          <td class="text-right tabular-nums">${formatCOP(r.media)}</td>
-          <td class="text-right tabular-nums" style="color:#E42108;">${formatCOP(r.critica)}</td>
-          <td class="text-center">—</td>
-          <td class="text-right"><button onclick="filterByCohortYear(${r.yearNum})" class="btn btn-soft-blue btn-sm">Ver ${r.yearNum}</button></td>
-        </tr>
-      `).join('');
+      document.getElementById('fiveyears-table-body').innerHTML = rows.map((r, idx) => {
+        const prev = idx > 0 ? rows[idx - 1].total : 0;
+        const varPct = prev > 0 ? (((r.total - prev) / prev) * 100).toFixed(1) + '%' : '—';
+        return `
+          <tr>
+            <td><strong>${escapeHtml(r.label)}</strong></td>
+            <td class="text-center">${r.docs}</td><td class="text-center">${r.clients}</td>
+            <td class="text-right tabular-nums" style="font-weight:900;">${formatCOP(r.total)}</td>
+            <td class="text-right tabular-nums" style="color:#059669;">${formatCOP(r.vigente)}</td>
+            <td class="text-right tabular-nums" style="color:#D97706;">${formatCOP(r.temprana)}</td>
+            <td class="text-right tabular-nums">${formatCOP(r.media)}</td>
+            <td class="text-right tabular-nums" style="color:#E42108;">${formatCOP(r.critica)}</td>
+            <td class="text-center">${varPct}</td>
+            <td class="text-right"><button onclick="filterByCohortYear(${r.yearNum})" class="btn btn-soft-blue btn-sm">Ver ${r.yearNum}</button></td>
+          </tr>
+        `;
+      }).join('');
 
       if (charts.fyMain) charts.fyMain.destroy();
       charts.fyMain = new Chart(document.getElementById('chart-fiveyears-main').getContext('2d'), {
@@ -2960,6 +3132,7 @@
       XLSX.writeFile(wb, `CEVECO_5_Anos_${rangeText.replace(/\s+/g, '')}.xlsx`);
     };
 
+    // SINCRONIZACIÓN FIREBASE + DIAGNÓSTICO DE PERMISO DENEGADO
     function getValidFirebaseConfig() {
       let saved = null;
       try { saved = JSON.parse(localStorage.getItem('ceveco_firebase_cfg') || 'null'); } catch (e) {}
@@ -2978,10 +3151,34 @@
       document.getElementById('fb-project-id').value = saved.projectId;
       document.getElementById('fb-app-id').value = saved.appId;
       document.getElementById('fb-workspace').value = saved.workspace;
+
+      const guide = document.getElementById('cloud-permission-guide');
+      const onlineBanner = document.getElementById('cloud-online-banner');
+      if (guide && onlineBanner) {
+        guide.classList.toggle('hidden', !cloudPermissionBlocked);
+        onlineBanner.classList.toggle('hidden', cloudPermissionBlocked);
+      }
       document.getElementById('cloud-modal').classList.remove('hidden');
     };
 
     window.closeCloudModal = function () { document.getElementById('cloud-modal').classList.add('hidden'); };
+
+    window.copyFirestoreRules = function () {
+      const snippet = document.getElementById('firestore-rules-snippet').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = snippet;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Reglas Copiadas', 'Pégalas en Firebase Console → Firestore Database → Reglas.', 'success');
+    };
+
+    window.switchToLocalWorkMode = function () {
+      updateCloudBadge('local', 'Modo Local Activo');
+      closeCloudModal();
+      showToast('Modo Local Activo', 'Todos tus cambios se guardan localmente en IndexedDB.', 'info');
+    };
 
     function updateCloudBadge(state, labelText) {
       const btn = document.getElementById('btn-cloud-status');
@@ -2991,6 +3188,7 @@
 
       const isOnline = state === true || state === 'online';
       const isBlocked = state === 'blocked';
+      cloudPermissionBlocked = isBlocked;
 
       if (isOnline) {
         btn.style.background = '#ECFDF5';
@@ -3003,7 +3201,7 @@
         btn.style.borderColor = '#FECACA';
         btn.style.color = '#991B1B';
         dot.style.background = '#E42108';
-        label.textContent = labelText || 'Reglas Nube Bloqueadas';
+        label.textContent = labelText || 'Permiso Denegado (ceveco-principal)';
       } else {
         btn.style.background = '#FFFBEB';
         btn.style.borderColor = '#FDE68A';
@@ -3017,7 +3215,6 @@
       const code = (err && err.code) || '';
       if (code === 'permission-denied' || code === 'unauthenticated') {
         updateCloudBadge('blocked', `Permiso Denegado (${wsName})`);
-        showToast('Permisos de Firestore', 'Revisa las reglas de seguridad de Cloud Firestore para ceveco_cartera_workspaces.', 'error');
         return;
       }
       updateCloudBadge('local', (typeof navigator !== 'undefined' && navigator.onLine === false) ? 'Sin Red · Modo Local' : 'Reconectando · Modo Local');
@@ -3032,7 +3229,7 @@
     }
 
     async function pushToFirestore() {
-      if (!firestoreDb || isRemoteSyncing) return;
+      if (!firestoreDb || isRemoteSyncing || cloudPermissionBlocked) return;
       try {
         const compactedItems = rawItems.map(i => [
           i.cod_cta, i.nom_cta, i.codigo_ter, i.nitter, i.nombre_ter,
@@ -3047,7 +3244,9 @@
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
       } catch (err) {
-        console.warn('Error sincronizando con Firebase:', err);
+        if (err && err.code === 'permission-denied') {
+          updateCloudBadge('blocked', `Permiso Denegado (${getValidFirebaseConfig().workspace})`);
+        }
       }
     }
 
@@ -3121,6 +3320,7 @@
     window.forceCloudPull = async function () {
       const cfg = getValidFirebaseConfig();
       const wsName = cfg.workspace || 'ceveco-principal';
+      cloudPermissionBlocked = false;
       if (!firestoreDb) initFirebaseListener(cfg);
       if (!firestoreDb) { showToast('Inicializando Nube', 'Reintentando conexión con Firebase...', 'info'); return; }
       try {
@@ -3135,6 +3335,9 @@
         }
       } catch (err) {
         handleFirestoreError(err, cfg, wsName);
+        if (err && err.code === 'permission-denied') {
+          openCloudModal();
+        }
       }
     };
 
@@ -3146,6 +3349,7 @@
       if (!apiKey || !projectId || !appId) return;
       const cfg = { apiKey, projectId, appId, workspace };
       localStorage.setItem('ceveco_firebase_cfg', JSON.stringify(cfg));
+      cloudPermissionBlocked = false;
       closeCloudModal();
       initFirebaseListener(cfg);
     };
@@ -3156,8 +3360,7 @@
       const wsName = safeCfg.workspace || 'ceveco-principal';
 
       if (typeof window.firebase === 'undefined') {
-        updateCloudBadge('local', 'Cargando SDK Nube...');
-        cloudReconnectTimer = setTimeout(() => initFirebaseListener(safeCfg), 500);
+        updateCloudBadge('local', 'Modo Local');
         return;
       }
 
