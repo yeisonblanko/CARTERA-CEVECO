@@ -305,9 +305,16 @@
     .card-interactive:hover { border-color: var(--blue-primary); box-shadow: 0 8px 20px -6px rgba(0, 30, 85, 0.1); transform: translateY(-1px); }
     .card-selected-ring { border: 2px solid var(--blue-primary) !important; box-shadow: 0 6px 18px -4px rgba(0, 65, 137, 0.16); }
 
+    /* FIX 2: Campo de búsqueda de cliente mucho más ancho para visualizar nombres completos y NIT */
     .grid-filters { display: grid; grid-template-columns: repeat(1, 1fr); gap: 12px; align-items: end; }
-    @media (min-width: 640px) { .grid-filters { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1100px) { .grid-filters { grid-template-columns: repeat(6, 1fr); } }
+    @media (min-width: 640px) {
+      .grid-filters { grid-template-columns: repeat(2, 1fr); }
+      #client-search-wrapper { grid-column: span 2; }
+    }
+    @media (min-width: 1100px) {
+      .grid-filters { grid-template-columns: 1fr 1fr 2.4fr 1fr 1fr auto; }
+      #client-search-wrapper { grid-column: auto; }
+    }
 
     .grid-kpi-4 { display: grid; grid-template-columns: repeat(1, 1fr); gap: 16px; }
     @media (min-width: 640px) { .grid-kpi-4 { grid-template-columns: repeat(2, 1fr); } }
@@ -370,7 +377,7 @@
       left: 0;
       right: 0;
       top: calc(100% + 5px);
-      max-height: 250px;
+      max-height: 290px;
       overflow-y: auto;
       background: #FFFFFF;
       border: 1px solid var(--border-light);
@@ -378,10 +385,16 @@
       box-shadow: 0 20px 30px -10px rgba(0, 20, 60, 0.22);
       z-index: 80;
     }
+    /* FIX 2: Menú desplegable de clientes amplio para mostrar todo el nombre y NIT sin cortar */
+    #client-autocomplete-list {
+      min-width: 100%;
+      width: max-content;
+      max-width: min(520px, 92vw);
+    }
     .autocomplete-item {
       width: 100%;
       text-align: left;
-      padding: 8px 14px;
+      padding: 9px 14px;
       font-size: 12px;
       border: none;
       border-bottom: 1px solid #F1F5F9;
@@ -390,10 +403,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 14px;
       cursor: pointer;
     }
     .autocomplete-item:hover { background: var(--blue-primary); color: #FFFFFF; }
+    #client-autocomplete-list .autocomplete-item span:first-child {
+      white-space: normal;
+      line-height: 1.3;
+    }
+    #client-autocomplete-list .autocomplete-item span:last-child {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
     .modal-backdrop {
       position: fixed;
@@ -671,7 +692,7 @@
               <label class="form-label-caps">Buscar Cliente (Nombre o NIT)</label>
               <div style="position: relative; display: flex; align-items: center;">
                 <input id="filter-client-search" type="text" autocomplete="off" placeholder="Todos los Clientes..."
-                  onfocus="openClientDropdown()" oninput="onClientSearchInput(this.value)" class="input-pill" style="padding-right: 30px;" />
+                  onfocus="openClientDropdown()" oninput="onClientSearchInput(this.value)" class="input-pill" style="padding-right: 32px;" />
                 <button type="button" id="btn-clear-client-filter" onclick="clearClientFilter()" class="hidden"
                   style="position: absolute; right: 8px; width: 20px; height: 20px; border-radius: 99px; border: none; background: #E2E8F0; color: #475569; font-size: 10px; font-weight: 900; cursor: pointer;">✕</button>
               </div>
@@ -1273,7 +1294,6 @@
         <button onclick="closeCloudModal()" style="border:none; background:none; font-size:16px; color:#64748B; cursor:pointer;">✕</button>
       </div>
 
-      <!-- ALERTA DINÁMICA CUANDO FIRESTORE DEVUELVE PERMISO DENEGADO -->
       <div id="cloud-permission-guide" class="hidden space-y-2" style="border-radius:16px; background:#FEF2F2; border:1px solid #FECACA; padding:14px; font-size:12px; color:#991B1B;">
         <p style="font-weight: 900; font-size: 13px;">⚠ Permiso Denegado en Cloud Firestore (ceveco-principal)</p>
         <p style="line-height: 1.45;">
@@ -1340,7 +1360,7 @@ service cloud.firestore {
     let managementMap = {};
     let securityState = JSON.parse(JSON.stringify(DEFAULT_SECURITY_STATE));
     let currentSession = null;
-    let fileMetadata = { name: '', uploadedAt: null };
+    let fileMetadata = { name: '', uploadedAt: null, uploadedAtTs: 0 };
     let selectedClientCode = 'ALL';
     let selectedTaskScopeCode = '';
     let selectedItemKeys = new Set();
@@ -1362,6 +1382,7 @@ service cloud.firestore {
     let firestoreUnsubscribe = null;
     let cloudReconnectTimer = null;
     let isRemoteSyncing = false;
+    let isPushingToCloud = false;
     let cloudPermissionBlocked = false;
 
     function getCevecoLogoSVG(width = 128) {
@@ -1729,7 +1750,7 @@ service cloud.firestore {
         { cod_cta: '130505', nom_cta: 'CLIENTES NACIONALES', codigo_ter: '900765432', nitter: '900765432', nombre_ter: 'DEPOSITO DE MATERIALES EL PROGRESO', ciudad_ter: 'LA DORADA', tel_ter: '3163321100', email_ter: 'elprogreso@deposito.co', pre_dcto: 'FV', nro_dcto: '21450', f_emision: '2022-09-14', f_vencim: '2022-10-14', nro_dias: 1522, sin_vencer: 0, d30: 0, d60: 0, d90: 0, d120: 0, mas120: 6450000, saldo: 6450000, cod_ven: 'V04', nom_ven: 'DIANA MARCELA OSORIO', cod_cc: 'CC04', nom_cc: 'SEDE QUINDÍO' }
       ];
       rawItems = normalizeRows(demoRows);
-      fileMetadata = { name: 'CARTERA_CEVECO_DEMO_2026.XLSX', uploadedAt: new Date().toLocaleString('es-CO') };
+      fileMetadata = { name: 'CARTERA_CEVECO_DEMO_2026.XLSX', uploadedAt: new Date().toLocaleString('es-CO'), uploadedAtTs: Date.now() };
       await idbSet('cartera_items', rawItems);
       await idbSet('file_metadata', fileMetadata);
       await recordPortfolioSnapshot(fileMetadata.name);
@@ -2189,13 +2210,13 @@ service cloud.firestore {
     function normalizeRows(rawList) {
       const seenKeys = new Map();
       return rawList
-        .filter(r => r && (getColValue(r, ['nombre_ter', 'cliente', 'tercero']) || getColValue(r, ['nro_dcto', 'documento', 'factura']) || parseNumber(getColValue(r, ['saldo', 'saldo_total', 'valor'])) !== 0))
+        .filter(r => r && (getColValue(r, ['nombre_ter', 'cliente', 'tercero', 'razon_social']) || getColValue(r, ['nro_dcto', 'documento', 'factura', 'numero']) || parseNumber(getColValue(r, ['saldo', 'saldo_total', 'valor', 'total'])) !== 0))
         .map((r, idx) => {
           const item = {
             rowIndex: idx,
             cod_cta: String(getColValue(r, ['cod_cta', 'cuenta', 'codigo_cuenta']) || '').trim(),
             nom_cta: String(getColValue(r, ['nom_cta', 'nombre_cuenta', 'descripcion_cuenta']) || 'CARTERA GENERAL').trim(),
-            codigo_ter: String(getColValue(r, ['codigo_ter', 'cod_ter', 'nit', 'nitter']) || '').trim(),
+            codigo_ter: String(getColValue(r, ['codigo_ter', 'cod_ter', 'nit', 'nitter', 'cedula']) || '').trim(),
             nitter: String(getColValue(r, ['nitter', 'nit', 'codigo_ter', 'cedula']) || '').trim(),
             nombre_ter: String(getColValue(r, ['nombre_ter', 'cliente', 'razon_social', 'tercero']) || 'CLIENTE SIN NOMBRE').trim(),
             ciudad_ter: String(getColValue(r, ['ciudad_ter', 'ciudad', 'municipio']) || 'SIN CIUDAD').trim(),
@@ -2227,12 +2248,21 @@ service cloud.firestore {
         });
     }
 
+    // FIX 1: Detección mejorada de encabezados (hasta fila 25) normalizando tildes, espacios y mayúsculas
     function extractRowsFromSheet(sheet) {
       const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
       let headerRowIndex = 0;
-      for (let i = 0; i < Math.min(15, matrix.length); i++) {
-        const rowStr = (matrix[i] || []).map(c => String(c).toLowerCase()).join('|');
-        if (rowStr.includes('nombre_ter') || rowStr.includes('nro_dcto') || (rowStr.includes('saldo') && (rowStr.includes('cliente') || rowStr.includes('nit')))) {
+      const limit = Math.min(25, matrix.length);
+      for (let i = 0; i < limit; i++) {
+        const rowStr = (matrix[i] || [])
+          .map(c => String(c || '').toLowerCase().trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''))
+          .join('|');
+        if (
+          rowStr.includes('nombreter') ||
+          rowStr.includes('nrodcto') ||
+          rowStr.includes('codigoter') ||
+          (rowStr.includes('saldo') && (rowStr.includes('cliente') || rowStr.includes('nit') || rowStr.includes('tercero') || rowStr.includes('factura') || rowStr.includes('documento')))
+        ) {
           headerRowIndex = i;
           break;
         }
@@ -2240,6 +2270,7 @@ service cloud.firestore {
       return XLSX.utils.sheet_to_json(sheet, { range: headerRowIndex, defval: '' });
     }
 
+    // FIX 1: Actualización confiable de .XLS/.XLSX sin ser pisada por snapshots viejos ni caché
     document.getElementById('xls-file-input').addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -2251,20 +2282,56 @@ service cloud.firestore {
       try {
         const buffer = await file.arrayBuffer();
         const workbook = XLSX.read(buffer, { type: 'array' });
-        const jsonRows = extractRowsFromSheet(workbook.Sheets[workbook.SheetNames[0]]);
-        const normalized = normalizeRows(jsonRows);
+
+        // Revisar la primera hoja y, si no tiene filas válidas, buscar en las demás hojas
+        let normalized = [];
+        for (const sheetName of workbook.SheetNames) {
+          const sheet = workbook.Sheets[sheetName];
+          if (!sheet) continue;
+          const jsonRows = extractRowsFromSheet(sheet);
+          const candidate = normalizeRows(jsonRows);
+          if (candidate.length > 0) {
+            normalized = candidate;
+            break;
+          }
+        }
+
         if (normalized.length === 0) {
           showToast('Archivo sin registros válidos', 'Verifica que contenga las columnas de cartera CEVECO.', 'error');
           return;
         }
+
+        // Limpiar filtros/selecciones obsoletas antes de cargar el nuevo corte
+        selectedItemKeys.clear();
+        selectedClientCode = 'ALL';
+        selectedYearFilter = null;
+        auditedGestorId = null;
+        const clientSearchInp = document.getElementById('filter-client-search');
+        const clearClientBtn = document.getElementById('btn-clear-client-filter');
+        if (clientSearchInp) clientSearchInp.value = '';
+        if (clearClientBtn) clearClientBtn.classList.add('hidden');
+        const searchInp = document.getElementById('filter-search');
+        if (searchInp) searchInp.value = '';
+
+        const uploadTs = Date.now();
         rawItems = normalized;
-        fileMetadata = { name: file.name, uploadedAt: new Date().toLocaleString('es-CO') };
+        fileMetadata = {
+          name: file.name,
+          uploadedAt: new Date(uploadTs).toLocaleString('es-CO'),
+          uploadedAtTs: uploadTs
+        };
+
         await idbSet('cartera_items', rawItems);
         await idbSet('file_metadata', fileMetadata);
         await recordPortfolioSnapshot(file.name);
         initializeWorkspace();
         await pushToFirestore();
-        showToast('Corte .XLS Actualizado', `${rawItems.length.toLocaleString('es-CO')} ítems cargados.`, 'success');
+
+        showToast(
+          'Corte .XLS Actualizado',
+          `${rawItems.length.toLocaleString('es-CO')} obligaciones cargadas correctamente.`,
+          'success'
+        );
       } catch (err) {
         showToast('Error al leer archivo', err.message || 'No se pudo procesar el archivo.', 'error');
       } finally {
@@ -2275,7 +2342,7 @@ service cloud.firestore {
     window.requestClearData = async function () {
       if (!currentSession || currentSession.role !== 'owner') return;
       rawItems = [];
-      fileMetadata = { name: '', uploadedAt: null };
+      fileMetadata = { name: '', uploadedAt: null, uploadedAtTs: 0 };
       await idbSet('cartera_items', []);
       await idbSet('file_metadata', fileMetadata);
       document.getElementById('empty-state').classList.remove('hidden');
@@ -2382,7 +2449,7 @@ service cloud.firestore {
         <button type="button" onclick="selectClientFilter('ALL', '')" class="autocomplete-item" style="font-weight:800; color:#004189;">Todos los Clientes (${allClients.length})</button>
         ${matches.slice(0, 60).map(c => `
           <button type="button" onclick="selectClientFilter('${escapeHtml(c.key)}', '${escapeHtml(c.name)} (${escapeHtml(c.nit)})')" class="autocomplete-item">
-            <span style="font-weight:600;" class="truncate">${escapeHtml(c.name)}</span>
+            <span style="font-weight:600;">${escapeHtml(c.name)}</span>
             <span style="font-size:10px; opacity:0.75; font-family:monospace;">${escapeHtml(c.nit)}</span>
           </button>
         `).join('')}
@@ -2393,8 +2460,8 @@ service cloud.firestore {
       selectedClientCode = code;
       const input = document.getElementById('filter-client-search');
       const clearBtn = document.getElementById('btn-clear-client-filter');
-      if (code === 'ALL') { input.value = ''; clearBtn.classList.add('hidden'); }
-      else { input.value = label; clearBtn.classList.remove('hidden'); }
+      if (code === 'ALL') { input.value = ''; input.title = ''; clearBtn.classList.add('hidden'); }
+      else { input.value = label; input.title = label; clearBtn.classList.remove('hidden'); }
       document.getElementById('client-autocomplete-list').classList.add('hidden');
       applyFilters();
     };
@@ -2418,6 +2485,7 @@ service cloud.firestore {
       document.getElementById('filter-seller').value = 'ALL';
       selectedClientCode = 'ALL';
       document.getElementById('filter-client-search').value = '';
+      document.getElementById('filter-client-search').title = '';
       document.getElementById('btn-clear-client-filter').classList.add('hidden');
       document.getElementById('filter-city').value = 'ALL';
       document.getElementById('filter-account').value = 'ALL';
@@ -3228,8 +3296,10 @@ service cloud.firestore {
       return firestoreDb.collection('ceveco_cartera_workspaces').doc(room);
     }
 
+    // FIX 1: Proteger el envío a Firestore para que onSnapshot no sobrescriba con datos viejos mientras se guarda
     async function pushToFirestore() {
       if (!firestoreDb || isRemoteSyncing || cloudPermissionBlocked) return;
+      isPushingToCloud = true;
       try {
         const compactedItems = rawItems.map(i => [
           i.cod_cta, i.nom_cta, i.codigo_ter, i.nitter, i.nombre_ter,
@@ -3247,6 +3317,8 @@ service cloud.firestore {
         if (err && err.code === 'permission-denied') {
           updateCloudBadge('blocked', `Permiso Denegado (${getValidFirebaseConfig().workspace})`);
         }
+      } finally {
+        isPushingToCloud = false;
       }
     }
 
@@ -3272,8 +3344,9 @@ service cloud.firestore {
       } catch (e) { return []; }
     }
 
+    // FIX 1: Evitar que un snapshot remoto más antiguo o en curso pise un archivo .XLS recién subido
     async function applyRemoteSnapshotData(data) {
-      if (!data) return;
+      if (!data || isPushingToCloud) return;
       isRemoteSyncing = true;
       let needsRefresh = false;
 
@@ -3297,9 +3370,12 @@ service cloud.firestore {
         needsRefresh = true;
       }
       if (data.compactedItemsJson && data.fileMetadata) {
-        const remoteFileTag = `${data.fileMetadata.name}_${data.fileMetadata.uploadedAt}`;
-        const localFileTag = `${fileMetadata.name}_${fileMetadata.uploadedAt}`;
-        if (remoteFileTag !== localFileTag || rawItems.length === 0) {
+        const remoteTs = Number(data.fileMetadata.uploadedAtTs) || 0;
+        const localTs = Number(fileMetadata.uploadedAtTs) || 0;
+        const remoteFileTag = `${data.fileMetadata.name}_${data.fileMetadata.uploadedAt}_${remoteTs}`;
+        const localFileTag = `${fileMetadata.name}_${fileMetadata.uploadedAt}_${localTs}`;
+        const remoteIsNewer = remoteTs > 0 && localTs > 0 ? remoteTs > localTs : remoteFileTag !== localFileTag;
+        if (rawItems.length === 0 || remoteIsNewer) {
           const unpacked = unpackCompactedItems(data.compactedItemsJson);
           if (unpacked.length > 0) {
             rawItems = unpacked;
